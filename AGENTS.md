@@ -1,9 +1,9 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 76개와 상세 문서 링크.
+subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 77개와 상세 문서 링크.
 brand_small: 진입 문서
-badges: AGENTS.md*, 규칙 줄 76개, 상세 문서 4개, 통용 용어 병기
+badges: AGENTS.md*, 규칙 줄 77개, 상세 문서 4개, 통용 용어 병기
 search_placeholder: 규칙 검색 (예: SSOT, Given-When-Then, Signal, 180초)
 footer: BLOOM Reference · 진입 문서. 원본은 저장소 루트의 AGENTS.md.
 ---
@@ -85,6 +85,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 - [DEV-005][P0] **Instance Configuration** — 같은 behavior를 쓰는 인스턴스마다 독립된 parameter를 가질 수 있어야 한다. 위반 판별: 정적 필드나 공유 객체 하나로 모든 인스턴스의 값이 강제된다. [상세](rules/development.md#instance)
 - [DEV-006][P0] **Dependency Inversion** — 도메인/게임 로직은 네트워크·렌더러·저장소·프레임워크 API를 직접 호출하지 않고 교체 가능한 경계(transport 등)를 거친다. 위반 판별: 게임 로직 파일이 peer/renderer/storage API를 직접 import하거나 호출한다. [상세](rules/development.md#dependency)
 - [DEV-007][P0] **Signal Ownership · Observer** — "내게 이런 일이 일어났다"는 통지는 발생 주체가 소유한 public Signal로 노출하고, 발신자는 구독자를 모른다. 위반 판별: 전역 이벤트 버스에 문자열 이벤트명으로 emit하거나, 발생 주체가 점수·VFX·UI 시스템을 직접 호출한다. [상세](rules/development.md#signal)
+- [DEV-036][P0] **Damage–Impulse–Action Control–Hit Reaction Separation · Poise · Super Armor** — 전투·피격·공격을 설계하거나 변경할 때 피해·물리 충격·행동 제어·피격 표현을 독립 판정하고 타격감 가이드의 공통 피격 계약을 적용한다. 작은 충격·단순 피격 연출만으로 공격을 취소하거나 무한 경직을 만들지 않으며, 강인함·행동 단계·중단 조건·재경직 보호를 병종/행동 설정으로 정의한다. 위반 판별: HP 피해나 시각 흔들림이 곧 행동 취소이고, 물리 충격 크기·행동 단계와 무관하게 공격을 중단하거나 재경직 상한이 없다. [상세](rules/development.md#impact-control)
 
 #### P1 — 자주 발생하는 개발 작업
 
@@ -157,7 +158,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 | **1대1 온라인 대전을 요청받거나 대전 연결/UI/UX를 만들고 고칠 때** | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다. |
 | 캐릭터·장비처럼 파츠를 조립하는 그래픽을 만들거나 수정할 때 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) — 담당 분담, 파츠 시트, 원격 HTML 목업 검수 |
 | 게임 규칙·재미·해금·수치 초안을 기획할 때 | [게임 기획 가이드](rules/game-design.html) — 연쇄 반응, 해금, 규칙 단순화, 수치 초안 정규화 |
-| 타격감·접촉·반동·피격 연출을 만들 때 | [타격감 종합 가이드](rules/impact-feel.html) |
+| **전투·공격·피격·영웅·접촉·반동·타격감 구현/수정 시** | [타격감 종합 가이드 · 공통 피격 계약](rules/impact-feel.html#impact-control) — 반드시 먼저 읽고 피해·충격·행동·표현 분리, 강인함/슈퍼아머/중단/재경직 보호 및 검증 사례를 기본 적용한다. |
 | 스탯 이름·단위·계산식을 정할 때 | [공통 STAT 사전](rules/stats.html) |
 | 예약 버그 탐지·자동 수정 운영을 다룰 때 | [예약 버그 탐지](rules/scheduled-bug-qa.html) |
 | 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전 | 외부: [bloom-gamekit 루트 README](https://github.com/byh-playground/bloom-gamekit#readme)의 "하려는 일 → 모듈" 표 — 규칙은 [AI-021](rules/ai-development.md#module-first) |
