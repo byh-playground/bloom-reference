@@ -110,6 +110,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li class="sub"><a href="#instance">1.5 같은 기능도 인스턴스마다 다른 값을 가질 수 있게</a></li>
       <li class="sub"><a href="#dependency">1.6 Core가 구체 기술을 직접 알지 않게</a></li>
       <li class="sub"><a href="#signal">1.7 Signal은 사건을 발생시키는 당사자가 소유</a></li>
+      <li class="sub"><a href="#impact-control">1.8 피해·물리·행동·표현을 독립적으로 판정한다</a></li>
       <li><a href="#p1">2. P1 — 자주 발생하는 개발 작업</a></li>
       <li class="sub"><a href="#cqs">2.1 읽기와 쓰기를 분리</a></li>
       <li class="sub"><a href="#encapsulation">2.2 내부 자료구조를 외부에서 직접 만지지 않기</a></li>
@@ -590,6 +591,17 @@ unit.onDied.on(vfxSystem.handle);
 </tr>
 </tbody>
 </table></div>
+<h3 id="impact-control"><span class="anchor-no">1.8.</span>피해·물리·행동·표현을 독립적으로 판정한다</h3>
+<ul>
+<li class="rule-line" id="DEV-036" data-priority="P0"><span class="rule-id">DEV-036</span><span class="rule-priority">P0</span><strong>Damage–Impulse–Action Control–Hit Reaction Separation · Poise · Super Armor</strong> — 전투·피격·공격을 설계하거나 변경할 때 피해·물리 충격·행동 제어·피격 표현을 독립 판정하고 타격감 가이드의 공통 피격 계약을 적용한다. 작은 충격·단순 피격 연출만으로 공격을 취소하거나 무한 경직을 만들지 않으며, 강인함·행동 단계·중단 조건·재경직 보호를 병종/행동 설정으로 정의한다. 위반 판별: HP 피해나 시각 흔들림이 곧 행동 취소이고, 물리 충격 크기·행동 단계와 무관하게 공격을 중단하거나 재경직 상한이 없다.</li>
+</ul>
+<p>태그: #Poise #SuperArmor #Hitstun #Interruptibility #DiminishingReturns #AdditiveAnimation</p>
+<p class="meta-line">빈도: 전투·캐릭터 피격을 만드는 모든 작업 · 나중 수정비용: 매우 큼</p>
+<ul>
+<li>구체 용어, 4개 책임의 데이터 흐름, 행동 단계, 무한 경직 방지, 멀티/롤백 및 검수 기준의 원본은 <a href="impact-feel.html#impact-control">타격감 종합 가이드 · 공통 피격 계약</a>이다. 수치와 면역 범위는 게임별로 정하되 네 책임을 합치지 않는다.</li>
+<li>물리적 충격을 받는 몸이 곧 행동 불능인 것은 아니다. 약한 충격은 밀리면서 공격을 계속할 수 있고, 실제 사거리·표적·시야 조건이 깨진 경우는 정상적인 공격 실패로 구분한다.</li>
+<li>HP/방어, 질량/넉백 저항, 강인함/슈퍼아머/CC 저항, 표현 시계는 각각 하나의 상태 소유자를 갖는다. 권위 판정은 정수 tick·고정 소수점 등의 결정론적 규칙을 쓰며, 국소 연출은 별도의 표현 시계에서 실행한다.</li>
+</ul>
 </section>
 <section class="section" id="p1" data-search>
 <h2><span class="anchor-no">2.</span>P1 — 자주 발생하는 개발 작업</h2>
