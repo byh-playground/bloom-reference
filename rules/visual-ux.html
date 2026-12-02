@@ -99,6 +99,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 <li><a href="#overview">1. 개요 · 변경 비용과 체감 효과</a></li>
 <li><a href="#routes">2. P1 · URL과 화면 상태 동기화</a></li>
 <li><a href="#lifecycle">3. P2 · 공통 상태와 생명주기</a></li>
+<li class="sub"><a href="#duel-ux">3.1. 1대1 대전 · 연결·복구 UX</a></li>
 <li><a href="#projection">4. P3 · 좌표·시간·렌더의 일치</a></li>
 <li><a href="#mobile">5. P4 · 모바일·입력·메인 동선</a></li>
 <li><a href="#language">6. P5 · i18n·숫자·가독성</a></li>
@@ -118,7 +119,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
   </aside>
   <main class="main">
     <article class="doc" id="doc">
-<header class="doc-header"><div class="kicker">Shared State · Interaction · Readability</div><h1>공통 UI/UX 레퍼런스</h1><p class="subtitle">후변경 비용과 체감 효과부터 · URL, 상태, 조작과 시각 피드백의 공통 기준.</p><div class="meta"><span class="badge core">P1–P10 · 비용과 체감 효과</span><span class="badge">확장 2026-10-11</span><span class="badge">확정 원칙 · 게임 사례 구분</span><span class="badge">단일 HTML 원본</span></div></header>
+<header class="doc-header"><div class="kicker">Shared State · Interaction · Readability</div><h1>공통 UI/UX 레퍼런스</h1><p class="subtitle">후변경 비용과 체감 효과부터 · URL, 상태, 조작과 시각 피드백의 공통 기준.</p><div class="meta"><span class="badge core">P1–P10 · 비용과 체감 효과</span><span class="badge">확장 2026-12-02</span><span class="badge">확정 원칙 · 게임 사례 구분</span><span class="badge">단일 HTML 원본</span></div></header>
 <p class="related">함께 읽기: <a href="https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/impact-feel.html">타격감 종합 가이드 · HTML 프리뷰</a> — 예고·반동·접촉·피격·연쇄·멀티/롤백.</p>
 <div class="notice"><strong>핵심 원칙</strong><br>플레이어가 지금 알아야 할 정보가 장식보다 먼저 읽혀야 한다. 효과의 크기보다 의미·시점·실제 판정의 일치를 우선한다.</div>
 <p class="related">분류: 공통 UI/UX · 상태와 동선 · 전투 가독성 | 관련: <a href="stats.html">스탯 규칙</a> · <a href="development.html">개발 규칙</a> · <a href="../algorithms/terrain-generation.html">지형 생성</a></p>
@@ -156,6 +157,142 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 <div class="rule"><div class="rule-title">나쁜 예 → 좋은 예 <span class="badge">설명 예시</span></div>카드 탭이 즉시 포인트를 쓰고, 닫았다 열 때 재생 루프가 두 개가 된다 → 탭은 조회하고 별도 구매 버튼이 확정한다. 닫기에서 실행을 정리한 뒤 같은 선택 위치로 재열한다.</div>
 <div class="rule completion"><div class="rule-title">완료 체크</div>잠긴 항목 조회·취소가 자원을 바꾸지 않는다. 닫기/뒤로/재열기 후 포커스·스크롤·입력이 맞고 루프·오디오·타이머가 중복되지 않는다.</div>
 
+</div></details></section>
+
+<section class="section" id="duel-ux" data-search><details class="wiki-section" open><summary><h2><span class="anchor-no">3.1.</span>1대1 온라인 대전 UI/UX · 기본 구현 계약</h2></summary><div class="section-body">
+<div class="report"><p><b>적용 범위 · 사용자 확정 기본안 (2026-12-02)</b> 앞으로 BLOOM 게임에 1대1 온라인 대전을 요청하면 별도 요청이 없는 한 이 수준의 연결·준비·복구·결과 UX를 처음부터 구현한다. 메뉴에 방 만들기와 참가만 추가하는 것은 완료가 아니다.</p><p><b>기준 사례</b> 핀모리 v0.8.9 · <a href="https://github.com/byh-playground/pinmori/pull/26">PR #26</a> · 사용자 실제 연결 성공 피드백. 구현 기준은 <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/duel-net.js">duel-net.js</a>, <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/main.js">main.js</a>(DUEL_PHASES, renderDuelStatus, connectDuel, createGameLoop), <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/template.html">template.html</a> 및 <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/style.css">style.css</a>의 고정 커밋이다. 전투 규칙·그래픽·자기장·TPS·카메라까지 복사하는 것은 아니다.</p></div>
+<div class="rule core"><div class="rule-title">확정 기본안 · 처음부터 완결된 플레이 동선</div>
+<div class="flow"><span>메인 · 1 VS 1</span><b>→</b><span>방 만들기 / 코드·링크 참가</span><b>→</b><span>실제 연결</span><b>→</b><span>양측 준비</span><b>→</b><span>동기화</span><b>→</b><span>경기</span><b>→</b><span>결과 · 재대전 / 나가기</span></div>
+<p>경기 중 연결 손실은 복구 화면으로 분기하고, 실패하면 원인·재시도 또는 종료를 제공한다. 기본 흐름은 재인터뷰하지 않는다. 게임별로 달라지는 승패 조건·팀 편성·매치 규칙·틱레이트만 제품 기획에서 결정한다. 랭크/자동 매칭/계정/관전/전용 서버는 요청 없이는 추가하지 않는다.</p></div>
+
+<h3 id="duel-screens">화면 상태와 표시 계약</h3>
+<p>상호 배타적인 연결 단계는 하나의 <code>phase</code>로 관리하고, 독립적으로 바뀌는 양측 준비 상태만 별도 boolean으로 둔다. 연결 성공은 로컬 버튼 클릭이 아니라 SDK 이벤트와 세션 상태로 판정한다.</p>
+<div class="table-wrap"><table><thead><tr><th>phase</th><th>제목과 사용자에게 필요한 정보</th><th>조작 / 전이 조건</th></tr></thead><tbody>
+<tr><td>idle</td><td>친구와 대전 · 제품 버전</td><td>방 만들기, 4자리 방 코드(앞자리 0 보존) 또는 초대 링크 입력. 잘못된 입력은 필드 옆 오류. Enter로 참가.</td></tr>
+<tr><td>signaling</td><td>방 검색 서버 연결 중 · 로딩 아이콘, 경과 시간, 릴레이 상태</td><td>즉시 로딩 표시. 중복 생성/참가 방지, 취소 가능. 방 코드 충돌 검사 완료 전에는 초대 정보 공개 금지.</td></tr>
+<tr><td>waiting</td><td>친구의 참가를 기다리는 중 · 방 코드 크게, 초대 링크 복사</td><td>호스트 대기. 연결 취소 가능. 초대 링크 복사 결과 표시. 클립보드 실패 시 직접 선택·복사.</td></tr>
+<tr><td>finding</td><td>방 검색 중 · 입력한 코드, 남은 시간</td><td>게스트 대기. 취소 가능. 검색 한도 초과 시 실패와 코드/방장 확인 안내.</td></tr>
+<tr><td>negotiating</td><td>상대와 직접 연결 중 · 실제 WebRTC/ICE 상태, 로딩</td><td>협상 중. 실패한 첫 상대를 다시 받거나 재시도할 수 있다. 연결이 열리기 전 준비 버튼 금지.</td></tr>
+<tr><td>lobby</td><td>상대 연결 완료 · 나/상대 각각 준비 필요 또는 완료</td><td>준비 완료 버튼. 로컬 준비 후 중복 클릭 금지. 양쪽 동의 후만 경기 시작.</td></tr>
+<tr><td>syncing</td><td>게임 상태 동기화 중 · 진행을 가리는 모달과 진단 복사</td><td>SDK 세션 handshake·복구 완료까지 게임 입력 차단. 동기화 한도 초과 시 원인 표시 및 종료.</td></tr>
+<tr><td>playing</td><td>기존 인게임 HUD 유지</td><td>공통 명령 경로, 개인 배속/일시정지 불가. 연결 상태의 변화만 별도 표시.</td></tr>
+<tr><td>reconnecting</td><td>연결 복구 중 · 양쪽 정지 안내, 남은 30초</td><td>입력 격리, 복구 진단 및 나가기. RTC 열림과 세션 복구를 확인하고 재개.</td></tr>
+<tr><td>failed</td><td>연결 실패 · 해결 방법, 오류 코드와 상세 원인</td><td>대기실은 다시 시도/코드 수정/닫기, 경기 종료 화면은 진단 복사/메인 복귀. 무한 로딩 금지.</td></tr>
+<tr><td>result</td><td>승리 / 패배 / 무승부 / 연결 실패를 구분</td><td>확정 결과만 표시. 양측 재대전 동의 시 기존 방에서 새 라운드. 아니면 메인 복귀.</td></tr>
+</tbody></table></div>
+<p><code>result</code>는 경기 결과 UI 단계이며 핀모리의 transport <code>phase</code>에 별도 저장하는 값은 아니다. 원인 없이 퍼센트로 진행률을 꾸미지 않는다. 모바일 390px에서도 코드·현재 상태·다음 행동이 한눈에 들어오고 주요 터치 영역은 44px 이상이어야 한다. 상태 문구는 사용자 언어, 기술 오류 원문은 진단에 제공한다. 로딩 아이콘은 모션 축소 설정을 존중한다.</p>
+<div class="rule"><div class="rule-title">화면 구성 예시 · 핀모리 대기실 계층</div><div style="max-width:340px;margin:12px auto;border:1px solid var(--line-strong);border-radius:14px;padding:16px;background:var(--panel)"><div style="display:flex;justify-content:space-between;align-items:center"><strong>친구와 대전</strong><small class="muted">v0.8.9</small></div><div style="margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px"><strong>◌ 친구의 참가를 기다리는 중</strong><p class="muted" style="font-size:12px;margin:5px 0">방 코드 또는 초대 링크를 친구에게 보내세요.</p></div><div style="text-align:center;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px"><small class="muted">방 코드</small><div style="font-size:30px;font-weight:800;letter-spacing:.12em;font-variant-numeric:tabular-nums">0123</div><div style="border:1px solid var(--line);border-radius:6px;padding:8px">초대 링크 복사</div></div><p class="muted" style="font-size:12px">▸ 연결 진단</p><div style="border:1px solid var(--line);border-radius:6px;padding:9px;text-align:center">연결 취소 / 나가기</div></div><p class="muted">정적 구조 예시이며 실행 화면 캡처나 작동 버튼은 아니다. 실제 게임의 기존 디자인 시스템·색상·i18n을 사용한다.</p></div>
+<p>공개 메뉴는 <a href="#routes">P1 URL 규칙</a>을 따른다. 신규 구현은 예를 들어 <code>#/duel?code=0123</code>처럼 한 경로에서 코드 옵션을 해석한다. 핀모리의 기존 <code>?duel=0123</code>은 초대 실행 옵션 사례로 유지할 수 있다. 동일 상태를 두 주소에 복제하지 않으며 링크 열기만으로 준비/경기 시작을 실행하지 않는다. 메인 복귀·뒤로·닫기에서 연결과 주소 상태를 함께 정리한다.</p>
+
+<h3 id="duel-gamekit">GameKit 연동 · 책임과 실제 API</h3>
+<div class="rule core"><div class="rule-title">Reuse Before Build · 고정 2인 방</div>GameKit <code>transport.createNostrRoom</code> + <code>rollback.createSession</code> + <code>simloop.createLoop</code>를 기본으로 사용한다. 참가자가 자유롭게 입퇴장하는 다인 방의 <code>createRoomSession</code> / <code>createNostrDynamicRoom</code>을 고정 1대1에 불필요하게 도입하지 않는다. 최신 main을 무조건 쓰지 말고 대상 게임의 고정 SDK 배포 SHA에서 실제 API를 확인한다. 공통 결함은 AI-009에 따라 upstream을 수정한다.</div>
+<div class="table-wrap"><table><thead><tr><th>소유자</th><th>책임</th></tr></thead><tbody>
+<tr><td>transport</td><td>Nostr 방 검색/SDP/ICE, WebRTC 세 채널, 연결/재연결과 버전 검사. <code>room.app</code>은 준비·시작·이탈 등 로비 메시지, <code>room.transport</code>는 netcode 전용.</td></tr>
+<tr><td>게임 룸 컨트롤러</td><td>역할·시도 수명·phase·동의·라운드·오류/진단·종료. <code>onStatus</code>는 상태만 전달하며 UI가 별도 timer/peer를 만들지 않는다.</td></tr>
+<tr><td>rollback + adapter</td><td>고정 roster의 입력 예약, 동기화, 롤백, snapshot 복구. <code>saveInto</code>, <code>load</code>, <code>validateSnapshot</code>, <code>step</code> 계약. snapshot 복원은 위치 보정 없이 정확하게 round-trip, UI/오디오/카메라 제외.</td></tr>
+<tr><td>공통 시뮬레이션</td><td>싱글·AI·멀티에서 동일한 판정. 명령 주체는 frame의 playerId로 확정하며 payload로 다른 플레이어를 지정할 수 없다. 로컬 UI는 자기 플레이어 관점만 읽는다.</td></tr>
+<tr><td>simloop / interpolation</td><td>논리 틱과 렌더 분리. 게임의 기존 TPS 설정을 재사용하고 ms로 설정. 롤백/복원 시 표시 이력 리셋 및 예측 효과 중복 방지.</td></tr>
+</tbody></table></div>
+<p><b>연결 초기화 기본 골격</b> (아래는 API 경계 설명용이며 독립 실행 파일이 아니다. 실제 전체 구현은 기준 사례의 고정 소스에서 가져와 대상 게임에 맞춘다.)</p>
+<pre><code>const room = await createNostrRoom({
+    role,                          // 'host' | 'join'
+    ...(code &amp;&amp; { room: code }),  // 문자열 4자리
+    namespace: gameRoomNamespace,  // 제품별 고유, 버전과 분리
+    version: simulationVersion,
+    relays: connection.relays,
+    rtcConfig: { iceServers: connection.iceServers },
+    timeoutMs: role === 'host' ? connection.hostWaitMs : connection.guestFindMs,
+    peerTimeoutMs: connection.peerAttemptMs,
+    retryMs: connection.signalRetryMs,
+    reconnectTimeoutMs: connection.reconnectMs,
+    signal: attempt.signal,
+    onStatus: handleTransportEvent, // await 전에 전달해야 함
+});
+// 여기서는 방 검색 서버 준비만 완료. room.state / room.opened로 상대 연결 확인.
+// room.app.subscribe로 준비/시작 메시지 수신.
+// 양측 준비가 완료되면 호스트가 seed와 round를 발행한다.
+const session = createSession({
+    players: ['a', 'b'],
+    localPlayerId: room.localPlayerId,
+    authorityPlayerId: 'a',
+    sessionId: room.sessionId + ':' + round,
+    simulationVersion,
+    seed, inputSize, profile, adapter, onEvent,
+});
+session.attachTransport(room.remotePlayerId, room.transport);
+// createLoop에서 poll, advance, 렌더 보간을 연동한다.</code></pre>
+<p>방 생성 버튼의 로딩을 즉시 표시하고 음향 unlock/그래픽 준비가 네트워크 개시를 막지 않게 한다. <code>createNostrRoom</code> 반환은 RTC open이 아니다. 초기 릴레이 이벤트는 반환 이전에 발생하고 구독에 재생되지 않으므로 <code>onStatus</code>를 생성 인자에 전달한다. 같은 이벤트를 후속 subscribe로 중복 처리하지 않는다. 대기실에서도 poll과 시간 표시가 계속 동작해야 하며 첫 경기 시작 후에만 poll하는 구조는 금지한다.</p>
+
+<h3 id="duel-events">이벤트·오류 매핑 및 기본 수치</h3>
+<div class="table-wrap"><table><thead><tr><th>SDK 실제 이벤트 / 조회</th><th>표시·동작</th></tr></thead><tbody>
+<tr><td>signaler: connecting / connected / error / closed</td><td>릴레이별 실제 상태. connected만 연결 수에 포함. published/notice는 연결 상태 전이가 아니다. 모든 published 이벤트로 로그를 채우지 않는다.</td></tr>
+<tr><td>room / signaling-ready</td><td>충돌 확인이 끝난 signaling-ready에서 호스트 초대 코드를 노출하고 waiting/finding으로 전환. 릴레이 재구축 시 복구 deadline을 새로 시작하지 않는다.</td></tr>
+<tr><td>peerConnection.connectionState / iceConnectionState</td><td>실제 상대 연결 협상 단계와 진단. 방 검색과 직접 연결 실패를 구분.</td></tr>
+<tr><td>state: open / interrupted / failed</td><td>open에서 준비 가능 또는 동기화; interrupted에서 양측 진행 정지와 재연결; failed에서 원인·행동 제공. 재연결된 RTC open만으로 게임 복구 완료라고 단정하지 않는다.</td></tr>
+<tr><td>attempt-failed / error</td><td>협상 재시도 및 원인 기록. 비치명 이벤트를 최종 실패로 단정하지 않는다. 첫 연결 실패 후 호스트만 필요할 때 newPeer로 고정 상대를 해제.</td></tr>
+<tr><td>version-mismatch / room.failure.reason</td><td>두 버전 표시 및 새로고침 안내. 방 코드 중복, 릴레이 접속 실패, 검색 timeout, RTC 협상 실패, 복구 timeout, 동기화 실패를 구분.</td></tr>
+<tr><td>session.status / failure / peer-interrupted / peer-resumed</td><td>running 전에는 입력 금지. heartbeat 손실도 복구 신호. RTC가 여전히 interrupted인데 늦게 도착한 peer-resumed만으로 대기를 해제하지 않는다.</td></tr>
+</tbody></table></div>
+<p>핀모리에서 승인된 기본 연결 설정을 신규 1대1의 출발값으로 사용한다. 이는 네트워크 UX의 기본값이지 모든 게임의 입력 지연/롤백/전투 밸런스 계약은 아니다. <a href="development.html#time-in-ms">DEV-035</a>에 따라 ms로 선언하고 SDK의 틱 인자는 <code>tickTime.ceilTicks</code> 등 경계 환산으로 파생한다.</p>
+<pre><code>const connection = {
+    hostWaitMs: 3600000,    // 방장 최대 1시간
+    guestFindMs: 30000,     // 참가 검색 30초
+    peerAttemptMs: 15000,   // 개별 RTC 협상 15초
+    signalRetryMs: 1000,
+    reconnectMs: 30000,
+    syncTimeoutMs: 15000,
+    statusIntervalMs: 250,
+    relays: [
+        'wss://nos.lol', 'wss://relay.damus.io',
+        'wss://relay.snort.social', 'wss://relay.primal.net',
+    ],
+    iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:3478' },
+    ],
+};</code></pre>
+<p>릴레이/STUN 목록은 핀모리 0.8.9의 사례이며 운영 전 이용 가능성을 확인하고 게임에 이미 검증된 설정이 있으면 우선한다. 무료 공개 릴레이는 장애·속도 제한이 있을 수 있다. STUN은 TURN이 아니다. 대칭 NAT·방화벽에서 직접 연결을 보장하지 않으며 TURN이 필요하면 별도 요구와 안전한 자격 증명 설계가 필요하다. 방 코드는 인증 수단이 아니고 P2P 안개는 치팅 방지 경계가 아니다.</p>
+
+<h3 id="duel-recovery">재연결 · 취소 · 재대전 불변식</h3>
+<ul><li>모든 연결 시도는 단일 AbortController와 시도 identity를 가진다. 취소/나가기/실패/새 시도 시 먼저 현재 시도를 무효화하고 방·세션·구독·루프·입력을 정리한다. 이전 Promise 또는 이벤트가 늦게 도착해 새 방을 덮어쓰지 않는다. 종료는 멱등이다.</li>
+<li>초기 협상 실패에서는 호스트가 같은 방 코드로 상대를 다시 받을 수 있다(<code>room.reconnect({reason, newPeer:true})</code>). 경기 시작 후 자동으로 peer를 바꾸지 않는다. 일반 재연결은 같은 상대와 기존 방·세션을 보존한다. 페이지 새로고침으로 바뀐 identity까지 복구하는 것은 별도 기능이며 기본안으로 보장하지 않는다.</li>
+<li>연결 손실 동안 양쪽 게임 틱 진행을 막고 복구용 poll은 유지한다. 30초 제한은 첫 손실부터 계산하고 단순 재시도로 늘리지 않는다. 양쪽의 동일 확정 상태를 확인하고 이어간다. 통신 장애의 귀책을 확정할 수 없으면 연결 실패로 분류한다. 명시적 이탈과 정상 게임 승패를 구분한다.</li>
+<li>준비/시작/이탈 메시지는 round를 포함하고 허용되는 상대·라운드·전이만 수락한다. 시작 메시지 <code>{type:'start', seed, round}</code>는 호스트가 확정하며 재전송 가능한 현재 라운드 식별 정보를 보존한다. 중복 start를 두 번 설치하지 않는다. <code>room.app.send()</code>가 true여도 상대 수신이 보장된 것은 아니므로 연결 교체 직전 유실·재연결 시 재전송을 검수한다.</li>
+<li>양측 재대전 동의 후 새 seed·새 sessionId(round)로 시작하고 이전 session을 닫는다. 방은 재사용한다. 확정되지 않은 롤백 결과를 승패로 보여주지 않는다(예: 종료 틱까지 confirmedTick 확인). 동시 패배/무승부 등은 게임 계약에 따른다. 원정 저장과 대전 상태를 분리한다.</li>
+<li>네트워크 호환성 식별자는 제품 UI 버전과 필요에 따라 분리한다(PM-002). 명령·판정·snapshot·wire 계약이 바뀌면 호환성 버전을 올리고 같은 고정 SDK/시뮬레이션 버전끼리만 연결한다. 핀모리 사례는 <code>pinmori-duel2</code>.</li></ul>
+
+<h3 id="duel-diagnostics">연결 진단 · 항상 사용자에게 복구 행동 제공</h3>
+<p>대기실의 접힌 연결 진단, 동기화·재연결 오버레이, 실패 결과 화면 모두에 진단 복사를 둔다. 일상 화면은 짧은 상태와 행동만 보여주고 원문 기술 정보는 필요할 때 펼친다. 로그는 제한된 링(기본 64개)으로 보존하고 비밀키·SDP·ICE 후보의 IP·인증 정보·상대 개인정보는 넣지 않는다. 원본 오류 문구에 민감 정보가 섞일 가능성도 검사한다.</p>
+<pre><code>{
+    "product": "0.8.9",
+    "sdk": "0.67.3",
+    "networkVersion": "pinmori-duel2",
+    "role": "join",
+    "room": "0123",
+    "phase": "failed",
+    "rtcState": "failed",
+    "iceState": "failed",
+    "relayReady": 2,
+    "failure": { "code": "connect-timeout", "message": "상대와 직접 연결하지 못했어요." },
+    "lastIssue": { "code": "connect-timeout", "detail": "" },
+    "events": [
+        { "atMs": 15240, "type": "attempt-failed", "reason": "connect-timeout" }
+    ]
+}</code></pre>
+<p>위 JSON은 설명용 예시다. 실제 진단은 해당 시도의 상태에서 생성한다. 복사 실패 시 선택 가능한 텍스트를 제공한다. 새 시도에서 이전 실패를 혼합하지 않되 실패 후 진단을 복사하기 전에 기록을 지우지 않는다.</p>
+
+<h3 id="duel-acceptance">구현 순서 및 인수 검수</h3>
+<ol><li>기준 게임과 고정 SDK의 README/CONTRACT를 읽고 필요한 모듈과 실제 API를 확인한다. 기존 게임의 공통 시뮬·입력·로컬 소유권·정확한 snapshot 경계를 준비한다.</li><li>방 컨트롤러와 실제 이벤트 상태 매핑, 메인/대기실/동기화/재연결/결과를 함께 구현한다. 버튼만 있는 중간 상태를 완성으로 보고하지 않는다.</li><li>GameKit 실제 세션 및 transport를 활용해 정상·실패·복구 시나리오를 실행하고, 두 브라우저 실제 연결과 모바일에서 대표 UI를 검수한다. 환경 제한은 별도 표시한다.</li><li>원본·실행 HTML·문서 동기화, PR 검수·머지와 배포 확인을 구분한다. 다음 표의 기대값을 구현에 맞춰 낮추지 않는다.</li></ol>
+<div class="table-wrap"><table><thead><tr><th>대표 E2E / 반례</th><th>기대 결과</th></tr></thead><tbody>
+<tr><td>호스트 생성 → 코드 복사 → 게스트 코드 또는 링크 참가 → 양쪽 준비</td><td>연결 단계와 상대 상태가 표시되고 한쪽만 준비할 때 시작하지 않는다. 동일 seed/round, 독립 플레이어 조작, 공통 틱 해시 일치.</td></tr>
+<tr><td>오디오 미완료, 잘못된 코드, 방 없음, 릴레이 장애, 버전 차이, RTC 협상 실패</td><td>연결이 음향에 막히지 않고 입력 오류·로딩·실패 원인·다음 행동을 읽을 수 있다. 일정 시간 후 종료/재시도 가능. 버전 불일치가 무한 대기하지 않는다.</td></tr>
+<tr><td>연결 중 취소 → 새 시도, 첫 협상 실패 후 새 게스트</td><td>이전 이벤트 무시, 같은 코드 재참가 가능, room/구독/루프 중복 없음.</td></tr>
+<tr><td>양측 게임 중 일시적 연결 손실 → 복구 / 30초 초과</td><td>양측 일시정지·남은 시간 표시, 지연 패킷에 오판하지 않음, 복구 후 해시 동일. 실패 시 원인·진단·나가기 제공.</td></tr>
+<tr><td>확정 승패 → 재대전, start 유실과 재연결, 명시적 이탈</td><td>양측 동의·새 라운드·새 seed·이전 세션 종료. 유실 후에도 동일 라운드와 해시로 복구. 귀책 불명 통신 실패와 이탈 구분.</td></tr>
+<tr><td>PC·모바일, 뒤로/닫기/재열기, 원정 복귀</td><td>터치·키보드·복사 fallback·모달 입력 격리. 기존 싱글 UI와 저장/성장에 영향 없음.</td></tr>
+</tbody></table></div>
+<div class="rule completion"><div class="rule-title">검수의 증거 수준</div><p>핀모리 0.8.9 PR #26에서는 실제 GameKit 방 프로토콜 및 RollbackSession을 가상 RTC/로컬 전송에서 검사했고, 연결 복구 후 해시 3610996905 일치, 재대전 유실 start 복구, DOM fixture와 문법 CI 통과를 기록했다. 이후 사용자가 실제 접속 성공을 보고했다. 개발 당시 외부 공개 릴레이·두 기기 실제 RTC·전체 브라우저 화면은 환경 제한으로 미검증이었다. 사용자 성공 사례를 모든 NAT/기기 조합의 성공으로 일반화하지 않는다.</p><p>실제 인터넷 RTC·브라우저, 실제 SDK+가상 전송, DOM fixture, 정적 검사 각각의 환경/결과를 분리한다. 미검증은 PASS로 적지 않는다. 대표 시나리오 180초 상한(PM-009), 성능 검수 분리(PM-014), 검수 근거와 머지/배포 분리(AI-013/015, PM-010)를 따른다. 독립 검수는 명시된 검수 루프에 따른다.</p></div>
+<p>공통 API 원본: <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/transport/README.md#11-방-연결과-재연결-createnostrroom">transport · 1:1 방</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md">rollback</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/simloop/README.md">simloop</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/interpolation/README.md">interpolation</a>. 사례 SDK는 0.67.3 배포 SHA <code>3538dc46a909c4d785464423041b72c9b797246c</code>. 실제 구현은 사용 게임의 고정본과 계약을 대조한다. <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/CONTRACT.md">핀모리 실행 계약</a> · <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/duel-net.js">연결/세션 소스</a> · <a href="https://github.com/byh-playground/pinmori/pull/26">검수 기록</a>.</p>
 </div></details></section>
 <section class="section" id="projection" data-search><details class="wiki-section" open><summary><h2><span class="anchor-no">4.</span>P3 · 좌표·시간·렌더의 일치</h2></summary><div class="section-body">
 <div class="report"><p><b>우선순위 P3 · 이유</b> 좌표와 시간 계약이 어긋나면 모든 숫자·그림자·표식을 각각 보정하게 된다. 뒤늦은 수정 비용이 크다.</p><p><b>언제 쓰는가</b> 높이가 있는 월드, 이동·회전·카메라, 피격 숫자와 지면 표식이 있는 게임.</p></div>
@@ -329,7 +466,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 </div></details></section>
 <section class="section" id="verification" data-search><details class="wiki-section" open><summary><h2><span class="anchor-no">13.</span>빠른 리뷰 · 완료 체크리스트</h2></summary><div class="section-body">
 
-<ul class="tight"><li>□ P1 직접 URL·메인 복귀·뒤로/앞으로·F5가 실제 화면과 일치한다.</li><li>□ P2 조회/구매/소모를 분리하고 잠긴 조건을 읽는다. 닫기/재열기에서 포커스·스크롤·입력과 실행 수명이 맞는다.</li><li>□ P3 높이·투영·시간이 공통이며 숫자가 시각 명중점에 붙고 연타 리듬이 남는다.</li><li>□ P4 독립적인 반복 선택은 스크롤 대신 카드/페이지를 우선하고 고정 슬롯에서 첫 빈 슬롯 장착·탭 해제·가득 참을 읽는다. 390px 실제 크기에서 시작·조작·확정을 읽는다. hover 없이 조회하고 버전을 확인하고 부활이 있는 게임에서는 비차단 사망 안내를 확인한다.</li><li>□ P5 표시값이 최종 효과이며 확률·비용·다음 효과가 예측 가능하다. 언어 전환이 상태·스크롤을 보존한다.</li><li>□ P6 A+B 모두 필요, 조건 n/N, 개별 충족선·선택 경로와 교차/합류를 구별한다. 모바일에서도 성장 관계를 읽고 직접 분류 선택·조건 칩·안정된 상세를 제공한다. 선택/잠김/투자 가능/획득 완료와 PC 전체 그래프 복원·짧은 화면 가림을 확인하며 기존 프리뷰를 유지한다.</li><li>□ P7 장식보다 대상·위협·행동이 먼저 읽힌다. 군중전과 효과 축소에서도 아군·공격 경계를 구별한다.</li><li>□ P8 예고→준비→발사→명중→회복이 실제 사건과 맞고 이동·조준·회피를 색 이외로 구별한다.</li><li>□ P9 드롭→흡인→도착→확정, 합성 성공/실패, 해금·장착이 실제 변화와 일치한다.</li><li>□ P10 실제 공통 시뮬/렌더의 격리 시연이며 저장 불변·자동 재생·반복·소리 선택·직접 플레이가 확인된다.</li><li>□ 기존 레퍼런스와 같은 primitive 시안, 실제 화면·핵심 흐름의 대표 검증 근거와 미검증 범위를 기록한다.</li></ul>
+<ul class="tight"><li>□ P1 직접 URL·메인 복귀·뒤로/앞으로·F5가 실제 화면과 일치한다.</li><li>□ P2 조회/구매/소모를 분리하고 잠긴 조건을 읽는다. 닫기/재열기에서 포커스·스크롤·입력과 실행 수명이 맞는다.</li><li>□ P3 높이·투영·시간이 공통이며 숫자가 시각 명중점에 붙고 연타 리듬이 남는다.</li><li>□ P4 독립적인 반복 선택은 스크롤 대신 카드/페이지를 우선하고 고정 슬롯에서 첫 빈 슬롯 장착·탭 해제·가득 참을 읽는다. 390px 실제 크기에서 시작·조작·확정을 읽는다. hover 없이 조회하고 버전을 확인하고 부활이 있는 게임에서는 비차단 사망 안내를 확인한다.</li><li>□ P5 표시값이 최종 효과이며 확률·비용·다음 효과가 예측 가능하다. 언어 전환이 상태·스크롤을 보존한다.</li><li>□ P6 A+B 모두 필요, 조건 n/N, 개별 충족선·선택 경로와 교차/합류를 구별한다. 모바일에서도 성장 관계를 읽고 직접 분류 선택·조건 칩·안정된 상세를 제공한다. 선택/잠김/투자 가능/획득 완료와 PC 전체 그래프 복원·짧은 화면 가림을 확인하며 기존 프리뷰를 유지한다.</li><li>□ P7 장식보다 대상·위협·행동이 먼저 읽힌다. 군중전과 효과 축소에서도 아군·공격 경계를 구별한다.</li><li>□ P8 예고→준비→발사→명중→회복이 실제 사건과 맞고 이동·조준·회피를 색 이외로 구별한다.</li><li>□ P9 드롭→흡인→도착→확정, 합성 성공/실패, 해금·장착이 실제 변화와 일치한다.</li><li>□ P10 실제 공통 시뮬/렌더의 격리 시연이며 저장 불변·자동 재생·반복·소리 선택·직접 플레이가 확인된다.</li><li>□ 1대1 대전은 <a href="#duel-acceptance">연결·준비·동기화·실패·재연결·재대전 인수 검수</a>를 수행한다.</li><li>□ 기존 레퍼런스와 같은 primitive 시안, 실제 화면·핵심 흐름의 대표 검증 근거와 미검증 범위를 기록한다.</li></ul>
 <p>기능이 없는 항목은 해당 없음으로 표시한다. 게임별 시간·수치·슬롯 수를 공통 기본값으로 복사하지 않는다.</p>
 
 </div></details></section>
