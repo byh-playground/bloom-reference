@@ -198,7 +198,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 </tbody>
 </table></div>
-<p>이 규칙은 <a href="#verification">AI-013</a>의 "시나리오를 실행해 비교한다"에서 <strong>누가 보는가</strong>를 정한다. 사용자가 실행해 보고 알려 주는 것이 아니라 AI가 먼저 보고 결과를 가져온다. 코드만 쓰고 넘기면 초반에는 문제가 없지만, 사용자가 결과를 확인하고 수정을 지시하는 왕복이 작업마다 쌓여 뒤로 갈수록 수정 요청이 늘어난다. 관찰물을 첨부한 보고는 이 왕복을 없앤다. 관찰이 불가능한 환경(브라우저·기기 없음)이면 <a href="#known-unknowns">AI-007</a>에 따라 미관찰 범위를 먼저 알린다. 기록 항목은 <a href="project-management.html#verification-evidence">관리 규칙의 검증 기록</a>을 따른다.</p>
+<p>이 규칙은 <a href="#verification">AI-013</a>의 "시나리오를 실행해 비교한다"에서 <strong>누가 보는가</strong>를 정한다. 사용자가 실행해 보고 알려 주는 것이 아니라 AI가 먼저 보고 결과를 가져온다. 코드만 쓰고 넘기면 초반에는 문제가 없지만, 사용자가 결과를 확인하고 수정을 지시하는 왕복이 작업마다 쌓여 뒤로 갈수록 수정 요청이 늘어난다. 관찰물을 첨부한 보고는 이 왕복을 없앤다. 현재 세션에서 관찰이 불가능한 환경(브라우저·기기 없음)이면 <a href="#remote-webgl-fallback">원격 검수 폴백</a>의 적용 조건을 먼저 확인하고, 끝내 관찰하지 못한 범위는 <a href="#known-unknowns">AI-007</a>에 따라 밝힌다. 기록 항목은 <a href="project-management.html#verification-evidence">관리 규칙의 검증 기록</a>을 따른다.</p>
 <ul>
 <li class="rule-line" id="AI-016" data-priority="-"><span class="rule-id">AI-016</span><strong>Ephemeral Evidence · Keep Only Reusable</strong> — 관찰물(스크린샷·키프레임·로그)과 검증용 임시 코드(스크립트·단위 테스트·디버그 출력)는 그 시점에 사용자와 결과를 공유하기 위한 증거다. 보고에 첨부한 뒤 폐기하고 레포에 남기지 않는다. 레포에 남기는 기준은 재사용 하나다: 다음 작업에서도 같은 검증을 다시 돌리는 것(고정 사용자 시나리오 E2E, 변환기 검사)만 남기고, 요청하지 않은 테스트는 만들지 않는다. 위반 판별: PR에 1회용 스크린샷·임시 스크립트·디버그 테스트가 들어 있거나, 재사용 근거 없이 테스트 파일이 추가되었다.</li>
 </ul>
@@ -298,9 +298,9 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li>결정론을 만들 수 없는 대상(실제 네트워크·외부 서비스·실제 입력 장치): 같은 입력 시퀀스를 녹화해 재생하고, mock·loopback 사용 여부를 보고에 적는다(<a href="project-management.html#verification-evidence">PM-010</a>). 실제 경로 성공으로 보고하지 않는다.</li>
 <li>시각 요소가 없는 변경(수치·로직): D에서 스크린샷 대신 <code>state()</code> 수치를 tick별 표로 남긴다. 절차의 나머지는 같다.</li>
 <li>문서·규칙 변경: 변환기 검사 결과 + 렌더 스크린샷 1장. seed·tick은 없다.</li>
-<li>이 세션처럼 브라우저가 없는 환경: 캡처 불가를 먼저 알리고(<a href="#known-unknowns">AI-007</a>) <code>state()</code> 수치만 보고한다.</li>
+<li>기본 대화형 모델처럼 현재 세션에서 브라우저·WebGL을 실행하지 못하는 환경: <a href="#remote-webgl-fallback">원격 검수 폴백</a>의 적용 조건에 해당하면 동일한 D 단계 실행을 다른 환경으로 옮긴다. 가용한 대체 경로도 없을 때만 <code>state()</code> 수치 등 확인한 범위를 보고하고 화면은 미관찰로 남긴다(<a href="#known-unknowns">AI-007</a>).</li>
 </ul>
-<p>디스플레이 없는 리눅스(CI·VM·클라우드 세션)에서의 실행 방식은 하나로 정한다.</p>
+<p>디스플레이 없는 리눅스(로컬·CI·VM·클라우드 세션)에서는 이미 가용한 실행 환경을 우선 사용한다. 아래 표는 브라우저 실행 방식의 선택 기준이지, 매번 원격 러너를 준비하라는 뜻이 아니다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -312,8 +312,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <tbody>
 <tr>
 <td>헤드리스 Chromium (기본)</td>
-<td>항상 먼저 쓴다. 가상 디스플레이(Xvfb)가 필요 없고 WebGL은 SwiftShader로 동작한다</td>
-<td>Playwright <code>chromium.launch()</code> 기본. 확인 2026-10-30: Chromium 153, <code>DISPLAY</code> 없음, Xvfb 미사용 상태에서 WebGL2 컨텍스트 생성과 렌더러 <code>SwiftShader</code> 확인</td>
+<td>일반적인 화면·기능 검수에서 먼저 쓴다. 가상 디스플레이(Xvfb)는 보통 필요 없다</td>
+<td>Playwright <code>chromium.launch()</code> 기본. GPU 없는 환경에서 WebGL이 막히면 <code>--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader</code>를 해당 검수용 브라우저에만 적용한다. 확인 2026-10-30: Chromium 153, <code>DISPLAY</code> 없음, Xvfb 미사용 상태에서 WebGL2/SwiftShader 확인</td>
 </tr>
 <tr>
 <td>Xvfb + headed Chromium</td>
@@ -321,13 +321,48 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <td><code>xvfb-run -a -s "-screen 0 1280x720x24" python3 capture.py</code> 에 <code>headless=False</code>. 결과가 헤드리스와 다르면 그 차이를 보고에 적는다</td>
 </tr>
 <tr>
-<td>실제 GPU</td>
-<td>소프트웨어 렌더러로는 판단할 수 없는 것(GPU 드라이버 차이, 실제 프레임 시간)</td>
-<td>사용자 기기 또는 GPU가 있는 러너. 헤드리스·Xvfb는 모두 소프트웨어 렌더러이므로 실제 GPU 경로의 성공으로 보고하지 않는다(<a href="project-management.html#verification-evidence">PM-010</a>)</td>
+<td>실제 하드웨어 GPU</td>
+<td>소프트웨어 렌더러로는 판단할 수 없는 것(GPU 드라이버 차이, 실제 GPU 시간·실기기 FPS)</td>
+<td>이미 사용 가능한 사용자 기기 또는 GPU 러너. headless/headed/Xvfb 여부 자체로 GPU 사용을 판정하지 않고 실제 WebGL renderer를 확인한다. SwiftShader·llvmpipe 등은 하드웨어 GPU 성공으로 보고하지 않는다(<a href="project-management.html#verification-evidence">PM-010</a>)</td>
 </tr>
 </tbody>
 </table></div>
 <p>소프트웨어 렌더러(헤드리스 GPU 없음)에서 WebGL 컨텍스트가 끊겨 빈 프레임이 나올 수 있다. <code>render()</code> 뒤 컨텍스트 손실을 확인하고 손실이면 페이지를 다시 열어 같은 tick을 재캡처한다. 영상으로 묶을 때 가로·세로는 짝수 픽셀로 맞춘다.</p>
+<h4 id="remote-webgl-fallback">원격 WebGL 검수 폴백 — 실행 환경 제약 시에만</h4>
+<div class="rule core"><div class="rule-title">Fallback / Alternate Execution Environment — 정석이나 새 기본 절차가 아니다</div>GPT 같은 기본 대화형 모델이 현재 도구로 파일을 수정할 수 있어도 로컬 브라우저 제어·GPU 초기화·의존성 다운로드가 제한될 수 있다. 이때 검수 환경의 한계 때문에 실행 증거 없이 개발을 종료하거나 사용자에게 실행을 떠넘기지 않도록, 다른 가용한 환경에서 기존 표준 절차 A→G를 실행하는 예외 경로를 둔다. 모델 이름·요금제만으로 적용하지 않으며 실제 실행 가능 여부로 판단한다. 평소 Codex·Claude Code 등 실행 가능한 개발 환경, 기존 로컬 Playwright·GameKit 검수 도구, 기존 GPU 환경이 있다면 그대로 사용하고 GitHub Actions 검수 환경을 추가하지 않는다.</div>
+<p><strong>발동 조건:</strong> 이번 변경이 실제 브라우저/WebGL 관찰을 필요로 하고, 현재 환경의 실행 도구·브라우저·WebGL 컨텍스트·필수 의존성 중 하나가 없거나 기존 환경에서 실행을 시도해 환경 제약으로 실패했으며, 기존 가용 환경 또는 위임으로 해결할 수 없는 경우에만 사용한다. 게임 코드 자체의 오류를 환경 실패로 바꾸어 분류하거나 다른 렌더러로 숨기지 않는다. 기존 원격 검수 도구가 이미 있는 경우 새로 만들지 않고 재사용한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>예외 경로에서 할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 환경 선택</td>
+<td>기존 검수 러너·실행 위임 등 가용한 대체 환경을 먼저 확인한다. 그런 경로가 없다면 GitHub 연결 권한이 있는 세션에서 GitHub Actions의 임시 브랜치 또는 명시적 수동 검수 workflow를 활용한다. 일반 Ubuntu hosted runner에 물리 GPU가 있다고 가정하지 않는다.</td>
+</tr>
+<tr>
+<td>2. 실행 준비</td>
+<td>대상 커밋과 게임이 실제 사용하는 SDK·의존성 버전을 고정한다. 기존 테스트·캡처 진입점을 사용하고 Playwright Chromium을 준비한다(예: 기존 프로젝트 의존성 설치 후 <code>npx playwright install --with-deps chromium</code>). GPU 없는 러너에서 기능·화면 검수에는 위 SwiftShader 옵션을 사용한다. CDN 접근이 차단되면 동일 불변 SHA의 의존성을 checkout하여 원래 URL 요청에 해당 바이트를 제공하고 이를 기록한다. 모의 Canvas2D나 재그린 SVG는 실제 WebGL 화면을 대체하지 않는다.</td>
+</tr>
+<tr>
+<td>3. 동일 사례 실행</td>
+<td>A→G의 동일 커밋·seed·tick·설정·뷰포트 및 기존 합격 기준을 유지한다. 실제 WebGL2 컨텍스트 생성, renderer/vendor, GL·페이지 오류, 캔버스 픽셀을 확인한다. 드로우콜이 요구 사항이면 기존 SDK 진단을 사용하고 필요할 때 실제 WebGL draw API 호출과 대조한다. 숫자·이미지는 Actions 로그/단기 artifact 등으로 회수하여 AI가 직접 확인하고, 문제를 수정한 후 동일 사례를 다시 실행한다.</td>
+</tr>
+<tr>
+<td>4. 한계 구분</td>
+<td>Chromium+SwiftShader는 실제 WebGL API/셰이더/픽셀 및 제출 횟수 검수에는 쓸 수 있으나 <strong>소프트웨어 GPU</strong>다. CPU 제출 시간이나 소프트웨어 렌더 FPS를 실제 GPU 완료 시간·하드웨어 또는 모바일 FPS로 보고하지 않는다. 하드웨어 성능이 필요한 경우 이미 사용 권한이 있는 GPU 러너/실기기를 사용하고 renderer가 SwiftShader·llvmpipe 등으로 폴백하지 않았는지 확인한다. 유료 GPU 러너의 신규 생성·비용 발생은 별도 승인 없이 하지 않는다.</td>
+</tr>
+<tr>
+<td>5. 정리·보고</td>
+<td>실행한 commit, 러너/브라우저/renderer, 의존성 버전, 실제 관찰물·검수 실행 링크, PASS/FAIL/미실행 및 환경 차단을 구분한다. GitHub Actions 실행 성공이나 코드 리뷰 요청 자체가 독립 검수자의 승인(<a href="#review-loop">AI-026</a>)을 뜻하지 않는다. 가용한 대체 실행 방법을 확인했는데도 불가능하면 확인한 범위까지만 보고한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>운영 제약:</strong> 이 폴백은 검수를 위한 실행 위치만 바꾼다. 정식 CI·기본 검수 명령·게임 빌드·배포 정책에 자동으로 편입하지 않고, 반복 부하·시간 측정도 일반 PR/머지 게이트에 넣지 않는다(<a href="project-management.html#verification-policy">PM-009/014</a>). 180초 기능 검증 상한과 <a href="#over-verification">AI-022</a> 과검증 감사는 유지한다. 임시 검수 workflow·스크립트·캡처는 작업 뒤 정리한다. 사용자가 요청하거나 반복 재사용 근거가 있는 검수 도구만 명시적으로 분리 보존한다(<a href="#verification">AI-016</a>). 모든 프로젝트에 동일 workflow를 추가하는 것은 적용 대상이 아니다.</p>
+<p>실행 사례(2026-12-03): 핀모리의 로컬 WebGL 초기화·네트워크 제약을 <a href="https://github.com/byh-playground/pinmori/actions/runs/47074165446">별도 GitHub Actions 검수</a>로 해결했다. 고정 GameKit, 실제 Chromium WebGL2/SwiftShader, 8방향 캔버스 캡처, WebGL 호출과 SDK 드로우콜의 직접 대조로 검수했다. <a href="https://github.com/byh-playground/pinmori/pull/49">검수 도구와 측정 기록 PR #49</a>는 반복 사용을 위해 분리 보존한 사례이며 기본 개발 규칙을 GitHub Actions로 대체한 사례가 아니다. 하드웨어 GPU 성능은 미측정이었다.</p>
 <p>구현 전 정한 정상·반례 시나리오를 그대로 실행해 관찰 가능한 결과와 비교한다. 내부 함수명·수식이 의도대로 작성됐다는 확인만으로 사용자 결과 검증을 대신하지 않는다.</p>
 <ul>
 <li><strong>보고할 것:</strong> 확정한 기대 동작, 실제 관찰 결과와 관찰물(스크린샷·키프레임·로그), 실행 환경·커밋과 근거, 실패·미실행·환경 차단 범위.</li>
