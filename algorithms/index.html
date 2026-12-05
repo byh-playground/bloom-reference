@@ -2141,7 +2141,8 @@
                     after: '가시/통과 경계 조회 후 가능 시 탐색 O(0)',
                     where: '직선 이동 가능한 경우 경로 탐색 생략',
                     choice: '먼저 직접 이동 가능한지 검사한 후 필요 시 Planner 실행.',
-                    warning: '검사 비용은 교차 장애물 인덱스 성능에 종속.',
+                    warning:
+                        '검사 비용은 교차 장애물 인덱스 성능에 종속. RALLY FRONTIER 0.195.1은 직선 검사에서 이미 구한 목표점을 재사용해 기본 전장 AI 1대1에서 운반 목표점 계산을 27,236→13,618회로 줄였다. 접촉 허용 오차로 이동을 생략하는 안은 충돌 경계·반올림이 달라져 기각했다. 막힌 길의 공유 경로장과 결과 체크섬은 유지했다.',
                     alt: 'Always Pathfind',
                     keywords: 'line of sight pathfinding early out',
                     ref: 'rally',
