@@ -4,6 +4,19 @@ BLOOM 프로젝트에서 공통으로 사용하는 개발·운영 규칙, 게임
 
 **[공통 규칙 위키](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)** · [알고리즘 레퍼런스](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/algorithms/index.html)
 
+## 핵심 관점
+
+개발 규칙과 알고리즘을 비용 절감 효과에 따라 정리합니다. 통용되는 용어를 중심으로 구조와 동작 원리, 적용 조건을 이해하고 실제 개발에 활용할 수 있도록 합니다.
+
+| 핵심 관점             | 설명                                                         |
+| --------------------- | ------------------------------------------------------------ |
+| `#CostOptimization`   | 개발·유지보수·실행 비용의 절감 효과를 기준으로 우선순위 결정 |
+| `#Maintainability`    | 기능 추가와 변경 시 기존 코드의 수정 범위 최소화             |
+| `#Extensibility`      | 기존 구조를 크게 변경하지 않고 기능 확장                     |
+| `#SSOT`               | 동일한 지식과 정의를 여러 곳에서 중복 관리하지 않음          |
+| `#MECE`               | 규칙과 개념을 중복 없이 체계적으로 분류                      |
+| `#UbiquitousLanguage` | 통용되는 기술 용어를 사용하여 이해와 검색이 가능한 지식 구성 |
+
 ## 에이전트 퀵스타트
 
 AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 아래 한 줄을 채팅 첫 메시지나 해당 저장소의 `AGENTS.md`/`CLAUDE.md` 첫 줄에 붙여 넣는다.
