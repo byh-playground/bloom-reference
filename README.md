@@ -41,6 +41,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [검수 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#review-loop) | 시안 승인·독립 검수 | [원본](rules/ai-development.md#review-loop) |
 | [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |
 | [프로젝트 관리 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/project-management.html) | 버전·Git·배포·문서·검증 | [원본](rules/project-management.md) |
+| [README 작성 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/readme-writing.html) | 공통 작성법·도구/게임/레퍼런스·플레이 GIF | [원본](rules/readme-writing.md) |
 
 ### 게임 제작 레퍼런스
 
