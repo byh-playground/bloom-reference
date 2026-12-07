@@ -44,6 +44,7 @@ PAGES = [
     ("rules/gauntlet-loop.md", "rules/gauntlet-loop.html"),
     ("rules/development.md", "rules/development.html"),
     ("rules/project-management.md", "rules/project-management.html"),
+    ("rules/readme-writing.md", "rules/readme-writing.html"),
 ]
 
 RULE_LINE_RE = re.compile(r"^- \[([A-Z]{2,3}-\d{3})\]\[(P\d|-)\] (.+)$", re.M)
