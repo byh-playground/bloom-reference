@@ -5,8 +5,8 @@
 > **건틀렛 루프 고우선위:** 사용자가 실제 경쟁작에 대한 건틀렛/A·B 평가/승리할 때까지의 반복 개발을 명시한 경우, 개발 전에 AGENTS.md의 AI-025와 [rules/gauntlet-loop.md](rules/gauntlet-loop.md) **전체**를 읽고 따른다. 구현자는 독립 심사를 스스로 대신하지 않으며, 다른 에이전트를 실제 호출할 수 없으면 BLOCKED로 기록한다. 사용자가 타겟 선정만 요청했다면 선정 단계에서 멈춘다.
 
 - 위 진입 문서(`AGENTS.md`)의 규칙 줄이 모든 작업의 기본 규칙이다. 규칙 위반·적용은 ID로 보고한다(예: `DEV-001 위반`). 상세는 규칙 줄 끝의 [상세] 링크 절만 읽는다.
-- 규칙 문서(`AGENTS.md`, `rules/*.md`)는 Markdown이 원본이고 `rules/*.html`(`AGENTS.md`는 `rules/index.html`)은 `tools/build-rules.py`의 생성물입니다. 규칙을 고칠 때는 상세 문서의 규칙 줄과 `AGENTS.md`의 같은 줄을 함께 고칩니다(변환기가 불일치를 실패로 처리). 생성물은 직접 고치지 않습니다. 원본을 고쳐 push하면 `rules-build` Action이 HTML을 재생성해 커밋합니다. 로컬 확인은 `python3 tools/build-rules.py`(변환) 또는 `--check`(일치 확인)입니다.
-- 그 밖의 문서와 실험의 원본은 각 HTML 파일입니다. 같은 내용을 Markdown으로 중복 관리하지 않습니다.
+- 규칙 문서는 Markdown이 원본이며, `tools/build-rules.py`에 등록된 위키 HTML(`AGENTS.md`는 `rules/index.html`)은 생성물입니다. 규칙을 고칠 때는 상세 문서의 규칙 줄과 `AGENTS.md`의 같은 줄을 함께 고칩니다(변환기가 불일치를 실패로 처리). 생성물은 직접 고치지 않습니다. 원본을 고친 뒤 `python3 tools/build-rules.py`로 Markdown 목차와 등록된 위키 HTML을 갱신해 함께 커밋합니다. `rules-build`는 PR에서 `--check`로 누락과 차이를 검사하며 파일을 쓰지 않습니다.
+- 그 밖의 문서와 실험의 원본은 각 HTML 파일입니다. 같은 내용을 Markdown으로 중복 관리하지 않습니다. 긴 Markdown 참고 문서를 추가해도 AI-024 목차 검사는 자동 적용됩니다.
 - 자료를 추가하거나 고치면 README의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)와 "수록 원본" 표를 함께 갱신합니다.
 - 역할 경계: `rules/`는 개발 원칙·리뷰 기준과 프로젝트 관리 규칙, `algorithms/`는 적용 조건·비용·대안이 있는 알고리즘 레퍼런스, `labs/`는 독립 HTML 실험입니다. 세계관은 bloom-world, 런타임 코드와 API는 bloom-gamekit이 원본입니다.
 - 새 주제는 기존 문서에 독립 section과 고유 앵커를 추가하고 목차를 연결합니다. 기존 앵커와 사례 버전은 보존합니다.

@@ -261,7 +261,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </section>
 <section class="section" id="formatting" data-search>
 <h2><span class="anchor-no">9.</span>코드 포맷팅과 정적 검사</h2>
-<p>원본: <a href="development.html#code-formatting">공통 개발 규칙</a>. <a href="examples/code-quality/README.md">설정 템플릿</a>.</p>
+<p>원본: <a href="development.html#code-formatting">공통 개발 규칙</a>. <a href="../examples/code-quality/README.md">설정 템플릿</a>.</p>
 <ul>
 <li class="rule-line" id="DEV-028" data-priority="-"><span class="rule-id">DEV-028</span><strong>Prettier · Single Formatting Authority</strong> — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(100자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다. <a class="rule-detail" href="development.html#code-formatting">상세</a></li>
 <li class="rule-line" id="DEV-029" data-priority="-"><span class="rule-id">DEV-029</span><strong>ESLint Recommended · Inline Script Coverage</strong> — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다. <a class="rule-detail" href="development.html#code-formatting">상세</a></li>
@@ -286,11 +286,11 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>UI·화면·모바일 레이아웃을 만들거나 고칠 때</td>
-<td><a href="rules/visual-ux.html">공통 UI/UX 레퍼런스</a> — P1–P10 우선순위, URL·상태·생명주기, 시각 피드백</td>
+<td><a href="visual-ux.html">공통 UI/UX 레퍼런스</a> — P1–P10 우선순위, URL·상태·생명주기, 시각 피드백</td>
 </tr>
 <tr>
 <td><strong>1대1 온라인 대전을 요청받거나 대전 연결/UI/UX를 만들고 고칠 때</strong></td>
-<td><a href="rules/visual-ux.html#duel-ux">1대1 대전 기본 구현 계약</a> — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다.</td>
+<td><a href="visual-ux.html#duel-ux">1대1 대전 기본 구현 계약</a> — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다.</td>
 </tr>
 <tr>
 <td>캐릭터·장비처럼 파츠를 조립하는 그래픽을 만들거나 수정할 때</td>
@@ -298,19 +298,19 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>게임 규칙·재미·해금·수치 초안을 기획할 때</td>
-<td><a href="rules/game-design.html">게임 기획 가이드</a> — 연쇄 반응, 해금, 규칙 단순화, 수치 초안 정규화</td>
+<td><a href="game-design.html">게임 기획 가이드</a> — 연쇄 반응, 해금, 규칙 단순화, 수치 초안 정규화</td>
 </tr>
 <tr>
 <td><strong>전투·공격·피격·영웅·접촉·반동·타격감 구현/수정 시</strong></td>
-<td><a href="rules/impact-feel.html#impact-control">타격감 종합 가이드 · 공통 피격 계약</a> — 반드시 먼저 읽고 피해·충격·행동·표현 분리, 강인함/슈퍼아머/중단/재경직 보호 및 검증 사례를 기본 적용한다.</td>
+<td><a href="impact-feel.html#impact-control">타격감 종합 가이드 · 공통 피격 계약</a> — 반드시 먼저 읽고 피해·충격·행동·표현 분리, 강인함/슈퍼아머/중단/재경직 보호 및 검증 사례를 기본 적용한다.</td>
 </tr>
 <tr>
 <td>스탯 이름·단위·계산식을 정할 때</td>
-<td><a href="rules/stats.html">공통 STAT 사전</a></td>
+<td><a href="stats.html">공통 STAT 사전</a></td>
 </tr>
 <tr>
 <td>예약 버그 탐지·자동 수정 운영을 다룰 때</td>
-<td><a href="rules/scheduled-bug-qa.html">예약 버그 탐지</a></td>
+<td><a href="scheduled-bug-qa.html">예약 버그 탐지</a></td>
 </tr>
 <tr>
 <td>기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전</td>
@@ -318,11 +318,11 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>알고리즘 선택·비용·대안을 볼 때</td>
-<td><a href="algorithms/index.html">알고리즘 레퍼런스</a>, <a href="algorithms/terrain-generation.html">절차적 지형 생성</a></td>
+<td><a href="../algorithms/index.html">알고리즘 레퍼런스</a>, <a href="../algorithms/terrain-generation.html">절차적 지형 생성</a></td>
 </tr>
 <tr>
 <td>픽셀아트 이펙트(불·폭발·마법·날씨·UI·픽업)가 필요할 때</td>
-<td>외부: <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> (<a href="https://patch-gg.github.io/pixelfx/">갤러리</a>) — JS ES 모듈, Canvas 2D <code>ImageData</code> 프레임에 그리는 이펙트 232종, 브라우저 의존성 0, MIT(갤러리 폰트 제외, <code>NOTICE.md</code>). API: <code>createFx(effect, {x, y})</code> → <code>update(dt)</code> → <code>draw(frame, layer)</code>. 적용 조건: 픽셀아트 해상도·Canvas 2D 합성이 맞는 게임. WebGL 게임은 프레임을 텍스처로 올리거나 <code>tools/render.mjs --sheet</code>로 스프라이트 시트를 뽑아 쓴다. 비용: 초기 레포(2026-10-31 기준 스타 3·커밋 7)라 API가 바뀔 수 있으므로 불변 커밋으로 고정해 참조한다(<a href="project-management.html#tag-preview">PM-005</a>). 대안: 이 레포의 <a href="labs/particles.html">파티클 연구소</a> 74종(WebGL)</td>
+<td>외부: <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> (<a href="https://patch-gg.github.io/pixelfx/">갤러리</a>) — JS ES 모듈, Canvas 2D <code>ImageData</code> 프레임에 그리는 이펙트 232종, 브라우저 의존성 0, MIT(갤러리 폰트 제외, <code>NOTICE.md</code>). API: <code>createFx(effect, {x, y})</code> → <code>update(dt)</code> → <code>draw(frame, layer)</code>. 적용 조건: 픽셀아트 해상도·Canvas 2D 합성이 맞는 게임. WebGL 게임은 프레임을 텍스처로 올리거나 <code>tools/render.mjs --sheet</code>로 스프라이트 시트를 뽑아 쓴다. 비용: 초기 레포(2026-10-31 기준 스타 3·커밋 7)라 API가 바뀔 수 있으므로 불변 커밋으로 고정해 참조한다(<a href="project-management.html#tag-preview">PM-005</a>). 대안: 이 레포의 <a href="../labs/particles.html">파티클 연구소</a> 74종(WebGL)</td>
 </tr>
 </tbody>
 </table></div></section>

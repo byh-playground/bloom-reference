@@ -8,6 +8,39 @@ search_placeholder: 규칙 검색 (예: 버전, 마이그레이션, Stable, 태�
 footer: 공통 세계관 / 게임 프로젝트 · 개발 외 관리 규칙 SSOT
 ---
 
+<!-- bloom-toc:begin -->
+## 목차
+
+- [문서 범위](#문서-범위-scope)
+- [버전 규칙](#버전-규칙-version)
+    - [MAJOR — 제품 생애주기 / 세대](#major--제품-생애주기--세대-version-major)
+    - [MINOR — 호환되지 않는 변경](#minor--호환되지-않는-변경-version-minor)
+    - [PATCH — 호환되는 변경](#patch--호환되는-변경-version-patch)
+    - [버전을 올리지 않는 변경](#버전을-올리지-않는-변경-version-none)
+    - [버전 판정 순서](#버전-판정-순서-version-decision)
+- [별도 버전 최소화](#별도-버전-최소화-version-split)
+- [BUILD_ID](#build_id-build-id)
+- [SSOT · 최신 기준본](#ssot--최신-기준본-ssot)
+- [마이그레이션 기본 정책](#마이그레이션-기본-정책-migration)
+    - [호환 계층은 명시적 예외](#호환-계층은-명시적-예외-compat-exception)
+    - [마이그레이션 완료 기준](#마이그레이션-완료-기준-migration-done)
+- [Candidate · Validated · Stable](#candidate--validated--stable-states)
+- [Stable 승격](#stable-승격-stable)
+    - [릴리즈 태그 · HTML 프리뷰 배포](#릴리즈-태그--html-프리뷰-배포-tag-preview)
+- [Git 운영](#git-운영-git)
+- [커밋 메시지](#커밋-메시지-commit)
+- [라이브러리 · Consumer 관리](#라이브러리--consumer-관리-consumer)
+- [결과물 전달](#결과물-전달-delivery)
+- [검증 정책 · 배포 기록](#검증-정책--배포-기록-verification)
+    - [개발 중 검증과 영구 시나리오를 구분](#개발-중-검증과-영구-시나리오를-구분-verification-policy)
+    - [검증한 의존성과 실패 단계를 기록](#검증한-의존성과-실패-단계를-기록-verification-evidence)
+- [롤백](#롤백-rollback)
+- [핸드오프](#핸드오프-handoff)
+- [문서 역할 분리](#문서-역할-분리-docs)
+- [최소 복잡성 원칙](#최소-복잡성-원칙-complexity)
+- [핵심 요약](#핵심-요약-summary)
+<!-- bloom-toc:end -->
+
 > [!NOTE] **가장 중요한 원칙**
 > 관리 체계가 프로젝트보다 복잡해지지 않게 한다. 기본값은 **메인 버전 하나, Stable 하나, 불필요한 호환 계층 없음**이다.
 

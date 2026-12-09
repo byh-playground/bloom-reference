@@ -8,6 +8,21 @@ search_placeholder: README 작성법 검색
 footer: BLOOM Reference · README 작성 가이드
 ---
 
+<!-- bloom-toc:begin -->
+## 목차
+
+- [공통 작성 원칙](#공통-작성-원칙-common)
+- [문서 유형별 구성](#문서-유형별-구성-types)
+    - [개발 도구·라이브러리](#개발-도구라이브러리-toolkit)
+    - [게임](#게임-game)
+    - [레퍼런스](#레퍼런스-reference)
+- [게임 플레이 GIF 제작](#게임-플레이-gif-제작-gameplay-gif)
+    - [1. 실제 화면을 60 FPS MP4로 촬영](#1-실제-화면을-60-fps-mp4로-촬영-capture)
+    - [2. MP4를 15~20 FPS GIF로 최적 변환](#2-mp4를-1520-fps-gif로-최적-변환-convert)
+    - [3. 검토 후 정적 GIF 커밋](#3-검토-후-정적-gif-커밋-publish)
+- [작성 완료 확인](#작성-완료-확인-checklist)
+<!-- bloom-toc:end -->
+
 ## 공통 작성 원칙 {#common}
 
 README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 문서다. 프로젝트가 무엇인지, 무엇을 할 수 있는지, 어떻게 시작하는지, 어디서 더 알아볼 수 있는지 현재형으로 전달한다. 개발 진행 일지를 누적하지 않는다. 문서 역할의 원본은 [공통 프로젝트 관리 규칙](project-management.md#docs)이다.

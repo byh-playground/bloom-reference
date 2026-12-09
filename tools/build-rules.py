@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """규칙 Markdown → 위키 HTML 변환기.
 
-원본은 Markdown이고 HTML은 생성물이다. 생성된 HTML은 직접 고치지 않는다.
+원본 Markdown의 목차와 위키 HTML은 제목에서 생성한다. 생성된 HTML은 직접 고치지 않는다.
 
 사용법:
-    python3 tools/build-rules.py            # PAGES 중 존재하는 원본을 모두 변환
-    python3 tools/build-rules.py --check    # 변환 결과가 커밋된 HTML과 같은지만 확인 (쓰지 않음)
+    python3 tools/build-rules.py            # Markdown 목차와 등록된 위키 HTML 갱신
+    python3 tools/build-rules.py --check    # 누락·변환 차이·링크 오류 검사 (쓰지 않음)
 
 Markdown 표기 규약 (이 4개만 특별 처리, 나머지는 일반 Markdown):
     ## 제목 {#anchor}                      절 앵커. h2는 "N.", h3는 "N.M." 번호가 자동으로 붙는다.
@@ -25,6 +25,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 try:
     import markdown
@@ -32,6 +33,8 @@ try:
 except ImportError:  # pragma: no cover
     sys.stderr.write("python-markdown이 필요합니다: pip install -r tools/requirements.txt\n")
     sys.exit(2)
+
+from doc_toc import planned_changes, strip_generated
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "wiki-template.html"
@@ -180,27 +183,25 @@ def collect_ids(body: str) -> list[str]:
     return re.findall(r'\sid="([^"]+)"', body)
 
 
-def rewrite_links(body: str, out_dir: Path, page_map: dict[str, str]) -> tuple[str, list[tuple[str, str]]]:
-    """href가 알려진 .md 원본을 가리키면 생성 HTML 경로로 바꾼다. 문서 간 링크 (대상 md, 앵커) 목록도 돌려준다."""
-    cross: list[tuple[str, str]] = []
+def rewrite_links(body: str, src: str, out: str, page_map: dict[str, str]) -> tuple[str, list[tuple[str, str]]]:
+    """URL을 원본 디렉터리에서 해석한 뒤, 공개 HTML 위치에 맞춰 다시 상대 경로로 쓴다."""
+    links: list[tuple[str, str]] = []
 
     def repl(m: re.Match) -> str:
-        href = m.group(1)
-        target, _, frag = href.partition("#")
-        if not target.endswith(".md"):
+        url = urlsplit(html.unescape(m.group(1)))
+        if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
             return m.group(0)
-        # 현재 원본 위치 기준 상대 경로 → 레포 기준 경로
-        rel = os.path.normpath(os.path.join(rewrite_links.src_dir, target)).replace(os.sep, "/")
-        if rel not in page_map:
-            return m.group(0)
-        cross.append((rel, frag))
-        new = os.path.relpath(ROOT / page_map[rel], out_dir).replace(os.sep, "/")
-        return f'href="{new}' + (f"#{frag}" if frag else "") + '"'
+        target = Path(os.path.normpath(Path(src).parent / unquote(url.path))).as_posix()
+        dest = page_map.get(target, target)
+        if not (ROOT / dest).resolve().is_relative_to(ROOT):
+            raise BuildError(f"{src}: 저장소 밖 상대 링크 {url.path}")
+        if not (ROOT / dest).exists() and target not in page_map:
+            raise BuildError(f"{src}: 관련 링크 대상 없음 {url.path}")
+        links.append((dest, unquote(url.fragment)))
+        href = os.path.relpath(ROOT / dest, (ROOT / out).parent).replace(os.sep, "/")
+        return f'href="{html.escape(urlunsplit(("", "", href, url.query, url.fragment)), quote=True)}"'
 
-    return re.sub(r'href="([^"]+)"', repl, body), cross
-
-
-rewrite_links.src_dir = "."  # type: ignore[attr-defined]
+    return re.sub(r'href="([^"]+)"', repl, body), links
 
 
 # ---------------------------------------------------------------- 페이지 빌드
@@ -211,7 +212,7 @@ def build_page(src: str, out: str, page_map: dict[str, str]) -> dict:
         extensions=["meta", "tables", "fenced_code", "attr_list", "toc", "md_in_html"],
         extension_configs={"toc": {"slugify": slugify_unicode, "toc_depth": "2-3"}},
     )
-    body = md.convert(preprocess(md_text))
+    body = md.convert(preprocess(strip_generated(md_text)))
     meta = {k: " ".join(v) for k, v in md.Meta.items()}
 
     page_rules: dict[str, str] = {}
@@ -222,9 +223,7 @@ def build_page(src: str, out: str, page_map: dict[str, str]) -> dict:
     body = wrap_tables(body)
     body, toc = sectionize(body)
 
-    out_dir = (ROOT / out).parent
-    rewrite_links.src_dir = str(Path(src).parent)  # type: ignore[attr-defined]
-    body, cross = rewrite_links(body, out_dir, page_map)
+    body, cross = rewrite_links(body, src, out, page_map)
 
     ids = collect_ids(body)
     dup = sorted({i for i in ids if ids.count(i) > 1})
@@ -290,9 +289,14 @@ def cross_checks(pages: list[dict]) -> None:
         for rid, text in entry["rules"].items():
             if rid in detail and detail[rid][1] != text:
                 raise BuildError(f"규칙 줄 불일치 {rid}: AGENTS.md와 {detail[rid][0]}의 문장이 다름")
+    anchors = {p["out"]: p["ids"] for p in pages}
     for p in pages:
         for target, frag in p["cross"]:
-            if frag and target in by_src and frag not in by_src[target]["ids"]:
+            if not frag or not target.endswith(".html"):
+                continue
+            if target not in anchors:
+                anchors[target] = set(collect_ids((ROOT / target).read_text(encoding="utf-8")))
+            if frag not in anchors[target]:
                 raise BuildError(f"{p['src']}: {target}#{frag} 앵커 없음")
 
 
@@ -304,13 +308,20 @@ def main(argv: list[str]) -> int:
         print("변환할 원본이 없습니다.")
         return 0
     try:
+        source_changes = planned_changes(ROOT)
         pages = [build_page(src, out, page_map) for src, out in page_map.items()]
         cross_checks(pages)
         results = [(p, render(p, pages, template)) for p in pages]
-    except BuildError as e:
+    except (BuildError, ValueError) as e:
         print(f"실패: {e}", file=sys.stderr)
         return 1
-    changed = 0
+    changed = len(source_changes)
+    for path, updated in source_changes:
+        if check_only:
+            print(f"목차 누락/차이  {path.relative_to(ROOT)}")
+        else:
+            path.write_text(updated, encoding="utf-8")
+            print(f"목차 갱신  {path.relative_to(ROOT)}")
     for p, html_text in results:
         dest = ROOT / p["out"]
         old = dest.read_text(encoding="utf-8") if dest.exists() else None
@@ -324,7 +335,7 @@ def main(argv: list[str]) -> int:
             dest.write_text(html_text, encoding="utf-8")
             print(f"생성  {p['out']}  ({len(p['rules'])} 규칙 줄, {len(p['toc'])} 절)")
     if check_only and changed:
-        print(f"생성물이 원본과 다릅니다({changed}개). python3 tools/build-rules.py 를 실행해 갱신하세요.", file=sys.stderr)
+        print(f"목차 또는 위키가 원본과 다릅니다({changed}개). python3 tools/build-rules.py 를 실행해 갱신하세요.", file=sys.stderr)
         return 1
     return 0
 
