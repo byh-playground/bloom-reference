@@ -29,6 +29,10 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 - 상세 링크는 `rules/*.md` 상대 경로다. raw URL로 읽는 AI는 같은 raw 경로(`https://raw.githubusercontent.com/byh-playground/bloom-reference/main/rules/<파일>.md`)로 바꿔 읽는다.
 - 이 저장소 안에서는 `CLAUDE.md`가 `@AGENTS.md`로 자동으로 불러오므로 붙여 넣을 필요가 없다.
 
+## 문서 목차 갱신
+
+`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 목차를 뺀 본문이 100줄을 넘는 Markdown은 새 파일도 자동 검사한다. `AGENTS.md` 목차는 수동 유지한다. PR의 `--check`는 목차·위키 차이와 링크 오류만 검사하고 파일을 수정하지 않는다.
+
 ## 바로 보기
 
 ### 개발·운영 규칙
