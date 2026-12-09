@@ -10,12 +10,18 @@ from urllib.parse import unquote
 
 import markdown
 
-MAX_LINES_WITHOUT_TOC = 100
+MIN_LINES_REQUIRING_TOC = 50
 BEGIN = "<!-- bloom-toc:begin -->"
 END = "<!-- bloom-toc:end -->"
 BLOCK = re.compile(rf"^{re.escape(BEGIN)}\n.*?^{re.escape(END)}\n(?:\n)?", re.M | re.S)
 FRONT_MATTER = re.compile(r"\A---\n(?:(?!^---$).)*^---\n(?:\n)?", re.M | re.S)
 TITLE = re.compile(r"\A# [^\n]+\n(?:\n)?")
+# A short document can still carry a hand-written list of section links.
+MANUAL_TOC = re.compile(
+    r"^##[ \t]+(?:목차|Table of Contents)[ \t]*\n"
+    r"\n?(?:[ \t]*(?:[-*+]|\d+\.)[ \t]+\[[^\n]+\]\(#[^\s)]+\)[ \t]*(?:\n|$))+\n?",
+    re.M,
+)
 TRAILING_ATTRS = re.compile(r"\s*\{[^{}]*\}\s*$")
 
 
@@ -77,11 +83,19 @@ def flatten(tokens: list[dict]):
 
 def source_with_toc(text: str) -> str:
     body = strip_generated(text)
-    if len(body.splitlines()) <= MAX_LINES_WITHOUT_TOC:
-        return body
+    content = FRONT_MATTER.sub("", body)
+    line_count = len(content.splitlines())
+    manual = MANUAL_TOC.search(content)
+    if manual and any(
+        h["level"] == 2 and html.unescape(h["name"]) in {"목차", "Table of Contents"}
+        for h in flatten(heading_tree(body, github=True))
+    ):
+        line_count -= len(manual[0].splitlines())
+    if line_count < MIN_LINES_REQUIRING_TOC and text == body:
+        return text
     headings = [h for h in flatten(heading_tree(body, github=True)) if h["level"] in (2, 3)]
     if not headings:
-        raise ValueError("100줄을 넘는 문서에 목차를 만들 H2/H3 제목이 없습니다.")
+        raise ValueError("목차를 만들 H2/H3 제목이 없습니다.")
     if any(TRAILING_ATTRS.sub("", html.unescape(h["name"])).strip() in {"목차", "Table of Contents"} for h in headings):
         raise ValueError("기존 수동 목차를 정리한 뒤 생성하세요. AGENTS.md만 수동 관리합니다.")
     base = min(h["level"] for h in headings)
