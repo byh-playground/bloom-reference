@@ -1,5 +1,19 @@
 # BLOOM Reference
 
+<!-- bloom-toc:begin -->
+## 목차
+
+- [핵심 관점](#핵심-관점)
+- [에이전트 퀵스타트](#에이전트-퀵스타트)
+- [문서 목차 갱신](#문서-목차-갱신)
+- [바로 보기](#바로-보기)
+    - [개발·운영 규칙](#개발운영-규칙)
+    - [게임 제작 레퍼런스](#게임-제작-레퍼런스)
+    - [시각 실험실](#시각-실험실)
+- [문서 원본과 관리](#문서-원본과-관리)
+- [관련 프로젝트](#관련-프로젝트)
+<!-- bloom-toc:end -->
+
 BLOOM 프로젝트에서 공통으로 사용하는 개발·운영 규칙, 게임 기획 및 UI/UX 가이드, 알고리즘 레퍼런스와 시각 실험을 모아 둔 저장소입니다.
 
 **[공통 규칙 위키](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)** · [알고리즘 레퍼런스](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/algorithms/index.html)
@@ -31,7 +45,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 ## 문서 목차 갱신
 
-`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 목차를 뺀 본문이 100줄을 넘는 Markdown은 새 파일도 자동 검사한다. `AGENTS.md` 목차는 수동 유지한다. PR의 `--check`는 목차·위키 차이와 링크 오류만 검사하고 파일을 수정하지 않는다.
+`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. `AGENTS.md` 목차는 수동 유지한다. PR의 `--check`는 목차·위키 차이와 링크 오류만 검사하고 파일을 수정하지 않는다.
 
 ## 바로 보기
 

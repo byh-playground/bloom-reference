@@ -475,9 +475,9 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <section class="section" id="skill-documents" data-search>
 <h2><span class="anchor-no">5.</span>스킬과 진입 문서 · 필요한 내용을 단계적으로 찾는다</h2>
 <ul>
-<li class="rule-line" id="AI-024" data-priority="-"><span class="rule-id">AI-024</span><strong>Progressive Disclosure · Table of Contents</strong> — 스킬은 메타데이터에 사용 조건을, SKILL.md에 핵심 절차와 직접 연결된 참고 자료의 선택 기준을 둔다. 100줄을 넘는 참고 문서는 앞에 목차를 두고 필요한 절을 찾게 하며, 필수 지시를 생략하지 않는다. AGENTS.md는 상시 지시를 간결히 두고 긴 문서에 앞 목차를 두되 명시된 전체 읽기 의무는 유지한다. 위반 판별: 긴 참고 문서에 목차가 없거나 필요한 자료를 찾을 경로가 없거나 목차를 이유로 필수 지시를 건너뛴다.</li>
+<li class="rule-line" id="AI-024" data-priority="-"><span class="rule-id">AI-024</span><strong>Progressive Disclosure · Table of Contents</strong> — 스킬은 메타데이터에 사용 조건을, SKILL.md에 핵심 절차와 직접 연결된 참고 자료의 선택 기준을 둔다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 앞에 목차를 두고, 50줄 미만은 선택으로 둔다. 목차가 있어도 필수 지시는 생략하지 않는다. AGENTS.md는 상시 지시를 간결히 두고 긴 문서에 앞 목차를 두되 명시된 전체 읽기 의무는 유지한다. 위반 판별: 긴 참고 문서에 목차가 없거나 필요한 자료를 찾을 경로가 없거나 목차를 이유로 필수 지시를 건너뛴다.</li>
 </ul>
-<p><strong>적용:</strong> 스킬 설명에는 언제 쓰는지 적고, 선택된 SKILL.md는 핵심 절차와 각 참고 문서를 읽을 조건을 담는다. 참고 파일은 SKILL.md에서 직접 연결하며 긴 참고 파일은 맨 앞에 절별 목차를 둔다. 100줄은 참고 파일 목차의 작성 기준이지 에이전트가 자동으로 처음 100줄만 읽는다는 보장이 아니다. 작업에 필요한 지시와 명시적으로 전체를 읽어야 하는 파일은 끝까지 읽는다.</p>
+<p><strong>적용:</strong> 스킬 설명에는 언제 쓰는지 적고, 선택된 SKILL.md는 핵심 절차와 각 참고 문서를 읽을 조건을 담는다. 참고 파일은 SKILL.md에서 직접 연결하며 본문 50줄 이상인 파일은 앞에 절별 목차를 둔다. 50줄은 목차를 붙이는 기준이지 에이전트가 자동으로 처음 50줄만 읽는다는 보장이 아니다. 작업에 필요한 지시와 명시적으로 전체를 읽어야 하는 파일은 끝까지 읽는다.</p>
 <p><strong>진입 문서:</strong> AGENTS.md와 스킬은 로딩 방식이 다르다. AGENTS.md에는 항상 필요한 지시와 상황별 상세 문서로 가는 경로를 두고, 긴 문서의 맨 앞에 목차를 둔다. 기존의 전체 읽기 지시는 목차나 부분 읽기 권장으로 대체하지 않는다.</p>
 <p><strong>근거 (2026-11-17 확인):</strong> <a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices">Anthropic 스킬 작성 권장사항</a>은 100줄을 넘는 참고 파일의 목차와 SKILL.md에서 한 단계로 연결하는 구조를 권장한다. <a href="https://developers.openai.com/blog/skills-agents-sdk">OpenAI 스킬과 Agents SDK</a>는 메타데이터, 선택된 스킬 본문, 필요한 참고 자료의 단계적 로딩을 설명한다.</p>
 </section>
