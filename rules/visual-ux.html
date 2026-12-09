@@ -100,6 +100,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 <li><a href="#routes">2. P1 · URL과 화면 상태 동기화</a></li>
 <li><a href="#lifecycle">3. P2 · 공통 상태와 생명주기</a></li>
 <li class="sub"><a href="#duel-ux">3.1. 1대1 대전 · 연결·복구 UX</a></li>
+<li class="sub"><a href="#duel-auto-match">3.1.1. 자동 매칭 · 따라 하기</a></li>
 <li><a href="#projection">4. P3 · 좌표·시간·렌더의 일치</a></li>
 <li><a href="#mobile">5. P4 · 모바일·입력·메인 동선</a></li>
 <li><a href="#language">6. P5 · i18n·숫자·가독성</a></li>
@@ -222,6 +223,16 @@ const session = createSession({
 session.attachTransport(room.remotePlayerId, room.transport);
 // createLoop에서 poll, advance, 렌더 보간을 연동한다.</code></pre>
 <p>방 생성 버튼의 로딩을 즉시 표시하고 음향 unlock/그래픽 준비가 네트워크 개시를 막지 않게 한다. <code>createNostrRoom</code> 반환은 RTC open이 아니다. 초기 릴레이 이벤트는 반환 이전에 발생하고 구독에 재생되지 않으므로 <code>onStatus</code>를 생성 인자에 전달한다. 같은 이벤트를 후속 subscribe로 중복 처리하지 않는다. 대기실에서도 poll과 시간 표시가 계속 동작해야 하며 첫 경기 시작 후에만 poll하는 구조는 금지한다.</p>
+
+<h3 id="duel-auto-match">자동 매칭 · 쌀콩팡 구현 따라 하기</h3>
+<p><b>제1원칙:</b> 자동 매칭은 친구에게 방 코드를 건네는 단계만 대신한다. 요청된 게임에만 추가한다. 시작점은 <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/docs/online-1v1.md">쌀콩팡 운영 문서</a>와 <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/gamekit.lock.json">고정 GameKit 0.67.20</a>이다. 기존 친구 초대와 경기의 P2P 경로를 교체하지 않는다.</p>
+<div class="table-wrap"><table><thead><tr><th>읽는 순서</th><th>따라 할 구현</th><th>그대로 참고할 코드</th></tr></thead><tbody>
+<tr><td>1. 대기열과 배포</td><td>게임 코드·호환 버전·모드가 같은 두 명만 같은 큐에서 배정한다. 각 큐는 한 곳이 관리한다. 같은 4자리 코드와 매치 전용 네임스페이스, 각자의 방장·참가자 역할을 전달한다.</td><td><a href="https://github.com/byh-playground/bloom-gamekit/blob/e5e234d480b34404411337f83bffb9a23b3e75ab/modules/game-server/matchmaker.js">GameKit 매처</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/e5e234d480b34404411337f83bffb9a23b3e75ab/modules/game-server/adapters/cloudflare/matchmaking.js">Cloudflare 어댑터</a> · <a href="https://github.com/byh-playground/rally-frontier/tree/19419f8b64079bd9be050b44143c2cffea4a2af0/server/matchmaking">쌀콩팡 배포 설정</a></td></tr>
+<tr><td>2. 대전 메뉴</td><td>같은 큐의 대기자 유무만 읽는다. <b>대기 중 / 아직 없음 / 조회 불가</b>를 구분하고, 상대가 없어도 검색 버튼을 막지 않는다. 오래 기다리면 계속 대기 또는 AI 전환을 제공하며, AI 전환은 검색을 취소한다.</td><td><a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/index.html#L2011-L2086">메뉴와 검색 화면</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/online-match.js#L1-L55">대기 조회</a></td></tr>
+<tr><td>3. P2P 인계와 경기 시작</td><td><code>findOneToOneRoom</code>이 양쪽의 배정 수신을 확인하면 매칭 소켓을 닫는다. 매처의 <code>start</code>는 방 인계일 뿐이다. 기존 <code>createNostrRoom</code>으로 연결하고, 세션 동기화가 끝난 뒤 카운트다운과 전투를 시작한다.</td><td><a href="https://github.com/byh-playground/bloom-gamekit/blob/e5e234d480b34404411337f83bffb9a23b3e75ab/modules/transport/matchmaking.js">GameKit 클라이언트</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/main.js#L15224-L15261">쌀콩팡 인계·화면 연결</a></td></tr>
+<tr><td>4. 경기 전 상대 이탈</td><td>배정 중 매처의 <code>peer-left</code>, 인계 후 상대가 보낸 명시적 취소만 재검색 근거로 쓴다. 이전 시도·방을 닫고 같은 덱으로 한 번만 새 상대를 찾는다. 두 번째 이탈은 수동 검색/AI/돌아가기를 제공한다. 내 취소·귀책 불명 끊김·경기 시작 후 이탈은 자동 재검색하지 않는다.</td><td><a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/online-match.js#L57-L174">검색 제어기</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/rtc-transport.js#L131-L148">퇴장 수신</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/rtc-transport.js#L278-L299">퇴장 전송</a></td></tr>
+</tbody></table></div>
+<p><b>그대로 검수:</b> 빈 큐에서 먼저 검색 → 두 기기 배정·실제 연결 → 첫 틱 전에 한쪽 취소 → 남은 쪽만 새 대기열에 한 번 진입. 이어서 두 번째 이탈·내 취소·단순 연결 실패·경기 시작 후 끊김은 재검색하지 않는지 확인한다. 쌀콩팡 0.198.3에서는 폰–PC 동기화 중 PC 취소 → 폰 자동 재검색을 확인했다. 두 번째 이탈과 경기 시작 후 끊김은 모의 RTC 검수이며, 취소 신호를 못 받은 강제 종료나 다른 네트워크 조합까지 보장하지 않는다. <a href="https://github.com/byh-playground/rally-frontier/pull/528">구현·검수 PR #528</a></p>
 
 <h3 id="duel-events">이벤트·오류 매핑 및 기본 수치</h3>
 <div class="table-wrap"><table><thead><tr><th>SDK 실제 이벤트 / 조회</th><th>표시·동작</th></tr></thead><tbody>
