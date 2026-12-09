@@ -101,6 +101,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 <li><a href="#lifecycle">3. P2 · 공통 상태와 생명주기</a></li>
 <li class="sub"><a href="#duel-ux">3.1. 1대1 대전 · 연결·복구 UX</a></li>
 <li class="sub"><a href="#duel-auto-match">3.1.1. 자동 매칭 · 따라 하기</a></li>
+<li class="sub"><a href="#duel-guest-profile">3.1.2. 서로의 게스트 ID와 닉네임</a></li>
 <li><a href="#projection">4. P3 · 좌표·시간·렌더의 일치</a></li>
 <li><a href="#mobile">5. P4 · 모바일·입력·메인 동선</a></li>
 <li><a href="#language">6. P5 · i18n·숫자·가독성</a></li>
@@ -233,6 +234,15 @@ session.attachTransport(room.remotePlayerId, room.transport);
 <tr><td>4. 경기 전 상대 이탈</td><td>배정 중 매처의 <code>peer-left</code>, 인계 후 상대가 보낸 명시적 취소만 재검색 근거로 쓴다. 이전 시도·방을 닫고 같은 덱으로 한 번만 새 상대를 찾는다. 두 번째 이탈은 수동 검색/AI/돌아가기를 제공한다. 내 취소·귀책 불명 끊김·경기 시작 후 이탈은 자동 재검색하지 않는다.</td><td><a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/online-match.js#L57-L174">검색 제어기</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/rtc-transport.js#L131-L148">퇴장 수신</a> · <a href="https://github.com/byh-playground/rally-frontier/blob/19419f8b64079bd9be050b44143c2cffea4a2af0/src/net/rtc-transport.js#L278-L299">퇴장 전송</a></td></tr>
 </tbody></table></div>
 <p><b>그대로 검수:</b> 빈 큐에서 먼저 검색 → 두 기기 배정·실제 연결 → 첫 틱 전에 한쪽 취소 → 남은 쪽만 새 대기열에 한 번 진입. 이어서 두 번째 이탈·내 취소·단순 연결 실패·경기 시작 후 끊김은 재검색하지 않는지 확인한다. 쌀콩팡 0.198.3에서는 폰–PC 동기화 중 PC 취소 → 폰 자동 재검색을 확인했다. 두 번째 이탈과 경기 시작 후 끊김은 모의 RTC 검수이며, 취소 신호를 못 받은 강제 종료나 다른 네트워크 조합까지 보장하지 않는다. <a href="https://github.com/byh-playground/rally-frontier/pull/528">구현·검수 PR #528</a></p>
+
+<h3 id="duel-guest-profile">서로의 게스트 ID와 닉네임</h3>
+<p><b>목적:</b> 가입 없이도 매칭된 두 사람이 전투 전에 서로를 알아볼 수 있게 한다. 방 코드는 초대용, 게스트 ID는 사람에게 이름을 표시하는 용도다. 상대의 인증·재접속·전적 식별에는 쓰지 않는다.</p>
+<ol>
+<li>1대1 메뉴에서 <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/transport/README.md#게스트-표시-id와-닉네임">GameKit 게스트 프로필</a>을 불러온다. 첫 표시 예시는 <code>플레이어#A7K2M9</code>, 수정 뒤는 <code>용호#A7K2M9</code>다. 닉네임만 바뀌고 6자리 코드는 유지된다. 같은 브라우저·동일 출처·같은 게임에서만 유지되며, 스스로 표시하는 코드라 중복될 수 있다.</li>
+<li>자동 매칭과 코드 초대에서 같은 기존 P2P 앱 채널을 사용한다. 열린 뒤에만 <code>exchangeGuestProfiles</code>로 교환하고, 화면에는 일반 텍스트로 양쪽 이름을 표시한 뒤 카운트다운을 시작한다. 미지원 상대는 익명으로 표시하고, 조회나 교환 실패만으로 상대가 나갔다고 간주하지 않는다.</li>
+<li>메뉴의 대기자 유무는 <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/transport/README.md#대기자-유무-확인">GameKit 대기열 조회</a>를 쓴다. 매처에는 게임 코드·버전·모드만 보내고 개인 표시 ID와 닉네임은 싣지 않는다. 대기·AI 전환·이탈 후 한 번 재검색하는 정책은 게임에 남긴다.</li>
+</ol>
+<p><b>검수:</b> 양쪽이 다른 이름을 보고, 이름을 바꿔도 코드가 그대로인지 확인한다. 새로고침 후 유지, 저장 차단 시 임시 동작, 상대 미지원 시 익명 표시, 기존 초대·매칭 동선과 경기 전 명시 취소를 각각 확인한다.</p>
 
 <h3 id="duel-events">이벤트·오류 매핑 및 기본 수치</h3>
 <div class="table-wrap"><table><thead><tr><th>SDK 실제 이벤트 / 조회</th><th>표시·동작</th></tr></thead><tbody>
