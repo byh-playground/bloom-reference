@@ -1,5 +1,7 @@
 # 게임 스타일 참고 레퍼런스
 
+[두 목업 플레이](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) · [소스·오프라인 실행](../../labs/bloom-style-lab/README.md)
+
 “이런 느낌”을 다시 구현할 수 있게 모으는 사례집. 실제 화면에서 본 것, 창작자가 공개한 내용, BLOOM에서 따라 해볼 구현을 분리한다. 이 문서는 공통 개발 규칙이나 특정 게임의 적용 확정 사항이 아니다.
 
 | 사례 | 재현하고 싶은 한 가지 | 검색·구현 키워드 |
