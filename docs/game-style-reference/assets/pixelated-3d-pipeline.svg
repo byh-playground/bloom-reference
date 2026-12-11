@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 370" role="img" aria-labelledby="title desc">
+  <title id="title">Pixelated 3D render pipeline</title>
+  <desc id="desc">Original schematic. Light and shadows are rendered into a low-resolution world buffer, enlarged with nearest-neighbor sampling, and then composited with the HUD.</desc>
+  <defs>
+    <pattern id="grid" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M13 0H0V13" fill="none" stroke="#e4efcf" stroke-opacity=".32" stroke-width="1"/></pattern>
+    <g id="pixel-board">
+      <rect width="220" height="144" fill="#8f9f66"/>
+      <path fill="#485b3b" d="M104 65h26v-13h39v13h13v26h-13v13h-39V91h-26zM52 117h39v13H52z"/>
+      <path fill="#d9af62" d="M52 39h13V26h39v13h13v26h-13v13H65V65H52z"/>
+      <path d="M78 78v13" stroke="#b1a17b" stroke-width="10"/>
+      <path fill="#f3e6c6" d="M26 91h13V78h39v13h13v13H78v13H39v-13H26z"/>
+      <path fill="#4b443d" d="M78 91h13v13H78z"/>
+    </g>
+  </defs>
+  <rect width="960" height="370" rx="22" fill="#182329"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="24" y="42" fill="#f1f8e7" font-size="28" font-weight="700">Pixelated 3D: light first, pixels last</text>
+    <text x="24" y="70" fill="#b4c5ae" font-size="16">Keep the world lighting; change how the image is sampled.</text>
+    <g transform="translate(24 104)">
+      <rect width="270" height="152" rx="8" fill="#8f9f66"/>
+      <ellipse cx="151" cy="86" rx="47" ry="19" transform="rotate(17 151 86)" fill="#485b3b"/>
+      <ellipse cx="67" cy="114" rx="27" ry="9" fill="#485b3b"/>
+      <path d="M90 81V55" stroke="#b1a17b" stroke-width="9"/>
+      <circle cx="90" cy="52" r="34" fill="#d9af62"/>
+      <ellipse cx="57" cy="103" rx="23" ry="16" fill="#f3e6c6"/>
+      <circle cx="77" cy="103" r="8" fill="#4b443d"/>
+      <path d="M158 31l36 19-17 2 4 15-23-16z" fill="#fff1a8"/>
+      <text x="0" y="187" fill="#f1f8e7" font-size="19" font-weight="700">01  Lit 3D world</text>
+      <text x="0" y="214" fill="#b9c8b3" font-size="15">Models, key light and cast shadows</text>
+    </g>
+    <path d="M310 178h22m-8-8 8 8-8 8" fill="none" stroke="#d0d8bf" stroke-width="2"/>
+    <g transform="translate(356 104)">
+      <use href="#pixel-board"/>
+      <rect width="220" height="144" fill="url(#grid)"/>
+      <text x="0" y="187" fill="#f1f8e7" font-size="19" font-weight="700">02  Small render target</text>
+      <text x="0" y="214" fill="#b9c8b3" font-size="15">One world sample per pixel</text>
+    </g>
+    <path d="M600 178h22m-8-8 8 8-8 8" fill="none" stroke="#d0d8bf" stroke-width="2"/>
+    <g transform="translate(656 104)">
+      <use href="#pixel-board" transform="scale(1.22 1.05)"/>
+      <rect x="9" y="9" width="90" height="27" rx="5" fill="#21332e"/>
+      <text x="20" y="28" fill="#f1f8e7" font-size="14" font-weight="700">STAGE 01</text>
+      <text x="0" y="187" fill="#f1f8e7" font-size="19" font-weight="700">03  Nearest upscale + HUD</text>
+      <text x="0" y="214" fill="#b9c8b3" font-size="15">Hard pixel edges; HUD stays sharp</text>
+    </g>
+  </g>
+</svg>
