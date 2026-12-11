@@ -48,53 +48,115 @@ local function layer(key,part)
  return image
 end
 
--- Stable silhouette: knot and scarf left, eyes and sword hand right.
-local hero=make('hero',0,0,32,44)
+-- Hand-placed clusters for the 16x16 actor cells. Both bases touch row 15.
 local ink='302537'
-poly(hero,ink,{{11,4},{16,2},{19,3},{20,7},{25,8},{28,13},{27,19},{24,23},{26,26},{31,27},{31,33},{27,35},{23,31},{21,35},{25,39},{25,43},{17,43},{15,37},{13,37},{11,43},{4,43},{4,39},{8,35},{5,32},{1,32},{1,27},{6,22},{5,17},{6,12},{9,8},{8,5}})
-hero=layer('hero','head and topknot')
-poly(hero,'544356',{{9,11},{15,7},{23,8},{26,12},{25,16},{20,16},{17,13},{13,16},{9,20},{6,16}})
-poly(hero,'826477',{{11,10},{17,8},{23,9},{25,12},{20,11},{16,13},{11,13}})
-poly(hero,'a97c92',{{10,5},{14,3},{17,4},{17,7},{13,8},{10,7}})
-poly(hero,'c98773',{{14,15},{20,12},{24,14},{25,17},{27,17},{27,19},{24,21},{23,24},{17,24},{13,20}})
-poly(hero,'f1c39d',{{16,15},{20,13},{24,15},{24,17},{26,17},{25,20},{21,21},{17,20},{16,22},{14,19}})
-rect(hero,'fce3b1',17,15,4,2); rect(hero,'392839',22,16,2,2); rect(hero,'ac6772',22,20,2,1)
-hero=layer('hero','scarf')
-poly(hero,'995568',{{8,19},{14,17},{16,21},{20,23},{25,23},{24,26},{16,26},{10,23},{6,24},{2,28},{2,24}})
-poly(hero,'dc8c8d',{{7,20},{13,18},{16,22},{24,23},{23,25},{17,25},{11,21},{5,23},{2,25}})
-hero=layer('hero','teal jacket and belt')
-poly(hero,'385963',{{12,24},{18,27},{22,25},{25,27},{25,31},{22,31},{20,35},{14,36},{8,33},{6,29}})
-poly(hero,'548288',{{11,24},{16,27},{21,25},{24,27},{21,29},{19,32},{10,30},{8,28}})
-poly(hero,'80a3a0',{{9,26},{13,25},{16,28},{19,28},{18,30},{13,29},{9,29}})
-poly(hero,'ad7965',{{10,32},{17,33},{21,32},{21,35},{14,35},{9,34}})
-rect(hero,'e5b276',17,32,3,3)
-hero=layer('hero','sword hand')
-poly(hero,'edba96',{{25,27},{30,28},{30,32},{27,33},{25,31}})
-rect(hero,'ffdbab',27,28,3,2)
-hero=layer('hero','boots')
-poly(hero,'61566b',{{11,35},{15,36},{13,40},{10,41},{6,41},{9,38}})
-poly(hero,'61566b',{{17,35},{21,34},{22,39},{24,40},{24,42},{18,42}})
-rect(hero,'8b737e',6,40,6,1);rect(hero,'8b737e',19,40,5,1)
+local hero=make('hero',0,0,16,16)
+local function dots(im,y,palette,rows)
+ for j,row in ipairs(rows) do
+  assert(#row==16,"actor rows must be 16 pixels")
+  for i=1,#row do
+   local k=row:sub(i,i)
+   if k~='.' then im:drawPixel(i-1,y+j-1,color(assert(palette[k]))) end
+  end
+ end
+end
+dots(hero,0,{X=ink},{
+ '.....XXX........',
+ '....XXXXXX......',
+ '....XXXXXXXX....',
+ '...XXXXXXXXXX...',
+ '...XXXXXXXXXXX..',
+ '...XXXXXXXXXXX..',
+ '..XXXXXXXXXXX...',
+ '.XXXXXXXXXXX....',
+ '.XXXXXXXXXXXXX..',
+ '.XXXXXXXXXXXXXX.',
+ '..XXXXXXXXXXXXX.',
+ '....XXXXXXXXXX..',
+ '....XXXXXXXX....',
+ '....XXXXXXXX....',
+ '...XXXXX.XXXX...',
+ '...XXXXX.XXXX...',
+})
+dots(layer('hero','head and topknot'),1,{h='826477',H='a97c92',s='544356',f='f1c39d',F='ffdbab',d='c98773',e=ink},{
+ '.....HH.........',
+ '.....hsshhh.....',
+ '....hsssssss....',
+ '....sssFFedf....',
+ '.....ssfffdfd...',
+ '......dffffd....',
+})
+dots(layer('hero','scarf'),6,{s='995568',S='dc8c8d'},{
+ '....ss..........',
+ '...SSssSSSS.....',
+ '..SS..sssss.....',
+ '..s.............',
+})
+dots(layer('hero','teal jacket and belt'),8,{j='385963',J='548288',a='80a3a0',b='ad7965',B='e5b276'},{
+ '.....JJjjJJ.....',
+ '....aaJJJJjj....',
+ '.....JJjjj......',
+ '.....bbbBbj.....',
+ '......jjjj......',
+})
+dots(layer('hero','sword hand'),9,{f='edba96',F='ffdbab'},{
+ '............FF..',
+ '............ff..',
+})
+dots(layer('hero','boots'),13,{b='61566b',B='8b737e'},{
+ '.....bb..bb.....',
+ '....BBb..bBB....',
+ '................',
+})
 
-local target=make('target',34,0,32,44)
-poly(target,'39313c',{{7,11},{8,6},{13,6},{16,2},{21,2},{23,7},{24,10},{29,10},{31,14},{31,18},{25,19},{26,31},{22,35},{20,35},{20,38},{26,39},{27,43},{5,43},{5,39},{12,38},{12,35},{8,32},{6,20},{1,18},{0,14},{2,11}})
-target=layer('target','crossbar and timber')
-poly(target,'86614e',{{3,12},{29,11},{30,14},{29,17},{3,18},{1,15}})
-poly(target,'b98a63',{{4,12},{29,11},{29,13},{4,15},{2,14}})
-poly(target,'715454',{{11,10},{22,10},{25,18},{24,30},{21,34},{12,34},{9,30},{7,20}})
-poly(target,'ac7758',{{10,11},{20,11},{23,16},{23,28},{19,31},{12,31},{9,28},{8,18}})
-poly(target,'ca986a',{{12,12},{15,11},{15,30},{12,29},{10,26},{10,17}})
-poly(target,'5f4449',{{19,10},{21,11},{23,19},{22,27},{20,31},{18,31},{20,24}})
-target=layer('target','target rings')
-poly(target,'dfa96e',{{8,17},{12,13},{19,13},{23,17},{22,24},{19,28},{12,28},{8,24}})
-poly(target,'a4535b',{{10,18},{13,15},{18,15},{21,18},{20,23},{18,26},{13,26},{10,23}})
-poly(target,'ead1a0',{{12,19},{14,17},{17,17},{19,19},{18,23},{14,24},{12,22}})
-rect(target,'743f51',15,19,2,3);rect(target,'ffe8b6',19,16,2,1)
-target=layer('target','stand and cap')
-rect(target,'d09d68',13,35,4,4);rect(target,'896653',17,35,2,4)
-poly(target,'9e7860',{{9,39},{23,39},{25,41},{7,42}})
-poly(target,'887367',{{15,6},{17,3},{20,3},{22,7},{21,10},{15,10}})
-rect(target,'d8a77c',16,5,4,2);rect(target,'c2a381',4,15,2,2);rect(target,'c2a381',27,13,2,2)
+local target=make('target',34,0,16,16)
+dots(target,0,{X='39313c'},{
+ '.......XXX......',
+ '......XXXXX.....',
+ '......XXXXX.....',
+ '..XXXXXXXXXXX...',
+ '.XXXXXXXXXXXXX..',
+ '.XXXXXXXXXXXXX..',
+ '..XXXXXXXXXXX...',
+ '...XXXXXXXXX....',
+ '...XXXXXXXXX....',
+ '...XXXXXXXXX....',
+ '....XXXXXXX.....',
+ '.....XXXXX......',
+ '......XXX.......',
+ '......XXX.......',
+ '....XXXXXXX.....',
+ '...XXXXXXXXX....',
+})
+dots(layer('target','crossbar and timber'),4,{b='86614e',B='b98a63',w='ac7758',d='715454'},{
+ '..BBBBBBBBBBB...',
+ '..bbbwwwwdbbb...',
+ '....wwwwwdd.....',
+ '....wwwwwdd.....',
+ '....wwwwwdd.....',
+ '....wwwwwdd.....',
+ '.....wwddd......',
+ '......ddd.......',
+})
+dots(layer('target','target rings'),5,{o='dfa96e',R='a4535b',C='ead1a0',r='743f51'},{
+ '......ooo.......',
+ '.....oRRRo......',
+ '....oRCCCRo.....',
+ '....oRCrCRo.....',
+ '....oRCCCRo.....',
+ '.....oRRRo......',
+ '......ooo.......',
+})
+dots(layer('target','stand and cap'),1,{s='887367',S='d8a77c'},{
+ '.......SS.......',
+ '.......ss.......',
+})
+dots(layer('target','stand and cap base'),12,{s='896653',S='d09d68',b='9e7860'},{
+ '.......S........',
+ '.......Ss.......',
+ '.....bbbbb......',
+ '....bbbbbbb.....',
+})
 
 local sword=make('sword',68,0,11,30)
 poly(sword,ink,{{9,0},{11,1},{9,13},{6,20},{10,20},{10,23},{7,24},{7,28},{8,30},{3,30},{2,28},{3,24},{0,23},{0,20},{3,19},{6,11}})
