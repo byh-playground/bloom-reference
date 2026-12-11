@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.js';
 import { createLoop } from './vendor/simloop.js';
 import { PartList } from './vendor/three-kit.js';
 import { createDOMInput } from './vendor/input.js';
+import { petalArt } from './art/petal-art.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world');
@@ -344,30 +345,44 @@ for(let i=0;i<5;i++){
   }));
   gem.rotation.z=i*Math.PI/5;contact.push(gem);battle.add(gem);
 }
-const petalsHalo=[];
-for(let i=0;i<5;i++){
-  const shape=new T.Shape();
-  shape.moveTo(0,0);shape.bezierCurveTo(-.57,.40,-.37,1.01,-.08,1.16);
-  shape.bezierCurveTo(.16,.94,.54,.77,.37,.43);shape.bezierCurveTo(.30,.25,.12,.10,0,0);
-  const mesh=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({
-    color:0xfa91bb, side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false,
-  }));
-  const border=new T.LineLoop(new T.BufferGeometry().setFromPoints(shape.getPoints(26)),new T.LineBasicMaterial({
-    color:0xffb8d2,transparent:true,depthWrite:false,
-  }));
-  mesh.add(border);petalsHalo.push(mesh);battle.add(mesh);
+function petalTexture({ width, height, rgba }) {
+  const pixels = Uint8Array.from(rgba.match(/../g), (hex) => Number.parseInt(hex, 16));
+  const tex = new T.DataTexture(pixels, width, height, T.RGBAFormat);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.magFilter = tex.minFilter = T.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  renderer.initTexture(tex);
+  return tex;
 }
-const petalShape=new T.Shape();
-petalShape.moveTo(0,-.65);petalShape.quadraticCurveTo(.74,.0,.17,.53);
-petalShape.quadraticCurveTo(0,.61,-.16,.45);petalShape.quadraticCurveTo(-.67,.11,0,-.65);
-const petalGeom=new T.ShapeGeometry(petalShape),dropGeom=new T.PlaneGeometry(.52,1);
-const petals=[];const fxrng=random(97);
-for(let i=0;i<64;i++){
-  const mesh=new T.Mesh(petalGeom,new T.MeshBasicMaterial({
-    color:0xffffff,transparent:true,depthWrite:false,side:T.DoubleSide,
-  }));
-  mesh.visible=false;battle.add(mesh);
-  petals.push({mesh,u:fxrng(),v:fxrng(),w:fxrng(),k:fxrng()});
+const petalTextures = petalArt.map(petalTexture);
+function petalMaterial(map) {
+  return new T.MeshBasicMaterial({
+    map, transparent: true, alphaTest: 1 / 255, depthWrite: false, side: T.DoubleSide,
+  });
+}
+// The raster replaces the leaf surface only. Keep the authored world pivot
+// (root at y = 0 for the five petals, center for airborne scatter).
+const haloGeom = new T.PlaneGeometry(.92, 1.20).translate(0, .60, 0);
+const petalsHalo = Array.from({ length: 5 }, (_, i) => {
+  const mesh = new T.Mesh(haloGeom, petalMaterial(petalTextures[i % 3]));
+  mesh.visible = false;
+  battle.add(mesh);
+  return mesh;
+});
+const petalGeom = new T.PlaneGeometry(.98, 1.22).translate(0, -.04, 0);
+const dropGeom = new T.PlaneGeometry(.52, 1);
+const petals = [];
+const fxrng = random(97);
+for (let i = 0; i < 64; i++) {
+  const dropMaterial = new T.MeshBasicMaterial({
+    color: 0xffffff, transparent: true, depthWrite: false, side: T.DoubleSide,
+  });
+  const flowerMaterial = petalMaterial(petalTextures[3 + i % 3]);
+  const mesh = new T.Mesh(petalGeom, flowerMaterial);
+  mesh.visible = false;
+  battle.add(mesh);
+  petals.push({ mesh, flowerMaterial, dropMaterial, u: fxrng(), v: fxrng(), w: fxrng(), k: fxrng() });
 }
 const farm=new T.Scene();farm.background=new T.Color('#556246');farm.fog=new T.Fog('#556246',20,43);
 const fcam=new T.OrthographicCamera(-9,9,6,-6,.1,55);
@@ -748,10 +763,9 @@ function battleFrame(t){
     mesh.scale.set(scale*1.13,scale,1);
     keepPetalInFront(mesh,.51+i*.013);
     mesh.material.opacity=clamp(strike/.09,0,1)*Math.max(0,.73-strike*.88);
-    mesh.children[0].material.opacity=clamp(strike/.045,0,1)*Math.max(0,.97-strike*1.48);
   }
   for(let i=0;i<petals.length;i++){
-    const {mesh,u,v,w,k}=petals[i];
+    const {mesh,flowerMaterial,dropMaterial,u,v,w,k}=petals[i];
     const charge=phase===0&&i<(water?11:14);
     const delay=water?.098+v*.15:.047+v*.11;
     const age=strike-delay;
@@ -759,6 +773,7 @@ function battleFrame(t){
     mesh.visible=(charge||alive)&&(!reduced.matches||i<29);
     if(!mesh.visible)continue;
     mesh.geometry=water?dropGeom:petalGeom;
+    mesh.material=water?dropMaterial:flowerMaterial;
     if(charge){
       const a=u*6.28+life*8,r=(1-prep*.74)*(.28+v*.72);
       mesh.position.set(heroX+.46+Math.cos(a)*r,1.0+Math.sin(a)*r,.65+w*.12);
@@ -780,7 +795,7 @@ function battleFrame(t){
       mesh.rotation.set(v*2+t*w*2,k*2+t*u*3,w*5+t*v*2);
       keepPetalInFront(mesh,.24+w*.065);
     }
-    mesh.material.color.setHex(water?(i%5===0?0xc8f3f9:i%2?0x87d6f1:0x5bb4dd):(i%4===0?0xffccd8:i%2?0xeeb0c2:0xea83ac));
+    if(water)dropMaterial.color.setHex(i%5===0?0xc8f3f9:i%2?0x87d6f1:0x5bb4dd);
   }
   if(!battle.userData.shadowReady){renderer.shadowMap.needsUpdate=true;battle.userData.shadowReady=true;}
   renderer.render(battle,bcam);

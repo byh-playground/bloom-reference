@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<!-- BLOOM style lab archive. Three.js r160 license:
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="BLOOM GameKit으로 만든 HD-2D 스킬 연출과 픽셀풍 3D 조명 체험.">
+<title>BLOOM 스타일 실험실</title>
+<style>
+:root{color-scheme:dark;--bg:#121617;--panel:#1b2021;--line:#353d3c;--soft:#b1beb7;--white:#f4f5e9;--accent:#d2e7ac;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#242e29,transparent 46rem),var(--bg);color:var(--white)}
+main{max-width:1276px;margin:auto;padding:30px clamp(14px,3.5vw,48px) 22px}
+header,.identity,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:20px;border-bottom:1px solid var(--line)}.identity{justify-content:flex-start;font-size:14px;font-weight:850;letter-spacing:.15em}.identity i{width:13px;height:13px;transform:rotate(45deg);background:var(--accent);border-radius:2px;box-shadow:0 0 18px #d2e7ac58}.identity span,header small,footer,.keys{color:var(--soft)}header small,footer{font-size:13px}h1{font-size:clamp(28px,5.1vw,56px);margin:24px 0 17px;font-weight:820;letter-spacing:-.065em}h1 span{color:var(--accent)}
+nav{display:flex;gap:8px;margin-bottom:10px}button,select{font:inherit;color:var(--white);border:1px solid #505a53;background:#2b3430;border-radius:9px;min-height:44px}button{cursor:pointer;font-weight:700;padding:9px 14px;transition:background .15s,transform .15s}button:hover{background:#3a493d}button:active{transform:scale(.97)}button[aria-pressed="true"]{background:#d2e7ac;color:#202a19;border-color:#d2e7ac}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #f1e090;outline-offset:3px}nav b{font-size:11px;margin-right:4px;opacity:.75}nav small{font-size:11px;margin-left:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,290px);gap:12px}.stage{margin:0;position:relative;aspect-ratio:16/10;overflow:hidden;border:1px solid #515d50;background:#28382f;border-radius:12px}
+canvas{display:block;width:100%;height:100%;touch-action:none}canvas:focus-visible{outline-offset:-5px}.stamp,.worldmsg{position:absolute;pointer-events:none}.stamp{top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:9px}.stamp span,.worldmsg{border:1px solid #ffffff30;background:#121819d9;border-radius:6px;padding:5px 8px;font-size:12px;color:#fff}.worldmsg{left:50%;bottom:10%;transform:translateX(-50%);text-align:center}
+.console{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:21px}.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:750;margin:0 0 7px}h2{margin:0;font-size:26px;letter-spacing:-.05em}#tip{color:#d2dcd5;line-height:1.5;margin:9px 0 18px;font-size:16px}.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actionrow button{padding-inline:8px;white-space:nowrap}.actionrow button span{color:#ffacda}#water span{color:#99edff}kbd{font-size:10px;color:var(--soft);margin-left:1px}.phase{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;gap:3px}.phase span{padding:5px 0;text-align:center;border-bottom:2px solid #535e57;color:#b1beb7;font-size:13px}.phase .active{border-color:#ffacda;color:#fff}.settings{display:grid;gap:8px;margin-top:11px}label{font-size:14px;display:flex;gap:5px;align-items:center;justify-content:flex-start}select{padding:4px 7px;min-height:34px}input{accent-color:var(--accent);width:17px;height:17px;margin:0 4px 0 0}.keys{line-height:1.45;margin-bottom:0}footer{margin-top:12px}a{color:var(--accent)}
+@media(max-width:760px){main{padding-top:14px}header{padding-bottom:12px}h1{margin:14px 0 12px}.grid{grid-template-columns:1fr;gap:8px}.console{padding:12px}.stage{aspect-ratio:10/8}.eyebrow{margin:0 0 3px}h2{font-size:20px}#tip{margin:5px 0 8px;font-size:14px}.phase{margin:6px 0 8px}.settings{margin-top:6px}.keys{margin:5px 0 0}.stamp{top:7px;left:7px;right:7px}footer{margin-top:9px}}@media(max-width:410px){nav button{padding-inline:7px;font-size:13px}}@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="identity"><i aria-hidden="true"></i>BLOOM <span>STYLE LAB</span></div><small>GAMEKIT · 렌더 실험</small></header>
+<h1>같은 킷<span>,</span> 다른 질감</h1>
+<nav aria-label="목업 선택">
+<button id="battle" type="button" aria-pressed="true"><b>01</b> 꽃검과 물결 <small>HD-2D풍</small></button>
+<button id="farm" type="button" aria-pressed="false"><b>02</b> 달빛 목장 <small>픽셀풍 3D</small></button>
+</nav>
+<div class="grid">
+<figure class="stage" id="stage">
+<canvas id="world" tabindex="0" aria-label="꽃검과 물결 전투 무대"></canvas>
+<div class="stamp"><span id="place">황혼 고개</span><span id="mode">낮은 사선 시점</span></div>
+<div class="worldmsg" id="worldmsg" role="status" hidden></div>
+<noscript>목업을 열려면 JavaScript를 켜야 합니다.</noscript>
+</figure>
+<section class="console" aria-label="실험 조작">
+<p class="eyebrow" id="kind">ELEMENTAL VFX</p>
+<h2 id="sceneTitle">꽃검과 물결</h2>
+<p id="tip">같은 표적에 두 기술을 써 봐. 꽃은 사방으로 흩어지고, 물은 한쪽으로 솟아올라.</p>
+<div id="battleUI">
+<div class="actionrow">
+<button id="petal"><span>✦</span> 낙화참 <kbd>1</kbd></button>
+<button id="water"><span>≈</span> 청류일섬 <kbd>2</kbd></button>
+</div>
+<div class="phase" aria-label="연출 단계"><span>준비</span><span>발동</span><span>여운</span></div>
+<label><input type="checkbox" id="localLight" checked> 발동 위치에 국소광</label>
+<label><input type="checkbox" id="freeze"> 발동 순간 고정</label>
+</div>
+<div id="farmUI" hidden>
+<div class="actionrow">
+<button id="day" aria-pressed="true">한낮</button><button id="night" aria-pressed="false">달빛</button>
+</div>
+<div class="settings">
+<label>렌더 해상도
+<select id="resolution" aria-label="렌더 해상도"><option value="144">거친 픽셀 · 144p급</option><option value="216" selected>고운 픽셀 · 216p급</option><option value="0">기본 화면 · 픽셀화 끔</option></select>
+</label>
+<label><input type="checkbox" id="shadows" checked> 투사 그림자</label>
+</div>
+<p class="keys">화면 탭 또는 방향키로 양을 풀밭 표식까지 보내 봐.</p>
+</div>
+</section>
+</div>
+<footer><span>독립 실행 목업 · <a href="https://github.com/byh-playground/bloom-reference/blob/main/docs/game-style-reference/implementation-prompts.md">구현 프롬프트</a></span><a href="https://github.com/byh-playground/bloom-reference/blob/main/docs/game-style-reference/README.md" target="_blank" rel="noreferrer">스타일 레퍼런스</a></footer>
+</main>
+<script>
+(async () => {
+    const packed = '__STYLE_LAB_GZIP__';
+    const data = Uint8Array.from(atob(packed), (byte) => byte.charCodeAt(0));
+    const runtime = new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const src = URL.createObjectURL(await new Response(runtime).blob().then(
+        (blob) => new Blob([blob], { type: 'text/javascript' }),
+    ));
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => URL.revokeObjectURL(src);
+    script.onerror = () => {
+        URL.revokeObjectURL(src);
+        showLoadError();
+    };
+    document.body.append(script);
+})().catch(showLoadError);
+
+function showLoadError() {
+    const message = document.getElementById('worldmsg');
+    message.textContent = '실행 파일을 열 수 없어. 최신 Chrome 또는 Safari에서 다시 열어 봐.';
+    message.hidden = false;
+}
+</script>
+</body>
+</html>
