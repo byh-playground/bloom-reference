@@ -1040,11 +1040,14 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 | 항목 | 현재 코드 적용값 | 적용 코드 |
 | --- | --- | --- |
-| 시뮬레이션 틱 레이트 | 30Hz · 1틱 약 33.33ms | `src/raid/network-settings.js`의 `RAID_COMBAT_TPS` → `RAID_NETWORK_SETTINGS.tickRate` |
-| 서버 확정 입력 배치 | 20Hz · 50ms마다 1틱·2틱 교대 | `server/cloudflare/worker.js`의 `tickMs`와 `src/raid/network-settings.js`의 `nextRaidSealTick()` |
+| 시뮬레이션 TPS | 30 TPS · 1틱 약 33.33ms | `src/raid/network-settings.js`의 `RAID_COMBAT_TPS` → `RAID_NETWORK_SETTINGS.tickRate` |
+| 렌더 FPS 설정 | 일반 실행 60 FPS 기준 · `FramePacer`가 추정한 주사 간격에 맞춰 렌더 프레임 선택 | `src/raid/render-presentation.js`의 `RAID_RENDER_MIN_HZ` → `src/raid/mount-raid.js`의 `FramePacer({ minHz })` |
+| 입력 샘플링 주기 | 키 상태 변경·조이스틱 이벤트에서 이동 입력을 읽음 | `src/raid/raid-input.js`의 `readHeld()`와 `src/raid/mount-raid.js`의 `raidInput.flush()` |
+| 입력 전송 주기 | 온라인 입력이 활성화된 상태에서 이동·해제 값이 바뀌거나 대시 명령이 발생하면 즉시 전송 | `src/raid/raid-input.js`의 `createMultiplayerInputBridge()` → `src/raid/online-client.js`의 `submit()` |
+| 서버 확정 배치 주기 | 50ms · 초당 20배치 · 배치마다 1틱·2틱 교대 확정 | `server/cloudflare/worker.js`의 `tickMs`와 `src/raid/network-settings.js`의 `nextRaidSealTick()` |
 | 최대 예측 틱 수 | 12틱 · 시뮬레이션 시간 400ms | `src/raid/network-settings.js`의 `RAID_NETWORK_SETTINGS.rollback.windowTicks` |
 
-표의 수치는 소울모리 사례다. 입력 전송 시점, 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다.
+표의 수치는 소울모리 사례다. 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다. [시뮬레이션·렌더·입력 주기 용어](ai-development.md#simulation-terms)
 
 #### 계측표
 
@@ -1054,7 +1057,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | --- | --- |
 | 장면·부하 | 인원, 보스 또는 장면, 시드, 유닛·투사체 수, 입력 패턴 |
 | 롤백 부하 | 롤백 깊이, 실시간 입력 또는 매 프레임 강제 롤백 |
-| 실행 설정 | 목표 FPS, 시뮬레이션 틱 레이트, 서버 확정 입력 전송률, 최대 예측 틱 수 |
+| 실행 설정 | 렌더 FPS 설정, 시뮬레이션 TPS, 입력 샘플링 주기, 입력 전송 주기, 서버 확정 배치 주기, 최대 예측 틱 수 |
 | 네트워크 | 지연 주입 방향, 지연 또는 왕복 지연(RTT), 지터, 패킷 손실 조건 |
 | 실행 환경 | 커밋, 기기, 브라우저, 해상도, 워밍업·측정 시간 |
 
@@ -1073,7 +1076,10 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | --- | --- |
 | 남은 예산 | 프레임 CPU·GPU, 시뮬레이션 틱, 서버 확정 배치별 평균 / p95 처리 시간 기준 |
 | 느린 프레임 | 지정 기준 초과 횟수 및 비율. 예: 25ms 초과 |
-| FPS / 확정 틱 처리율 / 입력 명령 전송률 | 각각 프레임/s, 틱/s, 명령/s |
+| 실측 렌더 FPS | 렌더 프레임 수 ÷ 측정 시간 · 프레임/s |
+| 실측 시뮬레이션 TPS | 진행한 시뮬레이션 틱 수 ÷ 측정 시간 · 틱/s. 로컬 진행과 서버 확정을 구분하고 재시뮬레이션 틱 수는 별도로 기록 |
+| 입력 명령 전송률 | 보낸 입력 명령 수 ÷ 측정 시간 · 명령/s |
+| 서버 확정 배치 전송률 | 보낸 확정 배치 수 ÷ 측정 시간 · 배치/s |
 | 롤백 빈도 | 실행당 평균 횟수 및 초당 횟수 |
 | 인원별 최대 롤백 깊이 | 매 프레임 롤백 시 인원 × 롤백 깊이별 프레임 p95·최대와 남은 예산. 사전에 정한 목표를 충족한 최대 깊이를 틱과 시뮬레이션 시간(ms)으로 표시한다. |
 | 검증된 최대 입력 지연 | 요청한 틱에 입력이 확정되고 상태가 일치한 최대 실측 조건. 지연·지터·손실과 늦은 입력 거절률을 함께 적는다. |
