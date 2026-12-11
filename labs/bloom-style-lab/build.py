@@ -49,7 +49,8 @@ def main():
             (work / 'vendor' / name).write_bytes(dependency(name, url, sha))
         shutil.copy2(ROOT / 'lab.js', work / 'lab.js')
         (work / 'art').mkdir()
-        shutil.copy2(ROOT / 'art/petal-art.js', work / 'art/petal-art.js')
+        for name in ('petal-art.js', 'battle-art.js'):
+            shutil.copy2(ROOT / 'art' / name, work / 'art' / name)
         subprocess.run([
             *command, 'lab.js', '--bundle', '--minify', '--format=iife', '--outfile=runtime.js',
         ], cwd=work, check=True)
