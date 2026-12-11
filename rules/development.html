@@ -1064,7 +1064,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </tr>
 <tr>
 <td>서버 확정 배치 주기</td>
-<td>50ms · 초당 20배치 · 배치마다 1틱·2틱 교대 확정</td>
+<td>전투는 30 TPS로 진행하고, 서버는 50ms마다 확정 결과를 보낸다. 두 번의 전송에서 1틱분과 2틱분을 보내므로 100ms에 총 3틱이 확정된다.</td>
 <td><code>server/cloudflare/worker.js</code>의 <code>tickMs</code>와 <code>src/raid/network-settings.js</code>의 <code>nextRaidSealTick()</code></td>
 </tr>
 <tr>

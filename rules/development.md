@@ -1044,7 +1044,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | 렌더 FPS 설정 | 일반 실행 60 FPS 기준 · `FramePacer`가 추정한 주사 간격에 맞춰 렌더 프레임 선택 | `src/raid/render-presentation.js`의 `RAID_RENDER_MIN_HZ` → `src/raid/mount-raid.js`의 `FramePacer({ minHz })` |
 | 입력 샘플링 주기 | 키 상태 변경·조이스틱 이벤트에서 이동 입력을 읽음 | `src/raid/raid-input.js`의 `readHeld()`와 `src/raid/mount-raid.js`의 `raidInput.flush()` |
 | 입력 전송 주기 | 온라인 입력이 활성화된 상태에서 이동·해제 값이 바뀌거나 대시 명령이 발생하면 즉시 전송 | `src/raid/raid-input.js`의 `createMultiplayerInputBridge()` → `src/raid/online-client.js`의 `submit()` |
-| 서버 확정 배치 주기 | 50ms · 초당 20배치 · 배치마다 1틱·2틱 교대 확정 | `server/cloudflare/worker.js`의 `tickMs`와 `src/raid/network-settings.js`의 `nextRaidSealTick()` |
+| 서버 확정 배치 주기 | 전투는 30 TPS로 진행하고, 서버는 50ms마다 확정 결과를 보낸다. 두 번의 전송에서 1틱분과 2틱분을 보내므로 100ms에 총 3틱이 확정된다. | `server/cloudflare/worker.js`의 `tickMs`와 `src/raid/network-settings.js`의 `nextRaidSealTick()` |
 | 최대 예측 틱 수 | 12틱 · 시뮬레이션 시간 400ms | `src/raid/network-settings.js`의 `RAID_NETWORK_SETTINGS.rollback.windowTicks` |
 
 표의 수치는 소울모리 사례다. 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다. [시뮬레이션·렌더·입력 주기 용어](ai-development.md#simulation-terms)
