@@ -55,6 +55,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | --- | --- | --- |
 | [에이전트 진입 문서](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html) | 공통 규칙의 통합 진입점 | [원본](AGENTS.md) |
 | [공통 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html) | 설계·코드·최적화 | [원본](rules/development.md) |
+| [성능 최적화 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html#performance-optimization-loop) | 설계 의도 대조·병목 계측·전후 비교·Git 반영 | [원본](rules/development.md#성능-최적화-루프-performance-optimization-loop) |
 | [AI 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html) | 요구 해석·구현·검증 | [원본](rules/ai-development.md) |
 | [검수 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#review-loop) | 시안 승인·독립 검수 | [원본](rules/ai-development.md#review-loop) |
 | [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |

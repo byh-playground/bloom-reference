@@ -125,6 +125,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li class="sub"><a href="#draw-call-visibility">2.10 렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다</a></li>
       <li class="sub"><a href="#count-independent-draw-calls">2.11 드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다</a></li>
       <li class="sub"><a href="#time-in-ms">2.12 시간은 ms로 적고 틱 수는 한 곳에서만 정한다</a></li>
+      <li class="sub"><a href="#performance-optimization-loop">2.13 성능 최적화 루프</a></li>
       <li><a href="#p2">3. P2 — 방치하면 쌓이는 구조 부채</a></li>
       <li class="sub"><a href="#dead">3.1 사용하지 않는 코드·설정·필드 제거</a></li>
       <li class="sub"><a href="#legacy">3.2 이관 완료 후 구 구현을 fallback으로 남기지 않기</a></li>
@@ -1016,6 +1017,161 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </ul>
 <p><strong>확인 방법.</strong> 코드 근거로 한다. 시간 값을 담은 설정 이름이 <code>Ms</code>로 끝나는지, <code>1/60</code>·<code>60</code>·<code>Ticks</code>·<code>Frames</code> 리터럴이 경계 환산 밖에 없는지, <code>Math.round</code>·<code>Math.floor</code>로 ms를 틱 개수로 바꾸는 곳이 없는지 검색하고, 누적·환산을 직접 구현한 곳이 없는지(<code>+= 1000</code>, <code>* tickRate</code>, <code>% Math.round(</code>, <code>Math.ceil(.*tickRate</code> 검색), 주기 판정의 누적값이 정수이며 스냅샷·상태 해시에 들어 있는지, 틱 수 설정이 한 곳인지 본다. 틱 수를 바꾸는 PR은 바뀐 줄이 설정 한 줄뿐이라는 점을 PR에 적는다. 실제 시간이 유지되는지의 반복 측정은 요청받았을 때만 한다. 논리 틱과 물리 하위 단계의 주기 소유는 <a href="ai-development.html#simulation-cadence">AI-012</a>를 따른다.</p>
 <p>사례: bloom-takraw에서 시뮬레이션 틱을 60에서 20으로 낮추려 했으나 AI 판단 주기(4틱마다)·짧은 점프 유지(1틱)·온라인 롤백 창(24틱)·하이라이트 길이·따라잡기 한도가 틱 개수로 적혀 있고 물리에 <code>1/60</code> 리터럴이 있어 설정 한 줄 변경이 되지 않았다.</p>
+<h3 id="performance-optimization-loop"><span class="anchor-no">2.13.</span>성능 최적화 루프</h3>
+<ul>
+<li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 실제 실행 구조와 설정값을 개발자의 설계 의도와 대조한 뒤 기준선을 잰다. 확인한 병목 하나를 고치고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 결정 근거를 확인하지 않은 기존 구조를 제약으로 삼거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
+</ul>
+<p>“개발 규칙문서 보고 최적화 루프 진행해”라는 요청을 받으면 현재 작업 브랜치와 최신 계측 기록에서 시작한다. 이 요청에는 병목을 확인하는 데 필요한 전후 측정이 포함된다. 성능 측정은 별도 실행으로 관리한다. <a href="project-management.html#verification-policy">기능 검증과 성능 검증</a></p>
+<h4 id="실행-순서">실행 순서</h4>
+<ol>
+<li><strong>설계 의도와 실제 실행 구조를 대조한다.</strong> <code>항목 | 개발자 의도 | 실제 값과 실행 경로 | 결정 근거 | 조정할 항목</code>을 적는다. 시뮬레이션 틱 레이트, 입력 전송 시점, 서버가 확정하는 범위, 예측 한도, 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행되는 작업을 확인한다. 개발자가 정한 동작과 구현 과정에서 정해진 기본값을 구분한다. 의도와 어긋나는 기존 구조는 변경 후보에 둔다. 판정이나 입력 체감처럼 선택에 따라 게임 동작이 달라지고 기존 결정에서 답을 얻을 수 없을 때만 개발자에게 묻는다.</li>
+<li><strong>기준선을 재현하고 병목을 확인한다.</strong> 같은 기기·브라우저·장면·입력 조건으로 프레임 시간과 느린 프레임을 기록한다. CPU·GPU, 게임 시뮬레이션, 롤백, 렌더링과 GC 시간을 대조한다. 렌더링 부하는 기존 드로우 콜 진단부터 본다. 다수의 작업 구간이 겹치면 포함 관계를 표시하고 같은 시간을 한 번씩 센다. 원인을 확인하지 못한 공백은 관측 시간과 함께 기록한다. <a href="#draw-call-visibility">드로우 콜 진단</a></li>
+<li><strong>확인한 병목 하나를 개선한다.</strong> 불필요한 틱, 복사, 상태 저장, 렌더링 호출이 반복되면 호출 구조부터 검토한다. GameKit에 해당 계약이 있으면 재사용한다. 여러 게임에 적용할 버퍼·보간·전송 개선은 GameKit에 두고 게임별 전투 규칙과 체크포인트 스키마는 해당 게임에 둔다. 고른 변경이 판정이나 입력 타이밍에 닿으면 그 동작을 검증 항목에 적는다. <a href="ai-development.html#module-first">공통 모듈 우선</a></li>
+<li><strong>고정 재현과 실시간 전투로 전후를 검증한다.</strong> 고정 재현에서 동일한 초기 상태와 틱별 입력으로 롤백하고 같은 확정 틱의 상태나 해시를 비교한다. 실시간 전투에서 프레임과 네트워크 지표를 다시 잰다. 장면 부하나 측정값의 변동이 크면 기준판과 후보판을 번갈아 실행하고 관측 범위를 남긴다.</li>
+<li><strong>채택 여부를 결정한다.</strong> 대상 비용의 감소와 유지해야 할 동작을 확인한다. 실전 지표가 반복해서 악화되면 해당 변경을 제외한다. 고정 시험에서 특정 비용만 개선됐으면 검증된 범위를 명시한다. 채택하지 않은 실험은 측정값과 제외 이유를 기록한다.</li>
+<li><strong>Git에 반영하고 다음 병목을 정한다.</strong> 채택한 변경과 전후 수치, 검증 조건을 기존 작업 브랜치에 커밋·푸시한다. 게임에서 변경된 GameKit을 쓰면 공식 배포물의 버전·커밋·해시를 고정한다. 머지와 공개 환경 검수는 요청한 배포 범위와 해당 저장소의 절차를 따른다. 다음 루프는 채택한 커밋을 기준으로 시작한다. 목표에 도달했거나 남은 병목의 원인을 좁힐 근거가 부족하면 결과와 남은 항목을 보고한다. <a href="project-management.html#git">Git과 PR 절차</a></li>
+</ol>
+<h4 id="계측표">계측표</h4>
+<p>전후 비교는 <strong>메트릭 | 측정 조건 | 변경 전 | 변경 후</strong> 순서로 기록한다. 측정 조건이 같으면 표 위에 공통으로 적고 다른 조건은 해당 행에 적는다. 적용하는 테스트에 해당하는 지표를 선택한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>측정 조건</th>
+<th>기록할 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>장면·부하</td>
+<td>인원, 보스 또는 장면, 시드, 유닛·투사체 수, 입력 패턴</td>
+</tr>
+<tr>
+<td>롤백 부하</td>
+<td>롤백 깊이, 실시간 입력 또는 매 프레임 강제 롤백</td>
+</tr>
+<tr>
+<td>실행 설정</td>
+<td>목표 FPS, 시뮬레이션 틱 레이트, 서버 확정 입력 전송률, 최대 예측 틱 수</td>
+</tr>
+<tr>
+<td>네트워크</td>
+<td>지연 주입 방향, 지연 또는 왕복 지연(RTT), 지터, 패킷 손실 조건</td>
+</tr>
+<tr>
+<td>실행 환경</td>
+<td>커밋, 기기, 브라우저, 해상도, 워밍업·측정 시간</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>핵심 지표</strong>는 플레이와 서버에서의 차이를 판단하는 데 쓴다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>메트릭</th>
+<th>단위·측정 구간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>렌더 프레임 간격</td>
+<td>ms · p95 / 최대. 브라우저에서 렌더를 실행한 콜백 간격을 쟀으면 측정 경계를 명시한다.</td>
+</tr>
+<tr>
+<td>입력 반영 지연</td>
+<td>ms · 입력 → 전투 시뮬레이션 반영</td>
+</tr>
+<tr>
+<td>입력 표시 지연</td>
+<td>ms · 입력 → 해당 입력이 반영된 프레임의 첫 화면 표시</td>
+</tr>
+<tr>
+<td>네트워크 트래픽</td>
+<td>KB/s · 클라이언트당 및 서버 채널 전체의 송신·수신. 집계한 계층을 명시한다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>파생 지표</strong>는 원본 측정값으로 예산과 처리 한계를 비교할 때 쓴다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>메트릭</th>
+<th>표기·판정 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>남은 예산</td>
+<td>프레임 CPU·GPU, 시뮬레이션 틱, 서버 확정 배치별 평균 / p95 처리 시간 기준</td>
+</tr>
+<tr>
+<td>느린 프레임</td>
+<td>지정 기준 초과 횟수 및 비율. 예: 25ms 초과</td>
+</tr>
+<tr>
+<td>FPS / 확정 틱 처리율 / 입력 명령 전송률</td>
+<td>각각 프레임/s, 틱/s, 명령/s</td>
+</tr>
+<tr>
+<td>롤백 빈도</td>
+<td>실행당 평균 횟수 및 초당 횟수</td>
+</tr>
+<tr>
+<td>인원별 최대 롤백 깊이</td>
+<td>매 프레임 롤백 시 인원 × 롤백 깊이별 프레임 p95·최대와 남은 예산. 사전에 정한 목표를 충족한 최대 깊이를 틱과 시뮬레이션 시간(ms)으로 표시한다.</td>
+</tr>
+<tr>
+<td>검증된 최대 입력 지연</td>
+<td>요청한 틱에 입력이 확정되고 상태가 일치한 최대 실측 조건. 지연·지터·손실과 늦은 입력 거절률을 함께 적는다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>남은 예산</strong>은 <code>시간 예산 − 처리 시간</code>이다. 처리 시간은 평균값과 p95 값을 각각 넣는다. 백분율은 <code>남은 예산 ÷ 시간 예산 × 100</code>이다. 양수와 음수를 <code>+8.43ms (+50.6%)</code>, <code>-3.73ms (-22.4%)</code>처럼 적는다. 60 FPS, 30 TPS, 20Hz 배치의 주기 기준 예산은 각각 16.67ms, 33.33ms, 50.00ms다. 같은 메인 스레드에서 실행되는 시뮬레이션과 렌더는 시간을 공유한다. 연속 렌더 프레임 사이에 실행한 메인 스레드 작업을 한 번씩 합산한다. 이때 렌더를 건너뛴 콜백의 작업도 포함한다.</p>
+<p>비율은 <code>%</code>, 두 백분율의 차이는 <code>%p</code>, 기준값 대비 증감률은 <code>%</code>로 표시한다. 예를 들어 6.0% → 4.0%의 차이는 -2.0%p이고 기준값 대비 증감률은 -33.3%다. <code>p95</code>는 집계 방식이므로 지표의 원래 단위를 유지한다.</p>
+<p><strong>프로파일링 지표</strong>는 병목이 생긴 실행 경로를 찾는 데 쓴다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>메트릭</th>
+<th>단위·집계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>메인 스레드 프레임 처리 시간 / GPU 프레임 시간</td>
+<td>각각 ms · 평균 / p95 / 최대</td>
+</tr>
+<tr>
+<td>시뮬레이션 틱 처리 시간 / 서버 확정 배치 처리 시간</td>
+<td>각각 ms · 평균 / p95 / 최대</td>
+</tr>
+<tr>
+<td>롤백 깊이 / 재시뮬레이션 시간</td>
+<td>각각 틱/회, ms/회 · 평균 / p95 / 최대</td>
+</tr>
+<tr>
+<td>프레임당 재시뮬레이션 틱 수</td>
+<td>틱/프레임 · 한 프레임에서 실행한 전체 재시뮬레이션 틱</td>
+</tr>
+<tr>
+<td>체크포인트 저장·복원 시간</td>
+<td>각각 ms · 평균 / p95 / 최대</td>
+</tr>
+<tr>
+<td>체크포인트 직렬화 시간</td>
+<td>ms · 평균 / p95 / 최대. 측정 조건 예시로 8인 · 12틱 롤백을 적는다.</td>
+</tr>
+<tr>
+<td>드로우 콜</td>
+<td>회/프레임 · 같은 렌더 설정과 장면으로 비교</td>
+</tr>
+<tr>
+<td>느린 프레임 원인</td>
+<td>프레임별 게임 작업 시간, GC 일시 정지, 콜백 밖 공백</td>
+</tr>
+</tbody>
+</table></div>
+<p>엔진과 네트코드의 통용 용어를 사용한다. 일대일로 대응하는 용어가 없는 파생 수치는 계산 목적에 맞는 원본 지표로 풀어 쓴다. 예측 상한, 시뮬레이션 시간, 네트워크 지연은 각각 측정하거나 설정에서 읽는다. <a href="https://docs.unity.cn/Packages/com.unity.netcode@1.0/manual/prediction.html">Unity · Rollback and resimulation</a> · <a href="https://github.com/pond3r/ggpo/blob/master/doc/DeveloperGuide.md">GGPO · Game state save and restore</a> · <a href="https://docs.nvidia.com/nsight-systems/AnalysisGuide/index.html">NVIDIA Nsight Systems · Frame and latency analysis</a></p>
+<p><strong>동작 검증</strong>은 통과·실패·미실행으로 기록한다. 롤백 전투의 경우 동일 확정 틱의 상태 일치, 늦은 대시의 요청 틱 처리, 재접속, 로컬 폴백, 보상 1회 저장 중 변경이 닿는 시나리오를 확인한다.</p>
 </section>
 <section class="section" id="p2" data-search>
 <h2><span class="anchor-no">3.</span>P2 — 방치하면 쌓이는 구조 부채</h2>
