@@ -1043,13 +1043,28 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </thead>
 <tbody>
 <tr>
-<td>시뮬레이션 틱 레이트</td>
-<td>30Hz · 1틱 약 33.33ms</td>
+<td>시뮬레이션 TPS</td>
+<td>30 TPS · 1틱 약 33.33ms</td>
 <td><code>src/raid/network-settings.js</code>의 <code>RAID_COMBAT_TPS</code> → <code>RAID_NETWORK_SETTINGS.tickRate</code></td>
 </tr>
 <tr>
-<td>서버 확정 입력 배치</td>
-<td>20Hz · 50ms마다 1틱·2틱 교대</td>
+<td>렌더 FPS 설정</td>
+<td>일반 실행 60 FPS 기준 · <code>FramePacer</code>가 추정한 주사 간격에 맞춰 렌더 프레임 선택</td>
+<td><code>src/raid/render-presentation.js</code>의 <code>RAID_RENDER_MIN_HZ</code> → <code>src/raid/mount-raid.js</code>의 <code>FramePacer({ minHz })</code></td>
+</tr>
+<tr>
+<td>입력 샘플링 주기</td>
+<td>키 상태 변경·조이스틱 이벤트에서 이동 입력을 읽음</td>
+<td><code>src/raid/raid-input.js</code>의 <code>readHeld()</code>와 <code>src/raid/mount-raid.js</code>의 <code>raidInput.flush()</code></td>
+</tr>
+<tr>
+<td>입력 전송 주기</td>
+<td>온라인 입력이 활성화된 상태에서 이동·해제 값이 바뀌거나 대시 명령이 발생하면 즉시 전송</td>
+<td><code>src/raid/raid-input.js</code>의 <code>createMultiplayerInputBridge()</code> → <code>src/raid/online-client.js</code>의 <code>submit()</code></td>
+</tr>
+<tr>
+<td>서버 확정 배치 주기</td>
+<td>50ms · 초당 20배치 · 배치마다 1틱·2틱 교대 확정</td>
 <td><code>server/cloudflare/worker.js</code>의 <code>tickMs</code>와 <code>src/raid/network-settings.js</code>의 <code>nextRaidSealTick()</code></td>
 </tr>
 <tr>
@@ -1059,7 +1074,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </tr>
 </tbody>
 </table></div>
-<p>표의 수치는 소울모리 사례다. 입력 전송 시점, 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다.</p>
+<p>표의 수치는 소울모리 사례다. 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다. <a href="ai-development.html#simulation-terms">시뮬레이션·렌더·입력 주기 용어</a></p>
 <h4 id="계측표">계측표</h4>
 <p>전후 비교는 <strong>메트릭 | 측정 조건 | 변경 전 | 변경 후</strong> 순서로 기록한다. 측정 조건이 같으면 표 위에 공통으로 적고 다른 조건은 해당 행에 적는다. 적용하는 테스트에 해당하는 지표를 선택한다.</p>
 <div class="table-wrap"><table>
@@ -1080,7 +1095,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </tr>
 <tr>
 <td>실행 설정</td>
-<td>목표 FPS, 시뮬레이션 틱 레이트, 서버 확정 입력 전송률, 최대 예측 틱 수</td>
+<td>렌더 FPS 설정, 시뮬레이션 TPS, 입력 샘플링 주기, 입력 전송 주기, 서버 확정 배치 주기, 최대 예측 틱 수</td>
 </tr>
 <tr>
 <td>네트워크</td>
@@ -1137,8 +1152,20 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <td>지정 기준 초과 횟수 및 비율. 예: 25ms 초과</td>
 </tr>
 <tr>
-<td>FPS / 확정 틱 처리율 / 입력 명령 전송률</td>
-<td>각각 프레임/s, 틱/s, 명령/s</td>
+<td>실측 렌더 FPS</td>
+<td>렌더 프레임 수 ÷ 측정 시간 · 프레임/s</td>
+</tr>
+<tr>
+<td>실측 시뮬레이션 TPS</td>
+<td>진행한 시뮬레이션 틱 수 ÷ 측정 시간 · 틱/s. 로컬 진행과 서버 확정을 구분하고 재시뮬레이션 틱 수는 별도로 기록</td>
+</tr>
+<tr>
+<td>입력 명령 전송률</td>
+<td>보낸 입력 명령 수 ÷ 측정 시간 · 명령/s</td>
+</tr>
+<tr>
+<td>서버 확정 배치 전송률</td>
+<td>보낸 확정 배치 수 ÷ 측정 시간 · 배치/s</td>
 </tr>
 <tr>
 <td>롤백 빈도</td>

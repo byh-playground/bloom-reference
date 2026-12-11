@@ -520,11 +520,18 @@ AI-023은 AI-001 뒤에 오는 진행 방식 규칙이다. 규칙 줄은 아래�
 
 | 용어 | 뜻 |
 | --- | --- |
-| 틱 (tick, 논리 틱) | 게임이 한 걸음 진행하는 단위. 틱마다 입력을 읽고 AI·판정·상태 저장·네트워크 전송을 한다. 초당 횟수가 틱 수(tick rate, TPS)다 |
+| 시뮬레이션 틱 (simulation tick, 논리 틱) | 게임 상태를 한 단계 갱신하는 단위 |
+| 시뮬레이션 TPS (Tick Rate) | 초당 시뮬레이션 틱 수. 30 TPS의 고정 틱 간격은 약 33.33ms |
 | 서브스텝 (substep, 물리 하위 단계) | 틱 한 번 안에서 물리(이동·충돌·관절)만 더 잘게 나눠 돌리는 횟수 |
-| 물리 스텝 · 물리 해상도 (시뮬레이션 해상도) | 초당 물리 적분 횟수 = 틱 수 × 서브스텝. "시뮬·물리 해상도를 낮춘다"는 이 값을 줄인다는 뜻이다. "틱을 20으로"는 서브스텝을 그대로 두고 틱 수만 바꾼다는 뜻이며, 서브스텝을 올려 물리 스텝 수를 유지하는 것은 다른 변경이다 |
+| 물리 스텝 · 물리 해상도 (시뮬레이션 해상도) | 초당 물리 적분 횟수 = 시뮬레이션 TPS × 서브스텝. "시뮬·물리 해상도를 낮춘다"는 이 값을 줄인다는 뜻이다. "틱을 20으로"는 서브스텝을 그대로 두고 시뮬레이션 TPS만 바꾼다는 뜻이며, 서브스텝을 올려 물리 스텝 수를 유지하는 것은 다른 변경이다 |
 | 보간 (interpolation) | 틱 사이의 화면을 이전·다음 틱 상태로 이어 그리는 것. 틱 수와 화면 주사율을 분리한다 |
-| 프레임 (render frame) | 화면을 한 번 그리는 단위(rAF). 틱과 다르다 |
+| 렌더 프레임 (render frame) | 화면을 한 번 그리는 단위. 브라우저 콜백에서 렌더를 실행한 경우를 센다 |
+| 렌더 FPS (Frame Rate) | 초당 렌더 프레임 수. 설정된 목표·상한과 실제 렌더 FPS를 각각 기록한다 |
+| 입력 샘플링 주기 (Input Sampling Interval) | 장치의 입력 상태를 읽는 간격. 이벤트 기반 입력은 상태를 읽는 이벤트와 시점을 기록한다 |
+| 입력 전송 주기 (Input Send Interval) | 입력 명령을 네트워크로 보내는 간격. 변경 시 전송하는 방식은 전송 조건을 적는다. 실측 입력 명령 전송률의 단위는 명령/s다 |
+| 서버 업데이트 주기 (Server Update Interval) | 서버가 상태나 확정 입력을 전송하는 간격. 확정 입력을 묶어 보내는 게임에서는 서버 확정 배치 주기로 적는다 |
+
+시뮬레이션, 입력, 서버 업데이트, 렌더링의 주기는 각 실행 경로에서 확인한다. [Unity · Tick and update rates](https://docs.unity.cn/Packages/com.unity.netcode.gameobjects@2.5/manual/learn/ticks-and-update-rates.html) · [Unity · Input events](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/Events.html) · [MDN · requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
 
 > [!IMPORTANT] **필요한 물리만 세분화하고 전체 갱신의 중복을 비용으로 계산한다**
 
