@@ -529,6 +529,8 @@ AI-023은 AI-001 뒤에 오는 진행 방식 규칙이다. 규칙 줄은 아래�
 | 렌더 FPS (Frame Rate) | 초당 렌더 프레임 수. 설정된 목표·상한과 실제 렌더 FPS를 각각 기록한다 |
 | 입력 샘플링 주기 (Input Sampling Interval) | 장치의 입력 상태를 읽는 간격. 이벤트 기반 입력은 상태를 읽는 이벤트와 시점을 기록한다 |
 | 입력 전송 주기 (Input Send Interval) | 입력 명령을 네트워크로 보내는 간격. 변경 시 전송하는 방식은 전송 조건을 적는다. 실측 입력 명령 전송률의 단위는 명령/s다 |
+| 서버 확정 샘플링 주기 | 서버가 도착한 입력 중 확정할 수 있는 입력을 확인하는 간격. 입력을 받은 즉시 하는 검사가 있으면 그 실행 시점도 기록한다 |
+| 틱 확정 시점 | 특정 틱에 적용할 입력을 확정하고 해당 틱의 입력 접수를 닫는 시각 |
 | 서버 업데이트 주기 (Server Update Interval) | 서버가 상태나 확정 입력을 전송하는 간격. 확정 입력을 묶어 보내는 게임에서는 서버 확정 배치 주기로 적는다 |
 
 시뮬레이션, 입력, 서버 업데이트, 렌더링의 주기는 각 실행 경로에서 확인한다. [Unity · Tick and update rates](https://docs.unity.cn/Packages/com.unity.netcode.gameobjects@2.5/manual/learn/ticks-and-update-rates.html) · [Unity · Input events](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/Events.html) · [MDN · requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
