@@ -162,6 +162,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 | UI·화면·모바일 레이아웃을 만들거나 고칠 때 | [공통 UI/UX 레퍼런스](rules/visual-ux.html) — P1–P10 우선순위, URL·상태·생명주기, 시각 피드백 |
 | **1대1 온라인 대전을 요청받거나 대전 연결/UI/UX를 만들고 고칠 때** | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다. |
 | 캐릭터·장비처럼 파츠를 조립하는 그래픽을 만들거나 수정할 때 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) — 담당 분담, 파츠 시트, 원격 HTML 목업 검수 |
+| 도트·픽셀아트·픽셀 VFX를 만들거나 **“개발레퍼런스 도트 개발규칙 참고해”**라고 지시할 때 | [도트 개발규칙](rules/pixel-art.md) — 원화·아틀라스, 조명 분리, 발 위치 정렬, 실사용 A/B 검수를 해당 작업에 적용 |
 | 게임 규칙·재미·해금·수치 초안을 기획할 때 | [게임 기획 가이드](rules/game-design.html) — 연쇄 반응, 해금, 규칙 단순화, 수치 초안 정규화 |
 | **전투·공격·피격·영웅·접촉·반동·타격감 구현/수정 시** | [타격감 종합 가이드 · 공통 피격 계약](rules/impact-feel.html#impact-control) — 반드시 먼저 읽고 피해·충격·행동·표현 분리, 강인함/슈퍼아머/중단/재경직 보호 및 검증 사례를 기본 적용한다. |
 | 스탯 이름·단위·계산식을 정할 때 | [공통 STAT 사전](rules/stats.html) |

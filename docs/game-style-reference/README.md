@@ -20,4 +20,4 @@
 4. 재사용 가능한 직접 제작 도해와 설명을 `assets/`에 함께 둔다. 원본 영상은 링크로 보관한다. 제3자 원본 프레임 재게시가 허용된 경우에만 출처·장면·허용 범위를 표시해 함께 보관한다.
 5. 이 표에 사례 한 줄을 추가한다. 링크가 사라져도 날짜·창작자·관찰·도해는 삭제하지 않는다.
 
-관련: [그래픽 제작](../../rules/graphics-production.html) · [타격감](../../rules/impact-feel.html) · [그림체 실험실](../../labs/topdown-style.html)
+관련: [도트 개발규칙](../../rules/pixel-art.md) · [그래픽 제작](../../rules/graphics-production.html) · [타격감](../../rules/impact-feel.html) · [그림체 실험실](../../labs/topdown-style.html)
