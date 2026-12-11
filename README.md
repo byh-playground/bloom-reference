@@ -86,6 +86,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [그림체 실험실](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/topdown-style.html) | 렌더 스타일 비교 | [원본](labs/topdown-style.html) |
 | [스케치 전투](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/sketch-vfx.html) | 동작·실루엣·효과 | [원본](labs/sketch-vfx.html) |
 | [꽃검과 물결 · 달빛 목장](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) | 기술 VFX·움직이는 픽셀 3D 목업 | [소스·실행법](labs/bloom-style-lab/README.md) |
+| [한 장면, 여섯 겹의 빛](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/hd2d-pipeline.html) | 도트 원화부터 최종 렌더까지 비교 | [소스·빌드](labs/hd2d-pipeline/README.md) |
 
 - [코드 포맷팅·정적 검사 템플릿](examples/code-quality/README.md): Prettier, ESLint, CI, VS Code 설정
 - 파티클 실험 자료: [모듈 사용법](labs/particles/README.md) · [소스 ZIP](labs/particles/source-v3.zip?raw=true) · [출처](labs/particles/provenance.json)
