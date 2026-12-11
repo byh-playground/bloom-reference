@@ -1,5 +1,7 @@
 # 게임 스타일 구현 프롬프트 2종
 
+[두 목업 플레이](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) · [소스·오프라인 실행](../../labs/bloom-style-lab/README.md)
+
 BLOOM 목업에서 재현한 구현을 다음 게임에 옮기기 위한 프롬프트다. 레퍼런스 제작자의 엔진 설정을 추정한 문서가 아니다. 아래 블록 중 필요한 것 하나를 복사하면 된다. 원본과 관찰 기록은 [꽃검](fableband-skill-vfx.md), [달빛 목장](fuzzwaa-pixelated-3d.md)에 있다. 설정 숫자는 **목업의 비교 기준**이지 본편의 강제값이 아니다.
 
 ## 1안 · 꽃검과 물결: HD-2D 기술 연출

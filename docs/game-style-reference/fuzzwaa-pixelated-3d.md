@@ -1,5 +1,7 @@
 # @fuzzwaa · 양 퍼즐의 픽셀풍 3D
 
+[두 목업 플레이](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) · [소스·오프라인 실행](../../labs/bloom-style-lab/README.md)
+
 [게임 스타일 참고 목록](README.md) · [원본: @fuzzwaa](https://www.threads.com/@fuzzwaa/post/DgwzX1MAbKJ) · 관찰 2026-12-11
 
 **한 줄:** 거친 픽셀은 최종 해상도의 문제고, 공간감은 그 전에 계산한 **3D 조명과 투사 그림자**의 문제다. 둘을 분리하면 2D처럼 보이면서도 낮과 밤이 읽힌다.

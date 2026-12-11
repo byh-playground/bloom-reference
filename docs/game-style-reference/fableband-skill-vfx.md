@@ -1,5 +1,7 @@
 # Fableband · 낙화참과 엘리멘탈 소드
 
+[두 목업 플레이](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) · [소스·오프라인 실행](../../labs/bloom-style-lab/README.md)
+
 [게임 스타일 참고 목록](README.md) · [원본: @fableband_dev](https://www.threads.com/@fableband_dev/post/DgygQ8Skg6P) · 관찰 2026-12-11
 
 **한 줄:** 낮은 사선의 도트 디오라마에서 **기술의 형태 → 발동 방향 → 남는 잔광**이 순서대로 읽히는 JRPG 전투 연출.
