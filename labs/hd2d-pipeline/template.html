@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물레방앗간 · HD-2D 렌더 실험</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;--ink:#fff3dd;--dim:#bcb0a0;--edge:#5d5247;--gold:#e9bb75;--well:#251f1c;background:#171613;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 14% 0,#30291d,transparent 62%)}
+main{margin:auto;max-width:1240px;padding:clamp(14px,3vw,38px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);padding:0 0 12px;color:var(--gold);letter-spacing:.08em;font-size:14px;font-weight:750}
+header a,footer a{color:var(--dim);text-decoration-color:#aa9b8a}
+h1{font-size:clamp(28px,4vw,51px);line-height:1.08;margin:16px 0 8px;letter-spacing:-.045em}main>p{color:var(--dim);margin:0 0 16px;line-height:1.5}
+section{display:grid;gap:13px;grid-template-columns:minmax(0,1fr) minmax(250px,295px)}figure{margin:0;min-width:0}
+.stage{position:relative;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#312a20;aspect-ratio:25/14}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#caption{position:absolute;top:10px;left:11px;pointer-events:none;font-size:12px;font-weight:850;padding:5px 7px;border:1px solid #b9a588;background:#1e1b17e0;border-radius:5px}
+figcaption{font-size:14px;color:var(--dim);margin-top:8px;line-height:1.45}
+aside{border:1px solid var(--edge);padding:13px;border-radius:9px;background:var(--well)}
+h2{font-size:18px;margin:0 0 5px}aside p{color:var(--dim);font-size:14px;line-height:1.4;margin:0 0 11px;min-height:38px}
+#stageButtons{display:grid;grid-template-columns:1fr;gap:5px}button{font:inherit;color:var(--ink);background:#352d27;border:1px solid var(--edge);border-radius:6px;cursor:pointer;min-height:42px;padding:7px 9px;text-align:left}
+button[aria-pressed=true]{background:#e9bb75;color:#261b13;border-color:#f6d09b;font-weight:800}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #f4cb8d;outline-offset:3px}
+.options{display:grid;gap:7px;margin-top:9px}label{font-size:14px;min-height:28px;display:flex;align-items:center;gap:7px}input{accent-color:#e9bb75}#sun{flex:1;min-width:60px}
+footer{margin-top:15px;font-size:13px;color:var(--dim);line-height:1.4}
+@media(max-width:720px){section{grid-template-columns:1fr;gap:10px}#stageButtons{grid-template-columns:1fr 1fr}aside{padding:10px}aside p{min-height:0}header{font-size:12px}button{font-size:14px;min-height:44px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>BLOOM · SCENE LAB</span><a href="https://github.com/byh-playground/bloom-reference/blob/main/docs/game-style-reference/fableband-hd2d-pipeline.md">구현 프롬프트</a></header>
+<h1>한 장면, 여섯 겹의 빛</h1>
+<p>물레방앗간의 원화부터 완성 렌더까지. 같은 장면에서 한 단계씩 바꿔 보세요.</p>
+<section>
+<figure><div class="stage"><canvas id="view" width="400" height="224" aria-label="물레방앗간 마을의 렌더 비교"></canvas><span id="caption">06 / 06</span></div>
+<figcaption>분할 비교를 켜면 왼쪽은 직전 단계, 오른쪽은 현재 단계예요. 카메라와 시간이 같아서 바뀐 효과만 볼 수 있어요.</figcaption></figure>
+<aside aria-label="렌더 단계 선택">
+<h2 id="phaseTitle">창문 불빛 · 연기</h2><p id="phaseText" role="status">등불과 굴뚝 연기로 장면을 마무리해요.</p>
+<div id="stageButtons"></div>
+<div class="options">
+<button type="button" id="play" aria-pressed="false">6단계 자동 재생</button>
+<label><input type="checkbox" id="before"> 직전 단계와 반씩 비교</label>
+<label for="sun">태양 방향 <input id="sun" type="range" min="20" max="160" value="35"><output id="readout">35°</output></label>
+</div>
+</aside>
+</section>
+<footer>BLOOM 자체 제작 목업 · 단축키 1~6 · <a href="https://www.instagram.com/reel/Dgl4Ou3Taqt/">관찰 기준: Fableband 원본</a></footer>
+</main>
+<script>
+/* INLINE_SCENE */
+</script>
+</body>
+</html>
