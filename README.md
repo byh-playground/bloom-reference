@@ -42,6 +42,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 - 진입 문서는 [AGENTS.md](AGENTS.md) 1개이고 [위키 화면](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)으로도 볼 수 있다.
 - 상세 링크는 `rules/*.md` 상대 경로다. raw URL로 읽는 AI는 같은 raw 경로(`https://raw.githubusercontent.com/byh-playground/bloom-reference/main/rules/<파일>.md`)로 바꿔 읽는다.
 - 이 저장소 안에서는 `CLAUDE.md`가 `@AGENTS.md`로 자동으로 불러오므로 붙여 넣을 필요가 없다.
+- 도트 작업은 **“개발레퍼런스 도트 개발규칙 참고해”**로 [도트 개발규칙](rules/pixel-art.md)을 지정할 수 있다. 새 에이전트에게 저장소 문맥이 없으면 이 링크를 한 번 같이 준다.
 
 ## 문서 목차 갱신
 
@@ -70,6 +71,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [공통 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html) | 정보 구조·화면·조작·피드백 | [원본](rules/visual-ux.html) |
 | [1대1 대전 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html#duel-ux) | 방 연결·오류·재연결·재대전 | [원본](rules/visual-ux.html#duel-ux) |
 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) | 그래픽·파츠·목업 제작 | [원본](rules/graphics-production.html) |
+| [도트 개발규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/pixel-art.html) | Aseprite 원화·아틀라스·조명·가림·실사용 검수 | [원본](rules/pixel-art.md) |
 | [게임 기획 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-design.html) | 핵심 재미·해금·규칙·수치 설계 | [원본](rules/game-design.html) |
 | [타격감 종합 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/impact-feel.html) | 접촉·피격·반동·롤백 | [원본](rules/impact-feel.html) |
 | [공통 STAT 사전](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/stats.html) | 수치 의미·단위·계산 | [원본](rules/stats.html) |
