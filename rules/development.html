@@ -1019,12 +1019,12 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <p>사례: bloom-takraw에서 시뮬레이션 틱을 60에서 20으로 낮추려 했으나 AI 판단 주기(4틱마다)·짧은 점프 유지(1틱)·온라인 롤백 창(24틱)·하이라이트 길이·따라잡기 한도가 틱 개수로 적혀 있고 물리에 <code>1/60</code> 리터럴이 있어 설정 한 줄 변경이 되지 않았다.</p>
 <h3 id="performance-optimization-loop"><span class="anchor-no">2.13.</span>성능 최적화 루프</h3>
 <ul>
-<li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 실제 실행 구조와 설정값을 개발자의 설계 의도와 대조한 뒤 기준선을 잰다. 확인한 병목 하나를 고치고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 결정 근거를 확인하지 않은 기존 구조를 제약으로 삼거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
+<li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 현재 실행 구조와 설정값을 코드에서 확인해 표로 보여준다. 개발자가 명시한 설계 기준은 확인한 동작과 대조한다. 기준선을 잰 뒤 병목 하나를 개선하고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 코드 근거 없이 적용값을 적었거나, 추정한 설계 기준을 개발자의 결정으로 삼았거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
 </ul>
 <p>“개발 규칙문서 보고 최적화 루프 진행해”라는 요청을 받으면 현재 작업 브랜치와 최신 계측 기록에서 시작한다. 이 요청에는 병목을 확인하는 데 필요한 전후 측정이 포함된다. 성능 측정은 별도 실행으로 관리한다. <a href="project-management.html#verification-policy">기능 검증과 성능 검증</a></p>
 <h4 id="실행-순서">실행 순서</h4>
 <ol>
-<li><strong>설계 의도와 실제 실행 구조를 대조한다.</strong> 아래 현재 설정 표로 적용값, 개발자 기준, 실행 경로를 보여준다. 개발자가 정한 동작과 구현 과정에서 정해진 기본값을 구분한다. 의도와 어긋나는 구조는 변경 후보에 둔다. 판정이나 입력 체감처럼 선택에 따라 게임 동작이 달라지고 기존 결정에서 답을 얻을 수 없을 때만 개발자에게 묻는다.</li>
+<li><strong>실제 실행 구조와 설정값을 코드에서 확인한다.</strong> 아래 표로 현재 적용값과 적용 코드를 먼저 보여준다. 개발자가 설계 기준을 명시했으면 확인한 동작과 대조해 변경 후보를 정한다. 판정이나 입력 체감처럼 선택에 따라 게임 동작이 달라지고 기존 결정에서 답을 얻을 수 없을 때만 개발자에게 묻는다.</li>
 <li><strong>기준선을 재현하고 병목을 확인한다.</strong> 같은 기기·브라우저·장면·입력 조건으로 프레임 시간과 느린 프레임을 기록한다. CPU·GPU, 게임 시뮬레이션, 롤백, 렌더링과 GC 시간을 대조한다. 렌더링 부하는 기존 드로우 콜 진단부터 본다. 다수의 작업 구간이 겹치면 포함 관계를 표시하고 같은 시간을 한 번씩 센다. 원인을 확인하지 못한 공백은 관측 시간과 함께 기록한다. <a href="#draw-call-visibility">드로우 콜 진단</a></li>
 <li><strong>확인한 병목 하나를 개선한다.</strong> 불필요한 틱, 복사, 상태 저장, 렌더링 호출이 반복되면 호출 구조부터 검토한다. GameKit에 해당 계약이 있으면 재사용한다. 여러 게임에 적용할 버퍼·보간·전송 개선은 GameKit에 두고 게임별 전투 규칙과 체크포인트 스키마는 해당 게임에 둔다. 고른 변경이 판정이나 입력 타이밍에 닿으면 그 동작을 검증 항목에 적는다. <a href="ai-development.html#module-first">공통 모듈 우선</a></li>
 <li><strong>고정 재현과 실시간 전투로 전후를 검증한다.</strong> 고정 재현에서 동일한 초기 상태와 틱별 입력으로 롤백하고 같은 확정 틱의 상태나 해시를 비교한다. 실시간 전투에서 프레임과 네트워크 지표를 다시 잰다. 장면 부하나 측정값의 변동이 크면 기준판과 후보판을 번갈아 실행하고 관측 범위를 남긴다.</li>
@@ -1032,42 +1032,34 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <li><strong>Git에 반영하고 다음 병목을 정한다.</strong> 채택한 변경과 전후 수치, 검증 조건을 기존 작업 브랜치에 커밋·푸시한다. 게임에서 변경된 GameKit을 쓰면 공식 배포물의 버전·커밋·해시를 고정한다. 머지와 공개 환경 검수는 요청한 배포 범위와 해당 저장소의 절차를 따른다. 다음 루프는 채택한 커밋을 기준으로 시작한다. 목표에 도달했거나 남은 병목의 원인을 좁힐 근거가 부족하면 결과와 남은 항목을 보고한다. <a href="project-management.html#git">Git과 PR 절차</a></li>
 </ol>
 <h4 id="현재-설정-파라미터-표">현재 설정 파라미터 표</h4>
-<p>기준선을 재기 전에 최적화 범위에 해당하는 설정과 실행 동작을 표로 보여준다. 수치는 단위까지 쓰고, 실행 동작은 호출 시점·조건·횟수로 적는다. 선언된 설정과 실제 적용값이 다르면 같은 칸에 <code>설정값 → 적용값</code>을 적고 어느 경로에서 값이 바뀌었는지 표시한다. 코드에서 확인한 값과 실행에서 관찰한 값은 확인 근거에 구별해 적는다.</p>
+<p>기준선을 재기 전에 코드에서 확인한 적용값과 그 값을 사용하는 경로를 표로 보여준다. 수치는 단위까지 쓰고, 실행 동작은 호출 시점·조건·횟수로 적는다. 코드가 설정을 덮어쓰면 <code>설정값 → 적용값</code>과 덮어쓰는 위치를 적는다. 적용값이 실행 환경에 따라 달라지면 코드에서 확인한 분기 조건을 적는다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>항목</th>
-<th>현재 적용값</th>
-<th>개발자 기준</th>
-<th>확인 근거</th>
-<th>판단·조치</th>
+<th>현재 코드 적용값</th>
+<th>적용 코드</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>시뮬레이션 틱 레이트</td>
 <td>30Hz · 1틱 약 33.33ms</td>
-<td>전투 30 TPS</td>
-<td>코드 · <code>RAID_COMBAT_TPS</code>가 <code>RAID_NETWORK_SETTINGS.tickRate</code>에 적용</td>
-<td>일치</td>
+<td><code>src/raid/network-settings.js</code>의 <code>RAID_COMBAT_TPS</code> → <code>RAID_NETWORK_SETTINGS.tickRate</code></td>
 </tr>
 <tr>
 <td>서버 확정 입력 배치</td>
 <td>20Hz · 50ms마다 1틱·2틱 교대</td>
-<td>50ms마다 1틱·2틱 교대 확정</td>
-<td>코드 · Worker의 <code>tickMs</code>와 중계의 <code>nextRaidSealTick()</code></td>
-<td>일치</td>
+<td><code>server/cloudflare/worker.js</code>의 <code>tickMs</code>와 <code>src/raid/network-settings.js</code>의 <code>nextRaidSealTick()</code></td>
 </tr>
 <tr>
 <td>최대 예측 틱 수</td>
 <td>12틱 · 시뮬레이션 시간 400ms</td>
-<td>결정 근거 미확인</td>
-<td>코드 · <code>RAID_NETWORK_SETTINGS.rollback.windowTicks</code></td>
-<td>변경 후보 · 12틱이 필요한 조건 검토</td>
+<td><code>src/raid/network-settings.js</code>의 <code>RAID_NETWORK_SETTINGS.rollback.windowTicks</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>표의 수치는 소울모리 사례다. 입력 전송 시점, 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식의 행으로 기록한다. 실제 값을 확인할 수 없으면 <code>적용값 미확인</code>, 개발자의 결정을 찾을 수 없으면 <code>결정 근거 미확인</code>으로 표시한다.</p>
+<p>표의 수치는 소울모리 사례다. 입력 전송 시점, 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다.</p>
 <h4 id="계측표">계측표</h4>
 <p>전후 비교는 <strong>메트릭 | 측정 조건 | 변경 전 | 변경 후</strong> 순서로 기록한다. 측정 조건이 같으면 표 위에 공통으로 적고 다른 조건은 해당 행에 적는다. 적용하는 테스트에 해당하는 지표를 선택한다.</p>
 <div class="table-wrap"><table>
