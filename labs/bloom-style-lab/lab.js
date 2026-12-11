@@ -329,8 +329,10 @@ function populateCourtyard() {
     }
 }
 populateCourtyard();
-const hero = pixelSprite('hero', 1.65, 2.2, 0.5, 0.025);
-const dummy = pixelSprite('target', 1.65, 2.2, 0.5, 0.025);
+// Square world texels; transparent side margins keep the actor silhouettes compact.
+const actorSize = 2.2;
+const hero = pixelSprite('hero', actorSize, actorSize, 0.5, 0.025);
+const dummy = pixelSprite('target', actorSize, actorSize, 0.5, 0.025);
 const blade = pixelSprite('sword', 0.45, 1.09, 0.54, 0.2);
 battle.add(blade);
 hero.position.set(-1.85, 0.035, 0.53);
