@@ -1019,7 +1019,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <p>사례: bloom-takraw에서 시뮬레이션 틱을 60에서 20으로 낮추려 했으나 AI 판단 주기(4틱마다)·짧은 점프 유지(1틱)·온라인 롤백 창(24틱)·하이라이트 길이·따라잡기 한도가 틱 개수로 적혀 있고 물리에 <code>1/60</code> 리터럴이 있어 설정 한 줄 변경이 되지 않았다.</p>
 <h3 id="performance-optimization-loop"><span class="anchor-no">2.13.</span>성능 최적화 루프</h3>
 <ul>
-<li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 현재 실행 구조와 설정값을 코드에서 확인해 표로 보여준다. 기존 게임의 주기를 가져올 때는 그 값이 나온 설계 의도와 적용 대상을 확인하고, 해석에 따라 입력 반영이나 전송량이 달라지면 바꾸기 전에 개발자에게 묻는다. 기준선을 잰 뒤 병목 하나를 개선하고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 코드 근거 없이 적용값을 적었거나, 주기의 의도와 대상이 불명확한 채 값을 옮겼거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
+<li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 현재 실행 구조와 설정값을 코드에서 확인해 표로 보여준다. 기존 게임의 주기를 가져올 때는 설계 목적을 달성하는 데 필요한 작업 범위까지 확인한다. 명시된 의도와 참고 구현으로도 입력 반영이나 전송에 영향을 주는 선택을 정할 수 없으면 바꾸기 전에 개발자에게 묻는다. 기준선을 잰 뒤 병목 하나를 개선하고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 코드 근거 없이 적용값을 적었거나, 목적 달성에 필요한 단계를 빼고 주기만 옮겼거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
 </ul>
 <p>“개발 규칙문서 보고 최적화 루프 진행해”라는 요청을 받으면 현재 작업 브랜치와 최신 계측 기록에서 시작한다. 이 요청에는 병목을 확인하는 데 필요한 전후 측정이 포함된다. 성능 측정은 별도 실행으로 관리한다. <a href="project-management.html#verification-policy">기능 검증과 성능 검증</a></p>
 <h4 id="실행-순서">실행 순서</h4>
@@ -1076,14 +1076,14 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </table></div>
 <p>표의 수치는 소울모리 사례다. 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다. <a href="ai-development.html#simulation-terms">시뮬레이션·렌더·입력 주기 용어</a></p>
 <h4 id="다른-게임의-주기를-적용하기-전-확인">다른 게임의 주기를 적용하기 전 확인</h4>
-<p>개발자가 설명한 핀모리의 설계 의도는 입력이 확정 시점을 놓쳐 반영 틱이 늘어날 가능성을 줄이는 것이다. 서버가 확정할 입력을 확인하는 간격을 시뮬레이션 1틱 간격의 절반으로 잡았다. 게임을 옮겨 이 관계를 적용하려면 새 게임의 시뮬레이션 TPS로 간격을 계산한다.</p>
+<p>핀모리는 서버의 확정 응답을 클라이언트에 빨리 보내 다음 입력이 요청한 틱의 마감 전에 서버에 도착할 시간을 확보한다. 이 목적에 맞춰 <strong>서버가 확정할 입력을 확인하는 주기와 확정 결과를 전송하는 주기를 모두 시뮬레이션 1틱 간격의 절반</strong>으로 잡았다. 다른 게임에 같은 설계를 적용할 때는 그 게임의 시뮬레이션 TPS에서 응답 주기를 계산한다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>게임</th>
 <th>시뮬레이션 TPS</th>
 <th>1틱 간격</th>
-<th>틱 간격의 절반으로 샘플링할 때</th>
+<th>확정 입력 확인 및 결과 전송 주기</th>
 </tr>
 </thead>
 <tbody>
@@ -1101,7 +1101,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </tr>
 </tbody>
 </table></div>
-<p>소울모리의 현재 코드는 입력이 도착하면 예약 수락 여부를 검사하고, 50ms마다 틱을 확정한 뒤 결과를 보낸다. 위 60Hz는 핀모리와 같은 비율을 적용했을 때의 계산값이다. 구현 전에 <strong>서버가 확정할 입력을 확인하는 주기</strong>, <strong>요청 틱을 확정해 닫는 시점</strong>, <strong>확정 결과를 전송하는 주기</strong> 중 어디를 바꿀지 확인한다. 기존 경로가 세 동작을 같은 루프에서 실행한다면, 새로 확정할 틱이 없는 시점의 처리와 전송량도 함께 확인한다.</p>
+<p>소울모리의 현재 코드는 입력이 도착하면 예약 수락 여부를 검사하고, 50ms마다 틱을 확정한 뒤 결과를 보낸다. 표의 60Hz는 핀모리와 같은 설계를 적용할 때의 확인·전송 주기다. 코드에 적용할 때는 새로 완료된 틱이 없는 시점의 응답 내용과 서버가 틱을 닫는 시점까지 검토한다. 입력이 도착한 뒤 확정 결과가 클라이언트에 도착하기까지의 지연, 다음 입력이 요청한 틱의 마감 전까지 남은 시간, 전송량을 전후로 비교한다.</p>
 <h4 id="계측표">계측표</h4>
 <p>전후 비교는 <strong>메트릭 | 측정 조건 | 변경 전 | 변경 후</strong> 순서로 기록한다. 측정 조건이 같으면 표 위에 공통으로 적고 다른 조건은 해당 행에 적는다. 적용하는 테스트에 해당하는 지표를 선택한다.</p>
 <div class="table-wrap"><table>
