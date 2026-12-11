@@ -7,6 +7,8 @@
 | [Fableband · 낙화참과 엘리멘탈 소드](fableband-skill-vfx.md) | 조용한 훈련장에 밝은 실루엣과 방향성 있는 입자로 필살기를 읽힌다. | `HD-2D look` · `atmospheric perspective` · `contact shadow` · `anticipation / impact / follow-through` |
 | [@fuzzwaa · 양 퍼즐](fuzzwaa-pixelated-3d.md) | 3D 공간과 조명은 유지하고 최종 월드 영상만 작은 픽셀 격자로 보여준다. | `pixelated 3D` · `low-resolution render target` · `nearest-neighbor upscale` · `ordered dithering` |
 
+**바로 쓰기:** [구현 프롬프트 2종: 꽃검과 물결 / 달빛 목장](implementation-prompts.md)
+
 ## 사례 추가 형식
 
 1. 안정적인 원본 게시물 주소, 창작자, 확인 날짜를 적는다. 영상은 장면 이름이나 대략적인 위치도 적는다.

@@ -26,3 +26,5 @@
 **최소 프로토타입:** 양·나무·울타리만 있는 동일 보드를 낮/밤 두 상태로 만들고, `월드·조명 → 저해상도 타깃 → 최근접 확대 → HUD 합성` 순서로 비교한다. 첫 비교는 디더·블룸 없이 하고, 이후 하나씩 켠다. 모바일에서 ① 울타리 경계와 양 개체가 읽히는지 ② 나무 그림자가 광원 방향을 전달하는지 ③ 카메라 이동 시 픽셀 경계가 과하게 떨리지 않는지 ④ HUD가 저해상도화되지 않는지 본다.
 
 구현 참고: [Three.js Texture 필터](https://threejs.org/manual/en/textures.html) · [Three.js 그림자](https://threejs.org/manual/en/shadows.html)
+
+**BLOOM 목업 구현:** [2안 · 달빛 목장 복사용 프롬프트](implementation-prompts.md#2안--달빛-목장-움직여도-안정적인-픽셀-3d)
