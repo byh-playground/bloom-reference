@@ -65,6 +65,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 | 자료 | 설명 | 원본 |
 | --- | --- | --- |
+| [게임 스타일 참고 레퍼런스](docs/game-style-reference/README.md) | 관찰한 화면·구현 용어·도해를 사례별로 축적 | [원본](docs/game-style-reference/README.md) |
 | [공통 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html) | 정보 구조·화면·조작·피드백 | [원본](rules/visual-ux.html) |
 | [1대1 대전 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html#duel-ux) | 방 연결·오류·재연결·재대전 | [원본](rules/visual-ux.html#duel-ux) |
 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) | 그래픽·파츠·목업 제작 | [원본](rules/graphics-production.html) |
