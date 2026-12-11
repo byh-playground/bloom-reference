@@ -398,13 +398,31 @@
             if (!shape) ellipse(c, 'rgba(44,36,39,.26)', x + dx * k, y + dy * k, b * s, 6 * s);
         }
     }
-    function plants(c, time, step) {
-        for (let i = 0; i < 11; i++) {
-            const y = 95 + h(i, 3, 9) * 114,
-                x = 52 + h(i, 2, 9) * 224 + Math.sin(time * 0.6 + i * 3) * 7;
-            const bob = Math.sin(time * 7 + i) > 0.25 ? 1 : 0;
-            if (step >= 3) ellipse(c, 'rgba(33,28,30,.34)', x, y + 2, 4, 2);
-            sprite(c, sprites.actor + (i % 4), x - 6, y - 12, 11, 15, 1, bob * 12);
+    function walkers(time) {
+        return Array.from({ length: 11 }, (_, i) => ({
+            kind: 'walker',
+            footY: Math.round(95 + h(i, 3, 9) * 114) + 2,
+            x: Math.round(52 + h(i, 2, 9) * 224 + Math.sin(time * 0.6 + i * 3) * 7),
+            spriteId: sprites.actor + (i % 4),
+            frame: Math.sin(time * 7 + i) > 0.25 ? 1 : 0,
+        }));
+    }
+    function drawWorld(c, residents, step, t, lx, ly) {
+        // Contact shadows stay on the ground, not over trunks or nearby residents.
+        if (step >= 3) {
+            for (const { x, footY } of residents) ellipse(c, 'rgba(33,28,30,.34)', x, footY, 4, 2);
+        }
+        // Same projected ground anchor for all sprites. Stable sort puts a walker
+        // at the same foot pixel after static scenery; never sort by sprite top.
+        const queue = [...scenery, ...residents].sort((a, b) => a.footY - b.footY);
+        for (const o of queue) {
+            if (o.kind === 'house') building(c, o.data, step, t, lx, ly);
+            else if (o.kind === 'tree') {
+                const [x, y, scale] = o.data;
+                oak(c, x, y, x, scale, step, lx, ly);
+            } else {
+                sprite(c, o.spriteId, o.x - 6, o.footY - 14, 11, 15, 1, o.frame * 12);
+            }
         }
     }
     function water(c, t, step, lx, ly) {
@@ -474,10 +492,18 @@
             }
         }
     }
-    const objects = [
-        ...structures.map((o) => [o.y, 'house', o]),
-        ...trees.map((o) => [o[1], 'tree', o]),
-    ].sort((a, b) => a[0] - b[0]);
+    const scenery = [
+        ...structures.map((o) => ({
+            kind: 'house',
+            footY: Math.round(o.mill ? 58 + 84 : o.y + 3 * o.s),
+            data: o,
+        })),
+        ...trees.map((o) => ({
+            kind: 'tree',
+            footY: Math.round(o[1] + 2 * o[2]),
+            data: o,
+        })),
+    ];
     ground(base, false);
     ground(dressed, true);
     detail(dressed);
@@ -487,17 +513,13 @@
             ly = Math.sin(r);
         out.clearRect(0, 0, W, H);
         backdrop(out, step, lx, ly);
-        for (const [, type, o] of objects) {
-            if (type === 'house') building(out, o, step, t, lx, ly);
-            else oak(out, o[0], o[1], o[0], o[2], step, lx, ly);
-        }
+        if (step >= 5) water(out, t, step, lx, ly);
+        drawWorld(out, walkers(t), step, t, lx, ly);
         if (step >= 5) {
             opaque.clearRect(0, 0, W, H);
             opaque.drawImage(out.canvas, 0, 0);
             atmosphere(out);
-            water(out, t, step, lx, ly);
         }
-        plants(out, t, step);
         if (step >= 6) smoke(out, t);
     }
     const beforeInput = $('before'),
