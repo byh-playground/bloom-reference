@@ -3,7 +3,7 @@
 [브라우저에서 두 목업 플레이](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/bloom-style-lab.html) · [구현 프롬프트](../../docs/game-style-reference/implementation-prompts.md)
 
 - 꽃검과 물결: 낙화참(1), 청류일섬(2), 발동 고정과 국소광 전환. 큰 꽃잎 5장과 작은 꽃잎은 캐릭터 앞, 장판은 발밑이다. 시전자·표적·검·배경·소품·전투 이펙트는 Aseprite 도트 원화다.
-- 달빛 목장: 화면 탭·방향키로 양을 풀밭까지 이동. 낮·밤, 그림자와 렌더 해상도 비교. 이동 화면 보간과 거리 기반 다리 보행 포함.
+- 달빛 목장: 화면 탭·방향키로 양을 풀밭까지 이동. 낮·밤, 그림자와 렌더 해상도 비교. 이동 화면 보간과 거리 기반 다리 보행 포함. 다른 게임에 적용할 때는 [실제 게임 이식 검수](../../docs/game-style-reference/implementation-prompts.md#실제-게임-이식-검수)를 따른다.
 
 실행본은 [단일 HTML](../bloom-style-lab.html?raw=true)이다. 내려받아 WebGL을 지원하는 최신 브라우저에서 열면 네트워크 없이 실행된다. 온라인에서는 기존 레퍼런스의 HTML Preview 링크를 쓴다. 별도 계정이나 서버, 빌드는 실행에 필요 없다.
 
