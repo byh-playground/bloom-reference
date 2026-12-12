@@ -102,6 +102,7 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 <li class="sub"><a href="#duel-ux">3.1. 1대1 대전 · 연결·복구 UX</a></li>
 <li class="sub"><a href="#duel-auto-match">3.1.1. 자동 매칭 · 따라 하기</a></li>
 <li class="sub"><a href="#duel-guest-profile">3.1.2. 서로의 게스트 표시 태그와 닉네임</a></li>
+<li class="sub"><a href="#io-room-recovery">3.2. 공개 IO 방 · 입장·퇴장·복구</a></li>
 <li><a href="#projection">4. P3 · 좌표·시간·렌더의 일치</a></li>
 <li><a href="#mobile">5. P4 · 모바일·입력·메인 동선</a></li>
 <li><a href="#language">6. P5 · i18n·숫자·가독성</a></li>
@@ -314,6 +315,29 @@ session.attachTransport(room.remotePlayerId, room.transport);
 </tbody></table></div>
 <div class="rule completion"><div class="rule-title">검수의 증거 수준</div><p>핀모리 0.8.9 PR #26에서는 실제 GameKit 방 프로토콜 및 RollbackSession을 가상 RTC/로컬 전송에서 검사했고, 연결 복구 후 해시 3610996905 일치, 재대전 유실 start 복구, DOM fixture와 문법 CI 통과를 기록했다. 이후 사용자가 실제 접속 성공을 보고했다. 개발 당시 외부 공개 릴레이·두 기기 실제 RTC·전체 브라우저 화면은 환경 제한으로 미검증이었다. 사용자 성공 사례를 모든 NAT/기기 조합의 성공으로 일반화하지 않는다.</p><p>실제 인터넷 RTC·브라우저, 실제 SDK+가상 전송, DOM fixture, 정적 검사 각각의 환경/결과를 분리한다. 미검증은 PASS로 적지 않는다. 대표 시나리오 180초 상한(PM-009), 성능 검수 분리(PM-014), 검수 근거와 머지/배포 분리(AI-013/015, PM-010)를 따른다. 독립 검수는 명시된 검수 루프에 따른다.</p></div>
 <p>공통 API 원본: <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/transport/README.md#11-방-연결과-재연결-createnostrroom">transport · 1:1 방</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md">rollback</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/simloop/README.md">simloop</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/interpolation/README.md">interpolation</a>. 사례 SDK는 0.67.3 배포 SHA <code>3538dc46a909c4d785464423041b72c9b797246c</code>. 실제 구현은 사용 게임의 고정본과 계약을 대조한다. <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/CONTRACT.md">핀모리 실행 계약</a> · <a href="https://github.com/byh-playground/pinmori/blob/3e26ff807556ce8799d047ca0ce4f8b5ef4fa605/src/duel-net.js">연결/세션 소스</a> · <a href="https://github.com/byh-playground/pinmori/pull/26">검수 기록</a>.</p>
+</div></details></section>
+<section class="section" id="io-room-recovery" data-search><details class="wiki-section" open><summary><h2><span class="anchor-no">3.2.</span>공개 IO 방 · 입장·퇴장·복구</h2></summary><div class="section-body">
+<p>서버가 입장과 좌석을 관리하고 참여자가 수시로 드나드는 공개 전장(Drop-in / Drop-out)에 적용한다. 고정 상대와 경기하는 P2P 대전의 복구는 <a href="#duel-recovery">1대1 대전 계약</a>을 따른다.</p>
+<div class="rule core"><div class="rule-title">플레이 진입과 개인 저장</div>
+<p>게임 시작이나 스테이지 선택은 해당 전장 입장으로 연결한다. 같은 서버·호환 버전·전장에 유효한 좌석이 있으면 내부에서 재연결한다. 좌석과 참가 상태는 방의 수명을 따르고, 장비·정복 기록·확정 보상은 개인 저장에 남긴다.</p></div>
+
+<h3 id="io-room-recovery-outcomes">퇴장과 단절에 따른 전장 상태</h3>
+<div class="table-wrap"><table><thead><tr><th>상황</th><th>방과 참가 상태</th><th>사용자 동작</th></tr></thead><tbody>
+<tr><td>게임 안에서 직접 나가기</td><td>서버가 좌석을 반납하고 참가자의 캐릭터·영혼·목숨 등 해당 전투의 임시 상태를 정리한다. 다른 참가자가 남아 있으면 전장은 계속 진행된다.</td><td>메인으로 돌아간다. 다시 입장하면 새 참가자로 시작한다.</td></tr>
+<tr><td>탭 전환·새로고침·짧은 연결 단절</td><td>같은 좌석을 서버의 유예 시간 동안 보존한다. 같은 참가자로 재접속하고 전장 상태와 확정 틱을 따라잡으면 조작을 재개한다.</td><td>자동 복구 동안 연결 상태를 표시한다.</td></tr>
+<tr><td>이전 소켓 정리 대기·시간 초과·네트워크 장애</td><td>좌석의 유효 여부는 서버 판정이 나올 때까지 미확정이다. 저장된 좌석과 개인 기록을 보존한다.</td><td>복구 실패를 알린다. 다시 접속할 때 같은 좌석으로 복구를 시도한다.</td></tr>
+<tr><td>서버가 좌석 만료·무효를 확정하거나 이전 버전의 좌석 기록이 남음</td><td>현재 버전에 해당하는 입장 정책으로 새 좌석을 배정한다. 클라이언트 복제본의 스냅샷에 의존하는 전장은 복제본이 모두 사라지면 초기화한다.</td><td>새로 입장할 수 있는 게임은 기존 도전을 다시 선택하게 하지 않고 같은 입장 동선에서 처리한다.</td></tr>
+<tr><td>현재 클라이언트와 서버 버전이 다름</td><td>서버가 온라인 입장을 거부한다. 호환되는 참가자끼리 방을 배정한다.</td><td>버전이 맞아야 입장할 수 있음을 표시한다.</td></tr>
+</tbody></table></div>
+<p>소울모리 v0.4.5의 좌석 복구 유예는 30초다. 다른 게임의 유예 시간은 해당 전장의 서버 설정에서 정한다. <a href="https://github.com/byh-playground/bloom-soulmori/blob/51f90da11f625fc5e3a8a508d61cc2db08c83685/docs/PRD.md#채널형-온라인-레이드">소울모리 입장 계약</a></p>
+
+<h3 id="io-room-recovery-acceptance">브라우저 인수 검수</h3>
+<div class="table-wrap"><table><thead><tr><th>시나리오</th><th>관찰할 결과</th></tr></thead><tbody>
+<tr><td>두 참가자 중 하나가 직접 나가고 다시 입장</td><td>남은 참가자의 전장이 계속 진행되고, 떠난 참가자의 상태가 제거된다. 재입장한 참가자의 전투 상태는 초기값이다.</td></tr>
+<tr><td>한 참가자가 유예 시간 안에 끊겼다가 복귀</td><td>같은 방과 참가자를 복구하고, 확정 틱을 따라잡은 다음 조작을 재개한다. 재차 단절되어도 해당 단절의 복구 절차를 실행한다.</td></tr>
+<tr><td>전송 오류 / 확정된 좌석 만료 / 버전 변경</td><td>전송 오류에서는 좌석을 보존한다. 확정 만료나 이전 버전 좌석은 정책대로 새 입장하고 개인 저장은 유지된다. 현재 서버 버전이 다르면 온라인 입장이 거부된다.</td></tr>
+</tbody></table></div>
+<p>공개 주소에서 실제 온라인 방과 브라우저로 확인한다. 가시성 이벤트를 주입하거나 연결만 모의한 검사는 실행한 범위를 기록한다. 배포는 <a href="project-management.html#online-relay-pages">온라인 릴레이와 Pages 배포 검증</a>을 따른다. <a href="https://github.com/byh-playground/bloom-soulmori/pull/29">소울모리 입장 검수</a> · <a href="https://github.com/byh-playground/bloom-soulmori/pull/31">연속 복귀와 버전 분리 검수</a></p>
 </div></details></section>
 <section class="section" id="projection" data-search><details class="wiki-section" open><summary><h2><span class="anchor-no">4.</span>P3 · 좌표·시간·렌더의 일치</h2></summary><div class="section-body">
 <div class="report"><p><b>우선순위 P3 · 이유</b> 좌표와 시간 계약이 어긋나면 모든 숫자·그림자·표식을 각각 보정하게 된다. 뒤늦은 수정 비용이 크다.</p><p><b>언제 쓰는가</b> 높이가 있는 월드, 이동·회전·카메라, 피격 숫자와 지면 표식이 있는 게임.</p></div>
