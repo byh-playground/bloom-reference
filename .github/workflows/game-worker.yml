@@ -19,7 +19,12 @@ on:
         description: Omit only for protocol-only games
         type: string
         default: ''
+      prepare_script:
+        description: Optional npm script to prepare pinned dependencies before bundling
+        type: string
+        default: ''
       transport:
+        description: Local ESM path or gamekit for a pinned CI-only transport
         type: string
         default: src/vendor/gamekit/transport.js
       server_paths:
@@ -79,11 +84,26 @@ jobs:
           check-latest: true
           package-manager-cache: false
       - name: Install tools and bundle the caller's Worker without credentials
+        env:
+          PREPARE_SCRIPT: ${{ inputs.prepare_script }}
         run: |
           set -euo pipefail
           if [[ -f package-lock.json ]]; then npm ci --ignore-scripts --no-audit --no-fund; fi
+          if [[ -n "$PREPARE_SCRIPT" ]]; then
+            [[ "$PREPARE_SCRIPT" =~ ^[a-zA-Z0-9][a-zA-Z0-9:_-]*$ ]] || exit 1
+            npm run "$PREPARE_SCRIPT"
+          fi
           npm install --prefix "$RUNNER_TEMP/cf" --no-audit --no-fund wrangler@4.171.0
           "$RUNNER_TEMP/cf/node_modules/.bin/wrangler" deploy --config "$CONFIG" --dry-run --outdir "$RUNNER_TEMP/worker" --var "BLOOM_RELAY_COMMIT:$GITHUB_SHA"
+      - name: Load pinned GameKit transport for CI only
+        if: inputs.transport == 'gamekit'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            https://raw.githubusercontent.com/byh-playground/bloom-gamekit/25cbd14d03860cb0a84610b9347502e06904c1f6/transport.js \
+            -o relay-transport.mjs
+          echo 'f9a50846ff8d4f2010ac6d5151632fd9a7676f8a2b6961e997815a6179e3f074  relay-transport.mjs' | sha256sum --check
       - name: Validate contract and decide whether to reuse the live relay
         id: plan
         env:
@@ -99,8 +119,11 @@ jobs:
           const url = new URL(env.RELAY_HEALTH_URL);
           if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.search ||
               !env.RELAY_PROTOCOL.trim()) throw Error('Expected a public HTTPS health URL and protocol');
+          const transport = env.TRANSPORT === 'gamekit'
+              ? resolve(env.RUNNER_TEMP, 'relay-transport.mjs')
+              : resolve(env.TRANSPORT);
           const { createHttpMultiplayerProbe, matchesMultiplayerVersion } =
-              await import(pathToFileURL(resolve(env.TRANSPORT)));
+              await import(pathToFileURL(transport));
           const expected = { protocol: env.RELAY_PROTOCOL, version: env.RELAY_VERSION || undefined };
           const probe = createHttpMultiplayerProbe({ url });
           if (!matchesMultiplayerVersion(expected, expected)) throw Error('Invalid version contract');
