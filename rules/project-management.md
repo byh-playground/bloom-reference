@@ -338,6 +338,8 @@ GitHack은 HTML 첫 진입에서 확인 화면이 나올 수 있고 무료 서�
 
 ### 온라인 릴레이와 Pages 배포 검증 {#online-relay-pages}
 
+Cloudflare Workers를 사용하는 게임은 [공통 배포 워크플로](https://github.com/byh-playground/bloom-reference/blob/main/.github/workflows/game-worker.yml)와 [GameKit 서버 모듈의 호출 예제](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/game-server)로 시작한다. 호출하는 게임 저장소에 Wrangler 설정과 게임별 입장 검증을 둔다. PR은 자격증명 없이 번들만 검사하고, main 게시 작업은 Worker 배포 또는 재사용 → 공개 가용성·호환성 확인 → 게임별 입장 검사 → Pages 순서로 연결한다. 이미 실행 중인 Worker를 덮어썼다면 Pages 게시를 막아도 서버는 이전 상태로 돌아가지 않는다.
+
 서버와 클라이언트를 함께 바꾸는 릴리스는 같은 릴리스 소스로 검증한다. 게임이 입장 기준으로 사용하는 프로토콜과 버전을 `/health`와 실제 WebSocket 핸드셰이크에서 확인한다. 버전이 다르거나 확인되지 않으면 의도대로 온라인 입장을 거부한다.
 
 버전 전용 Worker를 별도 주소에 두는 프로젝트는 다음 순서로 전환할 수 있다.

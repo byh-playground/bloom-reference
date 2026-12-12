@@ -70,6 +70,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [게임 스타일 참고 레퍼런스](docs/game-style-reference/README.md) | 관찰한 화면·구현 용어·도해를 사례별로 축적 | [원본](docs/game-style-reference/README.md) |
 | [공통 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html) | 정보 구조·화면·조작·피드백 | [원본](rules/visual-ux.html) |
 | [1대1 대전 UI/UX](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html#duel-ux) | 방 연결·오류·재연결·재대전 | [원본](rules/visual-ux.html#duel-ux) |
+| [Cloudflare Workers 배포 자동화](.github/workflows/game-worker.yml) | GameKit 릴레이 배포·재사용, 공개 상태 확인, Pages 게시 순서 | [적용 기준](rules/project-management.md#online-relay-pages) |
 | [공개 IO 방 입장·퇴장·복구](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html#io-room-recovery) | 좌석과 개인 저장, 일시 단절과 명시적 퇴장, 실제 온라인 검수 | [원본](rules/visual-ux.html#io-room-recovery) |
 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) | 그래픽·파츠·목업 제작 | [원본](rules/graphics-production.html) |
 | [도트 개발규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/pixel-art.html) | Aseprite 원화·아틀라스·조명·가림·실사용 검수 | [원본](rules/pixel-art.md) |

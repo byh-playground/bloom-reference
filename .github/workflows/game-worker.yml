@@ -1,0 +1,198 @@
+name: GameKit Cloudflare relay
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Deploy only on a push or manual run on main
+        type: boolean
+        default: false
+      config:
+        type: string
+        default: wrangler.toml
+      health_url:
+        type: string
+        required: true
+      protocol:
+        type: string
+        required: true
+      version:
+        description: Omit only for protocol-only games
+        type: string
+        default: ''
+      transport:
+        type: string
+        default: src/vendor/gamekit/transport.js
+      server_paths:
+        description: One git path per line. Requires /health.commit from env.BLOOM_RELAY_COMMIT
+        type: string
+        default: ''
+      smoke_script:
+        description: Optional npm script for a real game-specific WebSocket join
+        type: string
+        default: ''
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
+      CLOUDFLARE_API_TOKEN:
+        required: false
+    outputs:
+      result:
+        description: dry-run, deployed or reused
+        value: ${{ jobs.relay.outputs.result }}
+      health_url:
+        value: ${{ inputs.health_url }}
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: game-worker-${{ inputs.publish && 'production' || github.run_id }}
+      cancel-in-progress: false
+    outputs:
+      result: ${{ steps.plan.outputs.result }}
+    env:
+      CONFIG: ${{ inputs.config }}
+      RELAY_HEALTH_URL: ${{ inputs.health_url }}
+      RELAY_PROTOCOL: ${{ inputs.protocol }}
+      RELAY_VERSION: ${{ inputs.version }}
+      TRANSPORT: ${{ inputs.transport }}
+      SERVER_PATHS: ${{ inputs.server_paths }}
+      SMOKE_SCRIPT: ${{ inputs.smoke_script }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Reject unsafe publish requests before checkout
+        if: inputs.publish && (github.ref != 'refs/heads/main' || (github.event_name != 'push' && github.event_name != 'workflow_dispatch'))
+        run: |
+          echo "::error::Only push and workflow_dispatch on main can publish."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install tools and bundle the caller's Worker without credentials
+        run: |
+          set -euo pipefail
+          if [[ -f package-lock.json ]]; then npm ci --ignore-scripts --no-audit --no-fund; fi
+          npm install --prefix "$RUNNER_TEMP/cf" --no-audit --no-fund wrangler@4.171.0
+          "$RUNNER_TEMP/cf/node_modules/.bin/wrangler" deploy --config "$CONFIG" --dry-run --outdir "$RUNNER_TEMP/worker" --var "BLOOM_RELAY_COMMIT:$GITHUB_SHA"
+      - name: Validate contract and decide whether to reuse the live relay
+        id: plan
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          cat > "$RUNNER_TEMP/relay.mjs" <<'NODE'
+          import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+          import { resolve } from 'node:path';
+          import { pathToFileURL } from 'node:url';
+          import { execFileSync } from 'node:child_process';
+          import { setTimeout as delay } from 'node:timers/promises';
+          const env = process.env;
+          const url = new URL(env.RELAY_HEALTH_URL);
+          if (url.protocol !== 'https:' || url.username || url.password || url.hash || url.search ||
+              !env.RELAY_PROTOCOL.trim()) throw Error('Expected a public HTTPS health URL and protocol');
+          const { createHttpMultiplayerProbe, matchesMultiplayerVersion } =
+              await import(pathToFileURL(resolve(env.TRANSPORT)));
+          const expected = { protocol: env.RELAY_PROTOCOL, version: env.RELAY_VERSION || undefined };
+          const probe = createHttpMultiplayerProbe({ url });
+          if (!matchesMultiplayerVersion(expected, expected)) throw Error('Invalid version contract');
+          if (env.SMOKE_SCRIPT && (!/^[a-zA-Z0-9][a-zA-Z0-9:_-]*$/.test(env.SMOKE_SCRIPT) ||
+              !Object.hasOwn(JSON.parse(readFileSync('package.json')).scripts ?? {}, env.SMOKE_SCRIPT))) {
+              throw Error('Missing game smoke script: ' + env.SMOKE_SCRIPT);
+          }
+          const paths = env.SERVER_PATHS.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const tracked = paths.length > 0;
+          if (tracked) {
+              for (const path of paths) {
+                  if (!existsSync(path)) throw Error('Missing server path: ' + path);
+              }
+              paths.push(env.CONFIG, 'package.json', 'package-lock.json');
+          }
+          async function read() {
+              try {
+                  return await probe({ signal: AbortSignal.timeout(6000) });
+              } catch (error) {
+                  console.warn('Relay probe failed:', error.name);
+                  return null;
+              }
+          }
+          const ready = report => report?.available === true && matchesMultiplayerVersion(expected, report);
+          function unchanged(report) {
+              if (!ready(report) || typeof report.commit !== 'string' || !/^[a-f0-9]{40}$/.test(report.commit)) return false;
+              const git = (...args) => execFileSync('git', args, { stdio: 'ignore' });
+              try {
+                  git('merge-base', '--is-ancestor', report.commit, env.GITHUB_SHA);
+                  git('--literal-pathspecs', 'diff', '--quiet', report.commit, env.GITHUB_SHA, '--', ...paths);
+                  return true;
+              } catch {
+                  // Unknown revision, history change or a different server tree requires a deployment.
+                  return false;
+              }
+          }
+          if (process.argv[2] === 'plan') {
+              let result = 'dry-run';
+              let commit = env.GITHUB_SHA;
+              if (env.PUBLISH === 'true') {
+                  result = 'deployed';
+                  if (tracked) {
+                      const report = await read();
+                      if (unchanged(report)) {
+                          result = 'reused';
+                          commit = report.commit;
+                      }
+                  }
+              }
+              appendFileSync(env.GITHUB_OUTPUT, 'result=' + result + '\ncommit=' + commit + '\n');
+          } else {
+              for (let attempt = 1; attempt <= 6; attempt++) {
+                  const report = await read();
+                  if (ready(report) && (!tracked || report.commit === env.EXPECTED_COMMIT)) {
+                      console.log('Relay ready:', expected, tracked ? report.commit : 'untracked');
+                      break;
+                  }
+                  if (attempt === 6) throw Error('Relay unavailable or protocol, version or deployed commit mismatch');
+                  await delay(5000);
+              }
+          }
+          NODE
+          node "$RUNNER_TEMP/relay.mjs" plan
+      - name: Reject a superseded main run
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Deploy Cloudflare Worker
+        if: inputs.publish && steps.plan.outputs.result == 'deployed'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
+          "$RUNNER_TEMP/cf/node_modules/.bin/wrangler" deploy --config "$CONFIG" --var "BLOOM_RELAY_COMMIT:$GITHUB_SHA"
+      - name: Check public availability and compatibility
+        if: inputs.publish
+        env:
+          EXPECTED_COMMIT: ${{ steps.plan.outputs.commit }}
+        run: node "$RUNNER_TEMP/relay.mjs" verify
+      - name: Verify game-specific online admission
+        if: inputs.publish && inputs.smoke_script != ''
+        run: npm run "$SMOKE_SCRIPT"
+      - name: Report result
+        env:
+          RESULT: ${{ steps.plan.outputs.result }}
+          EXPECTED_COMMIT: ${{ steps.plan.outputs.commit }}
+        run: |
+          echo "Worker · $RESULT · source $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$SERVER_PATHS" && "$RESULT" != dry-run ]]; then
+            echo "Verified relay · $EXPECTED_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+          fi
