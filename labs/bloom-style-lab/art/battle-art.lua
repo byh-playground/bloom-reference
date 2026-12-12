@@ -48,114 +48,138 @@ local function layer(key,part)
  return image
 end
 
--- Hand-placed clusters for the 16x16 actor cells. Both bases touch row 15.
-local ink='302537'
-local hero=make('hero',0,0,16,16)
-local function dots(im,y,palette,rows)
+-- Character study: Kenney's Tiny Dungeon (16 px) for readable color masses;
+-- Eldiran's 32x32 RPG sprites for three-quarter head and separated arms/boots.
+-- Pixel runs below are original. No reference sprite is included in the atlas.
+local function runs(im,x,y,palette,rows)
  for j,row in ipairs(rows) do
-  assert(#row==16,"actor rows must be 16 pixels")
+  assert(x+#row<=im.width and y+j-1<im.height,"art outside cell")
   for i=1,#row do
    local k=row:sub(i,i)
-   if k~='.' then im:drawPixel(i-1,y+j-1,color(assert(palette[k]))) end
+   if k~='.' then im:drawPixel(x+i-1,y+j-1,color(assert(palette[k]))) end
   end
  end
 end
-dots(hero,0,{X=ink},{
- '.....XXX........',
- '....XXXXXX......',
- '....XXXXXXXX....',
- '...XXXXXXXXXX...',
- '...XXXXXXXXXXX..',
- '...XXXXXXXXXXX..',
- '..XXXXXXXXXXX...',
- '.XXXXXXXXXXX....',
- '.XXXXXXXXXXXXX..',
- '.XXXXXXXXXXXXXX.',
- '..XXXXXXXXXXXXX.',
- '....XXXXXXXXXX..',
- '....XXXXXXXX....',
- '....XXXXXXXX....',
- '...XXXXX.XXXX...',
- '...XXXXX.XXXX...',
+local ink='342738'
+local hero=make('hero',0,0,32,32)
+-- Rear scarf tail starts at the neck, not at the head outline.
+runs(hero,4,13,{o=ink,r='8f4f63',R='bf6879',H='e29997'},{
+ '...........oooo.',
+ '.......ooooRRRo.',
+ '....oooRRRRHHro.',
+ '..ooRRHHHHrrro..',
+ '.oRRHHrrroooo...',
+ 'oRRrrrooo.......',
+ 'orrroo..........',
+ '.ooo............',
 })
-dots(layer('hero','head and topknot'),1,{h='826477',H='a97c92',s='544356',f='f1c39d',F='ffdbab',d='c98773',e=ink},{
- '.....HH.........',
- '.....hsshhh.....',
- '....hsssssss....',
- '....sssFFedf....',
- '.....ssfffdfd...',
- '......dffffd....',
+runs(layer('hero','trousers and boots'),7,22,{o=ink,p='424459',P='575975',b='634e57',B='86686a'},{
+ '....ooooooooo....',
+ '...ooPPppppooo...',
+ '...oPPPPpppPpo...',
+ '..oPPppoooPPpo...',
+ '..oPppo...oPpo...',
+ '..oBbo....oBbo...',
+ '..oBbo....oBBbo..',
+ '.oBBbo....oBBBbo.',
+ 'oBBBBo....oBBBBbo',
+ 'oooooo....ooooooo',
 })
-dots(layer('hero','scarf'),6,{s='995568',S='dc8c8d'},{
- '....ss..........',
- '...SSssSSSS.....',
- '..SS..sssss.....',
- '..s.............',
+runs(layer('hero','jacket and sword arm'),7,14,{o=ink,j='35545d',J='48767a',H='82a5a0',s='ae775d',S='e4b18a',g='9a6c58',G='dbaf72'},{
+ '.....ooooooooo.......',
+ '....oHHJJJJjjo.......',
+ '...oHHHJJJJJjoo......',
+ '..oJJHJJJJJJjojoo....',
+ '.oJJjoJJJJJjjoJjooo..',
+ '.oJjjoJJJJjjjoJJSSo..',
+ 'oSSjooJJJjjjooJSSso..',
+ 'ossooJJJJjjjooSSsoo..',
+ '.ooo.oGGGgggooSsoo...',
+ '.....oJJHJJjoooo.....',
+ '....oJJHJJJJjjo......',
+ '....ooooooooooo......',
 })
-dots(layer('hero','teal jacket and belt'),8,{j='385963',J='548288',a='80a3a0',b='ad7965',B='e5b276'},{
- '.....JJjjJJ.....',
- '....aaJJJJjj....',
- '.....JJjjj......',
- '.....bbbBbj.....',
- '......jjjj......',
+runs(layer('hero','hair, ear and face'),7,1,{o=ink,d='453442',h='64505c',H='937181',s='ca8a73',S='efb890',F='ffdab1',w='fff1d1',e='342639'},{
+ '.......oooo..........',
+ '......oHhddo.........',
+ '......oHhhdo.........',
+ '.......oddo..........',
+ '.....oooodooooo......',
+ '....oHHhHHhhhddo.....',
+ '...oHHHHhhhhhhddo....',
+ '..oHHhhhhhhhhhddo....',
+ '..oHhddddhhhddddo....',
+ '..odddssddddsssso....',
+ '..oddsSSdSSSSFSSso...',
+ '..oddsSSSSweSSweSo...',
+ '...oddsSSSSeeSSeeSo..',
+ '...oodssSSFSSSSFSSo..',
+ '....ooSSSSSSSsssso...',
+ '......oSSssssssoo....',
+ '.......oooooooo......',
 })
-dots(layer('hero','sword hand'),9,{f='edba96',F='ffdbab'},{
- '............FF..',
- '............ff..',
+runs(layer('hero','scarf collar'),10,15,{o=ink,r='8f4f63',R='bf6879',H='e29997'},{
+ 'oRRRRRRo........',
+ '.oHHHRRRoooooo..',
+ '..ooRRRHHHHrro..',
+ '....oorrrrroo...',
 })
-dots(layer('hero','boots'),13,{b='61566b',B='8b737e'},{
- '.....bb..bb.....',
- '....BBb..bBB....',
- '................',
+-- Training dummy: target and mounted support each read as one shape.
+local target=make('target',34,0,32,32)
+runs(target,4,2,{o=ink,w='75534b',W='ac7857',H='d4a46c'},{
+ '..........oooo..........',
+ '.........oHHWwo.........',
+ '.........oWWwwo.........',
+ '.........oWWwwo.........',
+ '..oooooooooooooooooooo..',
+ '.oHHHHHHHHHHHHHHHHHHHwo.',
+ 'oHWWWWWWWWWWWWWWWWWWWWwo',
+ 'owwwwwwwwwwwwwwwwwwwwwwo',
+ '.oooooooooooooooooooooo.',
 })
-
-local target=make('target',34,0,16,16)
-dots(target,0,{X='39313c'},{
- '.......XXX......',
- '......XXXXX.....',
- '......XXXXX.....',
- '..XXXXXXXXXXX...',
- '.XXXXXXXXXXXXX..',
- '.XXXXXXXXXXXXX..',
- '..XXXXXXXXXXX...',
- '...XXXXXXXXX....',
- '...XXXXXXXXX....',
- '...XXXXXXXXX....',
- '....XXXXXXX.....',
- '.....XXXXX......',
- '......XXX.......',
- '......XXX.......',
- '....XXXXXXX.....',
- '...XXXXXXXXX....',
+runs(layer('target','post and stand'),6,8,{o='3c2c32',w='765450',W='a6785c',H='c99770'},{
+ '........ooooo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWWo.......',
+ '........oHWwo.......',
+ '.....ooooHWwoooo....',
+ '...ooHHHHWWWwwwwoo..',
+ '..oHHWWWWWWWwwwwwwwo',
+ '..oooooooooooooooooo',
 })
-dots(layer('target','crossbar and timber'),4,{b='86614e',B='b98a63',w='ac7758',d='715454'},{
- '..BBBBBBBBBBB...',
- '..bbbwwwwdbbb...',
- '....wwwwwdd.....',
- '....wwwwwdd.....',
- '....wwwwwdd.....',
- '....wwwwwdd.....',
- '.....wwddd......',
- '......ddd.......',
-})
-dots(layer('target','target rings'),5,{o='dfa96e',R='a4535b',C='ead1a0',r='743f51'},{
- '......ooo.......',
- '.....oRRRo......',
- '....oRCCCRo.....',
- '....oRCrCRo.....',
- '....oRCCCRo.....',
- '.....oRRRo......',
- '......ooo.......',
-})
-dots(layer('target','stand and cap'),1,{s='887367',S='d8a77c'},{
- '.......SS.......',
- '.......ss.......',
-})
-dots(layer('target','stand and cap base'),12,{s='896653',S='d09d68',b='9e7860'},{
- '.......S........',
- '.......Ss.......',
- '.....bbbbb......',
- '....bbbbbbb.....',
+runs(layer('target','painted straw rings'),7,8,{o='694841',a='ba845d',A='efd096',h='ffdfa7',r='a25958',R='bd7466'},{
+ '.....ooooooo......',
+ '...ooAAAAAAAoo....',
+ '..oAAAhhhhhAAao...',
+ '.oAAAhRRRRRhAAao..',
+ '.oAAhRRRRRRRhAao..',
+ 'oAAhRRRAAARRRhAao.',
+ 'oAAhRRAahARRRhAao.',
+ 'oAAhRRArrAARRhAao.',
+ 'oAAhRRArrAARRhAao.',
+ 'oAAhRRAAAARRRhAao.',
+ 'oAAhRRRRRRRRRhAao.',
+ '.oAAhRRRRRRRhAao..',
+ '.oAAAhhhhhhhAao...',
+ '..oAaAAAAAAaao....',
+ '...ooaaaaaaoo.....',
+ '.....oooooo.......',
 })
 
 local sword=make('sword',68,0,11,30)
