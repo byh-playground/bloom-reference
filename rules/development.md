@@ -20,6 +20,7 @@ footer: 공통 개발 규칙 — 비용 우선순위판. 특정 프로젝트에 
     - [Core가 구체 기술을 직접 알지 않게](#core가-구체-기술을-직접-알지-않게-dependency)
     - [Signal은 사건을 발생시키는 당사자가 소유](#signal은-사건을-발생시키는-당사자가-소유-signal)
     - [피해·물리·행동·표현을 독립적으로 판정한다](#피해물리행동표현을-독립적으로-판정한다-impact-control)
+    - [롤백과 중간 합류가 확정 저장본 하나를 공유한다](#롤백과-중간-합류가-확정-저장본-하나를-공유한다-confirmed-snapshots)
 - [P1 — 자주 발생하는 개발 작업](#p1--자주-발생하는-개발-작업-p1)
     - [읽기와 쓰기를 분리](#읽기와-쓰기를-분리-cqs)
     - [내부 자료구조를 외부에서 직접 만지지 않기](#내부-자료구조를-외부에서-직접-만지지-않기-encapsulation)
@@ -581,6 +582,29 @@ unit.onDied.on(vfxSystem.handle);
 - 물리적 충격을 받는 몸이 곧 행동 불능인 것은 아니다. 약한 충격은 밀리면서 공격을 계속할 수 있고, 실제 사거리·표적·시야 조건이 깨진 경우는 정상적인 공격 실패로 구분한다.
 - HP/방어, 질량/넉백 저항, 강인함/슈퍼아머/CC 저항, 표현 시계는 각각 하나의 상태 소유자를 갖는다. 권위 판정은 정수 tick·고정 소수점 등의 결정론적 규칙을 쓰며, 국소 연출은 별도의 표현 시계에서 실행한다.
 
+### 롤백과 중간 합류가 확정 저장본 하나를 공유한다 {#confirmed-snapshots}
+
+- [DEV-038][P0] **Confirmed Checkpoint · Rollback Netcode** — GameKit `star-command` 롤백은 시작 상태를 필요할 때 한 번 확보하고 새 확정 저장 경계마다 한 번만 캡처한다. 로컬 복원과 중간 합류는 최신 저장본 하나를 공유한다. 위반 판별: 예측·재예측·기존 확정 입력 재실행 중 캡처하거나, 반복 조회로 중복 저장하거나, 한 배치 안의 저장 경계를 빠뜨린다.
+
+GameKit `multiplayer`의 `StarRollbackReplica`에 적용한다. 별도의 P2P `rollback` 모듈은 체크섬과 이력 계약을 따로 확인한다. [GameKit 멀티플레이 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md) · [구현](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/star-rollback.js) · [고정 시나리오](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/tests/star-rollback.e2e.mjs)
+
+**무엇을 세는가.** 프레임마다 실행한 틱 수와 새로 확정한 틱 수는 다르다. 늦은 입력으로 예측 12틱을 다시 계산해도 그 자체로는 저장이 0회다. 같은 보정 안에서 새 확정 입력도 처리했다면 그 입력이 통과한 저장 경계만 센다. `resimulating` 플래그 하나로 저장을 모두 막으면 새 확정본까지 빠질 수 있다.
+
+- **기본값.** GameKit v0.67.72부터 바이트(`save`)와 그래프(`saveGraph`) 모두 `rollback.confirmedSnapshotIntervalTicks`를 생략하면 `min(3, inputLimits.maxBufferedTicks)`를 쓴다. 간격 1은 매 **확정** 틱을 저장한다. 고정한 배포본의 버전과 실제 설정을 먼저 확인한다. 소울모리 v0.16.1은 GameKit v0.67.71에서 간격 3을 명시했다.
+- **저장 경계.** 시작 경계가 B, 간격이 N이면 B 이후의 저장 위치는 B+N, B+2N, … 이다. 경계 T의 상태는 T번 입력을 적용하기 직전이다. 확정 경계가 C에서 D로 전진할 때 추가 캡처 횟수는 `floor((D−B)/N) − floor((C−B)/N)`이다. 시작본을 처음 확보하는 호출은 별도로 센다. 입력이 기존 예측과 일치해도 새 저장 경계를 지나면 그 상태를 구성해야 한다.
+- **복원과 전송.** `world.saveConfirmed()`가 반환한 `tick`은 `world.rollbackBaseTick`이다. 최신 확정 경계(`confirmedBoundary`)보다 최대 N−1틱 뒤처질 수 있다. 최신 확정 경계와 반드시 같아야 하는 소비자는 간격 1을 명시한다. 해당 `tick`부터의 확정 명령과 입퇴장 이벤트를 보관하고 합류자에게 전달한다. 이벤트는 `tick < world.rollbackBaseTick`일 때만 버린다. 저널이 전송 지연까지 감당하는지 확인한다. 같은 저장본을 다시 인코딩하는 비용은 새 캡처와 분리한다.
+
+**고정 사용자 시나리오의 회귀 판정.** 바이트와 그래프 양쪽에서 어댑터가 실제로 캡처한 경계 번호를 기록한다. 시작 경계 7과 간격 3을 예로 든다.
+
+| 상황 | 기대 결과 |
+| --- | --- |
+| 시작 상태를 확보한 뒤 7번부터 앞서 예측하고 늦은 입력으로 같은 예측 구간을 반복한다. | 저장 목록은 계속 `[7]`이다. |
+| 7·8번에 이어 9·10번 입력을 한 배치로 확정한다. | 9번 적용 직후 10을 한 번 저장한다. 목록은 `[7, 10]`이고 최신 확정 경계는 11이다. |
+| 10번에 참가자가 합류한다. 복원·재예측 후 합류 요청이 두 번 온다. | 두 응답의 시작점은 10이다. 10번 입장 이벤트와 명령을 적용하면 11의 상태 해시가 같고 캡처는 늘지 않는다. |
+| 11·12번까지 확정한다. | 목록은 `[7, 10, 13]`이다. 이전 저장 경계가 중복되지 않는다. |
+
+기본값 생략과 간격 1도 별도로 검증한다. 회귀 판정에는 저장 순서·횟수·상태 일치를 쓰고, 시간과 부하 비교는 [최적화 절차](#snapshot-interval-study)에 따라 별도 실행한다.
+
 ## P1 — 자주 발생하는 개발 작업 {#p1}
 
 기능을 추가하거나 버그를 고칠 때 반복적으로 마주치는 규칙들이다. 구조 전체를 뒤엎을 정도는 아니어도, 지키지 않으면 매 수정의 비용이 커진다.
@@ -1025,7 +1049,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 “개발 규칙문서 보고 최적화 루프 진행해”라는 요청을 받으면 현재 작업 브랜치와 최신 계측 기록에서 시작한다. 이 요청에는 병목을 확인하는 데 필요한 전후 측정이 포함된다. 성능 측정은 별도 실행으로 관리한다. [기능 검증과 성능 검증](project-management.md#verification-policy)
 
-[화면 끊김 진단 순서](#frame-pacing-diagnosis) · [쌀콩팡 1대1의 9회 최적화 기록](#rally-frame-pacing)
+[확정 스냅샷 간격 비교](#snapshot-interval-study) · [화면 끊김 진단 순서](#frame-pacing-diagnosis) · [쌀콩팡 1대1의 9회 최적화 기록](#rally-frame-pacing)
 
 #### 실행 순서
 
@@ -1043,11 +1067,12 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | 항목 | 현재 코드 적용값 | 적용 코드 |
 | --- | --- | --- |
 | 시뮬레이션 TPS | 30 TPS · 1틱 약 33.33ms | `src/raid/network-settings.js`의 `RAID_COMBAT_TPS` → `RAID_NETWORK_SETTINGS.tickRate` |
-| 렌더 FPS 설정 | 일반 실행 60 FPS 기준 · `FramePacer`가 추정한 주사 간격에 맞춰 렌더 프레임 선택 | `src/raid/render-presentation.js`의 `RAID_RENDER_MIN_HZ` → `src/raid/mount-raid.js`의 `FramePacer({ minHz })` |
+| 렌더 FPS 설정 | 소울모리 v0.16.1 일반 실행 30 FPS 기준 · 온라인 QA 분기는 5Hz | `src/raid/render-presentation.js`의 `RAID_RENDER_MIN_HZ` → `src/raid/mount-raid.js`의 `FramePacer({ minHz })` |
 | 입력 샘플링 주기 | 키 상태 변경·조이스틱 이벤트에서 이동 입력을 읽음 | `src/raid/raid-input.js`의 `readHeld()`와 `src/raid/mount-raid.js`의 `raidInput.flush()` |
 | 입력 전송 주기 | 온라인 입력이 활성화된 상태에서 이동·해제 값이 바뀌거나 대시 명령이 발생하면 즉시 전송 | `src/raid/raid-input.js`의 `createMultiplayerInputBridge()` → `src/raid/online-client.js`의 `submit()` |
 | 서버 확정 배치 주기 | 전투는 30 TPS로 진행하고, 서버는 50ms마다 확정 결과를 보낸다. 두 번의 전송에서 1틱분과 2틱분을 보내므로 100ms에 총 3틱이 확정된다. | `server/cloudflare/worker.js`의 `tickMs`와 `src/raid/network-settings.js`의 `nextRaidSealTick()` |
 | 최대 예측 틱 수 | 12틱 · 시뮬레이션 시간 400ms | `src/raid/network-settings.js`의 `RAID_NETWORK_SETTINGS.rollback.windowTicks` |
+| 스냅샷 간격 · 복원 위치 | 확정 3틱마다 1회 · 30 TPS에서 100ms · 마지막 저장 경계부터 입력과 멤버십 재적용 | `src/raid/online-client.js`의 `rollback.confirmedSnapshotIntervalTicks`와 `world.rollbackBaseTick` |
 
 표의 수치는 소울모리 사례다. 상태 저장 주기, 롤백 시작점, 렌더를 건너뛸 때 실행하는 작업도 관련 범위라면 같은 형식으로 적는다. [시뮬레이션·렌더·입력 주기 용어](ai-development.md#simulation-terms)
 
@@ -1112,6 +1137,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | 롤백 깊이 / 재시뮬레이션 시간 | 각각 틱/회, ms/회 · 평균 / p95 / 최대 |
 | 프레임당 재시뮬레이션 틱 수 | 틱/프레임 · 한 프레임에서 실행한 전체 재시뮬레이션 틱 |
 | 체크포인트 저장·복원 시간 | 각각 ms · 평균 / p95 / 최대 |
+| 체크포인트 호출 | 시작본·새 확정 경계·예측·재예측·기존 확정 구간 재실행·합류 조회별 실제 캡처 횟수와 저장 경계 번호 |
 | 체크포인트 직렬화 시간 | ms · 평균 / p95 / 최대. 측정 조건 예시로 8인 · 12틱 롤백을 적는다. |
 | 드로우 콜 | 회/프레임 · 같은 렌더 설정과 장면으로 비교 |
 | 느린 프레임 원인 | 프레임별 게임 작업 시간, GC 일시 정지, 콜백 밖 공백 |
@@ -1119,6 +1145,26 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 엔진과 네트코드의 통용 용어를 사용한다. 일대일로 대응하는 용어가 없는 파생 수치는 계산 목적에 맞는 원본 지표로 풀어 쓴다. 예측 상한, 시뮬레이션 시간, 네트워크 지연은 각각 측정하거나 설정에서 읽는다. [Unity · Rollback and resimulation](https://docs.unity.cn/Packages/com.unity.netcode@1.0/manual/prediction.html) · [GGPO · Game state save and restore](https://github.com/pond3r/ggpo/blob/master/doc/DeveloperGuide.md) · [NVIDIA Nsight Systems · Frame and latency analysis](https://docs.nvidia.com/nsight-systems/AnalysisGuide/index.html)
 
 **동작 검증**은 통과·실패·미실행으로 기록한다. 롤백 전투의 경우 동일 확정 틱의 상태 일치, 늦은 대시의 요청 틱 처리, 재접속, 로컬 폴백, 보상 1회 저장 중 변경이 닿는 시나리오를 확인한다.
+
+#### 소울모리 확정 스냅샷 간격 비교 {#snapshot-interval-study}
+
+**먼저 호출 순서를 검증한다.** [DEV-038](#confirmed-snapshots)의 저장 경계가 틀렸다면 간격을 늘리거나 복사 방식을 바꿔도 같은 상태를 반복 저장하는 문제가 남는다. [알고리즘 A042·A046·A048](../algorithms/index.html#catalog)과 [소울모리 v0.16.1 측정 원본](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L675)을 함께 본다.
+
+1. **고정 입력으로 저장과 재실행을 비교한다.** 소울모리는 시드 42, 3단계, 4인·30인의 같은 10초 입력(300틱)을 20Hz 배치 200개로 공급했다. 입력 도착은 목표보다 7틱 앞서도록 고정했다. 가상 60Hz 진행에 HUD와 포즈 수집을 포함하고 그리기는 제외했다. Chrome 159, GTX 1660 Ti, 1280×800에서 두 빌드 각각 1→5틱과 역순으로 실행해 간격별 4회 측정했다. 인원별 예측·확정 해시가 각각 일치했다.
+2. **한 번의 복구와 전체 비용을 따로 본다.** 복원 횟수에는 입력이 맞아도 저장 경계를 갱신하려고 복원한 경우가 포함된다. 실제 입력 보정은 `reconciled` 완료 시 `maintenance`가 참인 경우를 제외해 센다. 진행 시간에는 저장·복원·재실행이 이미 포함되므로 더하지 않는다.
+3. **실시간 렌더를 별도로 확인한다.** 초기 후보의 로컬 30인 전투에서 보스 체력을 측정용으로 8배 늘리고 2초 예열 후 16초씩 3→1→5→2→4와 역순으로 실행했다. 렌더 콜백 종료 간격의 p99와 50.5ms 초과 횟수를 기록했다. 실시간 입력 시점과 전투 밀도는 실행마다 달랐다. 이 기준을 다른 게임의 통과선으로 쓰지 않는다.
+
+| 확정 간격 | 30인 10초 저장 횟수 / 합계 ms | 복원당 재실행 틱 p95 | 진행 1회 p99 ms (4인 / 30인) | 30인 진행 합계 ms | 실시간 제출 p99 ms | 50.5ms 초과 두 실행 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1틱 | 300 / 123.93 | 12 | 3.06 / 23.39 | 2,427.33 | 62.79 | 9 / 10 |
+| 2틱 | 150 / 55.87 | 13 | 1.84 / 19.59 | 1,807.34 | 54.39 | 8 / 7 |
+| **3틱** | **100 / 37.85** | **13** | **1.71 / 18.67** | **1,351.00** | **57.31** | **9 / 8** |
+| 4틱 | 75 / 27.24 | 15 | 1.73 / 18.93 | 1,142.22 | 55.08 | 8 / 11 |
+| 5틱 | 60 / 23.52 | 16 | 1.87 / 19.34 | 1,047.44 | 53.77 | 13 / 8 |
+
+**채택 이유.** 3틱은 고정 입력에서 두 인원 모두 진행 1회 p99가 가장 낮았고 복구 길이 p95가 2틱과 같았다. 5틱은 누적 진행 시간과 실시간 제출 p99가 가장 낮았다. 2틱은 두 실행의 긴 제출 간격 합계가 가장 적었다. 소울모리는 드물게 몰리는 재실행 부담을 우선했다. 최종 30인 20초 표본에서 200회 저장했고 예측 재실행 2,000틱의 저장은 0회였다. 50.5ms 초과는 18회 남았다. 운영망과 모바일 실기기의 성능은 이 기록으로 판단할 수 없다.
+
+**다른 원인도 분리한다.** [소울모리 v0.15.3의 11초 지연](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L625)은 첫 구조 범위 표시의 GPU 래스터 작업과 겹쳤다. 타원을 숨기면 사라졌고 로딩 중 실제 표시를 미리 그린 두 실행에서도 재현되지 않았다. 메인 스레드 GC와 겹친 시간, 렌더 작업, 콜백 외부 공백을 따로 기록한다.
 
 #### 화면이 주기적으로 끊길 때 {#frame-pacing-diagnosis}
 
