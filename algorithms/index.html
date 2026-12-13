@@ -2485,7 +2485,7 @@
                     after: '복원 O(S)+R×StepCost, 히스토리 저장 비용 별도',
                     where: '입력 지연 은폐 및 오입력 보정',
                     choice: '예측 실행 후 지연 도착 입력에 맞춰 과거 상태 복원·재실행.',
-                    warning: 'GameKit star-command는 확정 경계에서만 캡처한다. 예측이나 재예측 한 틱마다 저장하면 보정이 깊을수록 전체 상태 복사가 늘어난다. A048 참고.',
+                    warning: 'GameKit star-command는 기본으로, P2P rollback은 확정 저장 간격을 명시했을 때만 예측·재예측 중 자동 저장을 피한다. A048·A050 참고.',
                     alt: 'Lockstep, Input Delay',
                     keywords: 'rollback netcode resimulation',
                     ref: 'gamekit',
@@ -2496,7 +2496,7 @@
                         '저장 경계부터 확정 입력과 멤버십을 적용한 뒤 남은 예측 구간을 재실행한다.',
                     ],
                     example:
-                        '확정 경계가 11이고 저장본이 10이면 10번 입력부터 다시 적용한다. 예측이 맞았어도 다음 저장 경계에 도달하면 그 상태를 만들기 위해 복원할 수 있다.',
+                        'P2P에서 restoredFrom=45, from=47이면 45·46번은 다시 계산하되 이미 소비한 효과와 통계는 보존한다. 실제로 달라질 수 있는 47번부터 예측 효과를 정정한다. maintenance 중에도 게임 규칙은 실행한다.',
                 },
                 {
                     id: 'A043',
@@ -2580,7 +2580,7 @@
                     before: '처음부터 모든 입력 재생',
                     after: '캡처 O(S), 체크포인트 이후 재생 O(R)',
                     where: 'Join·Replay·Recovery·검증',
-                    choice: '합류와 로컬 복원이 같은 확정 저장본을 읽는다. 전송 형식 변환은 요청할 때 수행한다.',
+                    choice: '중앙 확정형은 최신 저장본 하나를 공유한다. P2P의 확정 저장 모드는 합류·재동기화의 목표 경계 이하에서 가장 가까운 보관점을 골라 이후의 명령을 함께 전달한다.',
                     warning: '저장본의 tick부터 입력과 입퇴장 기록이 필요하다. 현재 확정 경계부터만 보내면 중간 기록을 빠뜨린다.',
                     alt: 'Delta Snapshot',
                     keywords: 'checkpoint snapshot game state',
@@ -2633,7 +2633,7 @@
                     alt: 'Every-tick Full Snapshot',
                     keywords: 'sparse snapshot checkpoint rollback confirmedSnapshotIntervalTicks 확정 스냅샷 재실행',
                     ref: 'star',
-                    core: '시작 경계에서 N틱씩 전진할 때마다 최신 확정 상태를 교체한다. GameKit v0.67.72부터 기본 간격은 min(3, inputLimits.maxBufferedTicks)이다.',
+                    core: '시작 경계에서 N틱씩 전진할 때마다 최신 확정 상태를 교체한다. GameKit v0.67.72부터 star-command의 기본 간격은 min(3, inputLimits.maxBufferedTicks)이다. P2P의 선택 설정과 체크섬 규칙은 A050을 참고한다.',
                     steps: [
                         '시작본을 필요할 때 한 번 확보하고 새 확정 입력이 통과한 저장 경계마다 캡처한다.',
                         'rollbackBaseTick부터 확정 명령과 입퇴장 이벤트를 유지한다.',
@@ -2679,11 +2679,11 @@
                     before: '상태 불일치의 늦은 발견',
                     after: '전체 해시 O(S)',
                     where: 'P2P 동기화·리플레이 검증',
-                    choice: '동일한 상태 표현을 동일한 순서로 해시.',
-                    warning: 'FNV 같은 체크섬은 보안 서명과 다름.',
+                    choice: '피어마다 동일한 표현·순서로 해시한다. GameKit v0.67.73의 P2P rollback은 profile.confirmedSnapshotIntervalTicks를 명시하면 저장 경계와 체크섬 경계를 함께 보관한다.',
+                    warning: 'P2P에서 옵션을 생략하면 예측·재실행도 매 틱 저장한다. lockstep에는 이 설정을 넣지 않는다. 명시적인 진단·내보내기·복구 백업과 자동 저장은 따로 센다. 체크섬은 보안 서명이 아니다.',
                     alt: 'Merkle Hash',
-                    keywords: 'deterministic state checksum',
-                    ref: 'gamekit',
+                    keywords: 'deterministic state checksum confirmedSnapshotIntervalTicks P2P 확정 저장 체크섬 maintenance restoredFrom',
+                    ref: 'p2pCheckpoints',
                     core: '같은 상태를 고정된 해시값으로 요약해 피어 사이 불일치를 탐지한다.',
                     steps: [
                         '권위 상태를 정규 바이트열로 만든다.',
@@ -2691,7 +2691,7 @@
                         '같은 틱의 피어 해시를 비교하고 다르면 진단·복구를 수행한다.',
                     ],
                     example:
-                        '두 브라우저의 600틱 상태 해시가 다르면 입력·난수·정렬 중 어느 단계에서 분기했는지 조사한다.',
+                        'SDK 고정 시나리오에서 저장 3틱과 체크섬 8틱이 겹치는 24 경계는 한 번만 저장한다. 95 경계 합류자에게는 93 경계와 93·94번 입력을 전달한다. 이 수치는 검증용이다.',
                 },
                 {
                     id: 'A051',
@@ -3577,6 +3577,10 @@
                 star: [
                     'BLOOM GameKit · 중앙 명령 확정 롤백',
                     'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md',
+                ],
+                p2pCheckpoints: [
+                    'DEV-038 · P2P 확정 저장과 복구 사례',
+                    '../rules/development.html#p2p-confirmed-snapshots',
                 ],
                 budmori: [
                     'Budmori · 적용·설명',

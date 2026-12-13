@@ -113,7 +113,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li class="sub"><a href="#dependency">1.6 Core가 구체 기술을 직접 알지 않게</a></li>
       <li class="sub"><a href="#signal">1.7 Signal은 사건을 발생시키는 당사자가 소유</a></li>
       <li class="sub"><a href="#impact-control">1.8 피해·물리·행동·표현을 독립적으로 판정한다</a></li>
-      <li class="sub"><a href="#confirmed-snapshots">1.9 롤백과 중간 합류가 확정 저장본 하나를 공유한다</a></li>
+      <li class="sub"><a href="#confirmed-snapshots">1.9 롤백의 확정 저장 경계를 한 번씩만 캡처한다</a></li>
       <li><a href="#p1">2. P1 — 자주 발생하는 개발 작업</a></li>
       <li class="sub"><a href="#cqs">2.1 읽기와 쓰기를 분리</a></li>
       <li class="sub"><a href="#encapsulation">2.2 내부 자료구조를 외부에서 직접 만지지 않기</a></li>
@@ -606,12 +606,14 @@ unit.onDied.on(vfxSystem.handle);
 <li>물리적 충격을 받는 몸이 곧 행동 불능인 것은 아니다. 약한 충격은 밀리면서 공격을 계속할 수 있고, 실제 사거리·표적·시야 조건이 깨진 경우는 정상적인 공격 실패로 구분한다.</li>
 <li>HP/방어, 질량/넉백 저항, 강인함/슈퍼아머/CC 저항, 표현 시계는 각각 하나의 상태 소유자를 갖는다. 권위 판정은 정수 tick·고정 소수점 등의 결정론적 규칙을 쓰며, 국소 연출은 별도의 표현 시계에서 실행한다.</li>
 </ul>
-<h3 id="confirmed-snapshots"><span class="anchor-no">1.9.</span>롤백과 중간 합류가 확정 저장본 하나를 공유한다</h3>
+<h3 id="confirmed-snapshots"><span class="anchor-no">1.9.</span>롤백의 확정 저장 경계를 한 번씩만 캡처한다</h3>
 <ul>
-<li class="rule-line" id="DEV-038" data-priority="P0"><span class="rule-id">DEV-038</span><span class="rule-priority">P0</span><strong>Confirmed Checkpoint · Rollback Netcode</strong> — GameKit <code>star-command</code> 롤백은 시작 상태를 필요할 때 한 번 확보하고 새 확정 저장 경계마다 한 번만 캡처한다. 로컬 복원과 중간 합류는 최신 저장본 하나를 공유한다. 위반 판별: 예측·재예측·기존 확정 입력 재실행 중 캡처하거나, 반복 조회로 중복 저장하거나, 한 배치 안의 저장 경계를 빠뜨린다.</li>
+<li class="rule-line" id="DEV-038" data-priority="P0"><span class="rule-id">DEV-038</span><span class="rule-priority">P0</span><strong>Confirmed Checkpoint · Rollback Netcode</strong> — GameKit <code>star-command</code>는 복원과 합류에 최신 확정 저장본 하나를 공유한다. P2P <code>rollback</code>에서 확정 저장을 명시하면 저장·체크섬 경계의 합집합을 이력에 보관한다. 두 방식 모두 시작본 외에 새로 확정된 저장 대상 경계마다 한 번만 자동 저장한다. 위반 판별: 예측·재예측·이미 처리한 확정 입력 재실행 중 자동 저장하거나, 같은 경계를 중복 저장하거나, 한 배치 안의 저장 경계를 빠뜨린다.</li>
 </ul>
-<p>GameKit <code>multiplayer</code>의 <code>StarRollbackReplica</code>에 적용한다. 별도의 P2P <code>rollback</code> 모듈은 체크섬과 이력 계약을 따로 확인한다. <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md">GameKit 멀티플레이 계약</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/star-rollback.js">구현</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/tests/star-rollback.e2e.mjs">고정 시나리오</a></p>
+<p>먼저 <a href="#star-confirmed-snapshots">중앙 확정형</a>과 <a href="#p2p-confirmed-snapshots">P2P 롤백</a>을 구분한다. 같은 이름의 저장 간격도 설정 위치, 기본 동작, 보관해야 하는 경계가 다르다.</p>
 <p><strong>무엇을 세는가.</strong> 프레임마다 실행한 틱 수와 새로 확정한 틱 수는 다르다. 늦은 입력으로 예측 12틱을 다시 계산해도 그 자체로는 저장이 0회다. 같은 보정 안에서 새 확정 입력도 처리했다면 그 입력이 통과한 저장 경계만 센다. <code>resimulating</code> 플래그 하나로 저장을 모두 막으면 새 확정본까지 빠질 수 있다.</p>
+<h4 id="star-confirmed-snapshots">중앙 확정형 · 최신 저장본 하나</h4>
+<p>GameKit <code>multiplayer</code>의 <code>StarRollbackReplica</code>에 적용한다. <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md">멀티플레이 계약</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/star-rollback.js">구현</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/tests/star-rollback.e2e.mjs">고정 시나리오</a></p>
 <ul>
 <li><strong>기본값.</strong> GameKit v0.67.72부터 바이트(<code>save</code>)와 그래프(<code>saveGraph</code>) 모두 <code>rollback.confirmedSnapshotIntervalTicks</code>를 생략하면 <code>min(3, inputLimits.maxBufferedTicks)</code>를 쓴다. 간격 1은 매 <strong>확정</strong> 틱을 저장한다. 고정한 배포본의 버전과 실제 설정을 먼저 확인한다. 소울모리 v0.16.1은 GameKit v0.67.71에서 간격 3을 명시했다.</li>
 <li><strong>저장 경계.</strong> 시작 경계가 B, 간격이 N이면 B 이후의 저장 위치는 B+N, B+2N, … 이다. 경계 T의 상태는 T번 입력을 적용하기 직전이다. 확정 경계가 C에서 D로 전진할 때 추가 캡처 횟수는 <code>floor((D−B)/N) − floor((C−B)/N)</code>이다. 시작본을 처음 확보하는 호출은 별도로 센다. 입력이 기존 예측과 일치해도 새 저장 경계를 지나면 그 상태를 구성해야 한다.</li>
@@ -645,6 +647,42 @@ unit.onDied.on(vfxSystem.handle);
 </tbody>
 </table></div>
 <p>기본값 생략과 간격 1도 별도로 검증한다. 회귀 판정에는 저장 순서·횟수·상태 일치를 쓰고, 시간과 부하 비교는 <a href="#snapshot-interval-study">최적화 절차</a>에 따라 별도 실행한다.</p>
+<h4 id="p2p-confirmed-snapshots">P2P 롤백 · 저장 경계와 체크섬 경계</h4>
+<p>GameKit v0.67.73부터 <code>rollback</code> 모듈의 <code>createSession</code>·<code>createRoomSession</code>에서 <code>profile.mode === 'rollback'</code>일 때 <code>profile.confirmedSnapshotIntervalTicks</code>를 <strong>명시해야</strong> 확정 저장이 켜진다. 생략하면 기존처럼 예측·재실행에서도 매 틱 저장한다. P2P에 3틱 기본값은 없다. <code>lockstep</code>은 기존 동작을 유지하며 이 옵션을 넣지 않는다. 첫 적용 대상은 쌀콩팡이다. 아래 3·8은 SDK 검증값이며 게임의 운영값이나 최적값을 뜻하지 않는다.</p>
+<ul>
+<li><strong>보관 범위.</strong> 피어는 과거 체크섬 비교와 재동기화 요청에 답해야 한다. 세대별 시작 경계 0과 확정된 저장 주기 N, 체크섬 주기 K의 합집합을 이력 안에 보관한다. 겹치는 경계는 한 번만 캡처한다. 두 간격은 각각 1부터 <code>stateHistorySize</code>까지의 정수다. 모든 피어가 SDK 버전과 두 간격을 맞춘다.</li>
+<li><strong>복원과 합류.</strong> 목표 경계 이하의 가장 최근 보관점부터 필요한 확정 입력·명령을 다시 적용한다. 가장 이른 복원점의 입력과 직전 예측 입력도 유지한다. 복구 후보의 검증이 실패하면 기존 상태와 이력을 보존한다.</li>
+<li><strong>게임과 표시.</strong> <code>restoredFrom</code>은 실제로 불러온 경계이고 <code>from</code>은 결과가 달라질 수 있는 첫 틱이다. 예컨대 45에서 복원해 47번 입력을 정정하면 45·46번도 다시 계산하지만 예측 연출은 47번부터 취소한다. <code>maintenance</code> 중에도 게임 규칙을 실행하고 이미 소비한 소리·보상·통계는 유지한다.</li>
+<li><strong>비용 분리.</strong> <code>metrics.rollbacks</code>는 실제 보정 횟수이고 <code>resimulatedTicks</code>에는 이력 갱신도 포함된다. <code>snapshotSaves</code>에는 명시적 과거 해시 조회·내보내기·복구 전 백업·후보 검증의 직렬화도 들어간다. 자동 저장 목록은 진단·복구 호출 전에 확인하고 그 뒤의 추가 직렬화는 따로 기록한다. 저장되지 않은 과거 상태의 해시를 매 프레임 조회하면 임시 복원이 반복될 수 있다.</li>
+</ul>
+<p><strong>고정 시나리오.</strong> 저장 간격 3, 체크섬 간격 8로 확정 경계 95까지 진행한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>기대 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>예측이 반복되는 동안 확정 경계가 전진한다.</td>
+<td>시작 1회 + 3의 배수 31회 + 8의 배수 11회 − 공통 배수 3회 = 자동 저장 40회다. 24·48·72는 각각 한 번이다.</td>
+</tr>
+<tr>
+<td>저장 주기 밖의 8 경계에서 체크섬이 다르다.</td>
+<td>피어가 보관한 8 경계에서 비교하고 복구한다.</td>
+</tr>
+<tr>
+<td>95 경계에서 중간 합류를 요청한다.</td>
+<td>93 경계와 93·94번 입력을 전달해 95의 상태를 재현한다. 내보낸 피어의 현재 상태는 유지된다.</td>
+</tr>
+<tr>
+<td>47 경계 재동기화 중 후보 검증이 실패한다.</td>
+<td>복구 전 상태와 기존 합류 데이터가 유지되며 같은 보관점에서 재시도할 수 있다.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md#p2p-확정-체크포인트">P2P 사용 예제</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md#p2p-롤백의-확정-저장-간격">복구 계약</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/tests/confirmed-interval.e2e.mjs">저장·복구 고정 시나리오</a></p>
 </section>
 <section class="section" id="p1" data-search>
 <h2><span class="anchor-no">2.</span>P1 — 자주 발생하는 개발 작업</h2>
@@ -1308,7 +1346,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <p>엔진과 네트코드의 통용 용어를 사용한다. 일대일로 대응하는 용어가 없는 파생 수치는 계산 목적에 맞는 원본 지표로 풀어 쓴다. 예측 상한, 시뮬레이션 시간, 네트워크 지연은 각각 측정하거나 설정에서 읽는다. <a href="https://docs.unity.cn/Packages/com.unity.netcode@1.0/manual/prediction.html">Unity · Rollback and resimulation</a> · <a href="https://github.com/pond3r/ggpo/blob/master/doc/DeveloperGuide.md">GGPO · Game state save and restore</a> · <a href="https://docs.nvidia.com/nsight-systems/AnalysisGuide/index.html">NVIDIA Nsight Systems · Frame and latency analysis</a></p>
 <p><strong>동작 검증</strong>은 통과·실패·미실행으로 기록한다. 롤백 전투의 경우 동일 확정 틱의 상태 일치, 늦은 대시의 요청 틱 처리, 재접속, 로컬 폴백, 보상 1회 저장 중 변경이 닿는 시나리오를 확인한다.</p>
 <h4 id="snapshot-interval-study">소울모리 확정 스냅샷 간격 비교</h4>
-<p><strong>먼저 호출 순서를 검증한다.</strong> <a href="#confirmed-snapshots">DEV-038</a>의 저장 경계가 틀렸다면 간격을 늘리거나 복사 방식을 바꿔도 같은 상태를 반복 저장하는 문제가 남는다. <a href="../algorithms/index.html#catalog">알고리즘 A042·A046·A048</a>과 <a href="https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L675">소울모리 v0.16.1 측정 원본</a>을 함께 본다.</p>
+<p><strong>먼저 호출 순서를 검증한다.</strong> <a href="#confirmed-snapshots">DEV-038</a>의 저장 경계가 틀렸다면 간격을 늘리거나 복사 방식을 바꿔도 같은 상태를 반복 저장하는 문제가 남는다. <a href="../algorithms/index.html#catalog">알고리즘 A042·A046·A048·A050</a>과 <a href="https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L675">소울모리 v0.16.1 측정 원본</a>을 함께 본다. P2P로 옮길 때는 체크섬 간격을 고정하고 <a href="#p2p-confirmed-snapshots">저장 경계의 합집합</a>과 실제 복원점을 기준으로 다시 측정한다.</p>
 <ol>
 <li><strong>고정 입력으로 저장과 재실행을 비교한다.</strong> 소울모리는 시드 42, 3단계, 4인·30인의 같은 10초 입력(300틱)을 20Hz 배치 200개로 공급했다. 입력 도착은 목표보다 7틱 앞서도록 고정했다. 가상 60Hz 진행에 HUD와 포즈 수집을 포함하고 그리기는 제외했다. Chrome 159, GTX 1660 Ti, 1280×800에서 두 빌드 각각 1→5틱과 역순으로 실행해 간격별 4회 측정했다. 인원별 예측·확정 해시가 각각 일치했다.</li>
 <li><strong>한 번의 복구와 전체 비용을 따로 본다.</strong> 복원 횟수에는 입력이 맞아도 저장 경계를 갱신하려고 복원한 경우가 포함된다. 실제 입력 보정은 <code>reconciled</code> 완료 시 <code>maintenance</code>가 참인 경우를 제외해 센다. 진행 시간에는 저장·복원·재실행이 이미 포함되므로 더하지 않는다.</li>
