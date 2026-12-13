@@ -2485,18 +2485,18 @@
                     after: '복원 O(S)+R×StepCost, 히스토리 저장 비용 별도',
                     where: '입력 지연 은폐 및 오입력 보정',
                     choice: '예측 실행 후 지연 도착 입력에 맞춰 과거 상태 복원·재실행.',
-                    warning: '대량 개체의 Snapshot/Resim 비용이 치명적일 수 있음.',
+                    warning: 'GameKit star-command는 확정 경계에서만 캡처한다. 예측이나 재예측 한 틱마다 저장하면 보정이 깊을수록 전체 상태 복사가 늘어난다. A048 참고.',
                     alt: 'Lockstep, Input Delay',
                     keywords: 'rollback netcode resimulation',
                     ref: 'gamekit',
                     core: '늦게 도착한 진짜 입력 때문에 어긋난 과거를 복원하고 현재까지 다시 실행한다.',
                     steps: [
                         '원격 입력이 없으면 이전 입력 등 정책에 따라 예측값으로 먼저 실행한다.',
-                        '뒤늦게 수신된 실제 입력이 예측과 다르면 영향받는 틱 직전 상태를 복원한다.',
-                        '새 입력으로 현재 틱까지 재실행하고 렌더는 수정된 상태에 맞춘다.',
+                        '실제 입력이 예측과 다르면 영향을 받은 틱 이전의 유효한 저장본을 복원한다.',
+                        '저장 경계부터 확정 입력과 멤버십을 적용한 뒤 남은 예측 구간을 재실행한다.',
                     ],
                     example:
-                        '원격 유닛이 예측과 달리 멈춘 입력이 3틱 늦게 오면 3틱을 다시 계산한다. 상태 복원이 비싸면 이득이 줄어든다.',
+                        '확정 경계가 11이고 저장본이 10이면 10번 입력부터 다시 적용한다. 예측이 맞았어도 다음 저장 경계에 도달하면 그 상태를 만들기 위해 복원할 수 있다.',
                 },
                 {
                     id: 'A043',
@@ -2580,8 +2580,8 @@
                     before: '처음부터 모든 입력 재생',
                     after: '캡처 O(S), 체크포인트 이후 재생 O(R)',
                     where: 'Join·Replay·Recovery·검증',
-                    choice: '완전한 상태를 일정 경계에서 보관.',
-                    warning: '저장 주기가 짧을수록 CPU·메모리 증가.',
+                    choice: '합류와 로컬 복원이 같은 확정 저장본을 읽는다. 전송 형식 변환은 요청할 때 수행한다.',
+                    warning: '저장본의 tick부터 입력과 입퇴장 기록이 필요하다. 현재 확정 경계부터만 보내면 중간 기록을 빠뜨린다.',
                     alt: 'Delta Snapshot',
                     keywords: 'checkpoint snapshot game state',
                     ref: 'gamekit',
@@ -2625,22 +2625,25 @@
                     en: 'Sparse Checkpoint History',
                     p: 'P0',
                     status: '확인',
-                    before: '매 틱 O(S) Snapshot',
-                    after: 'F틱당 O(S); 평균 O(S/F)/틱 + 재생 비용',
-                    where: '대규모 Lockstep 상태 보관',
-                    choice: '확정 경계별 간격 저장 및 확정 입력 suffix 유지.',
-                    warning: '복구 시 재생 틱 수 증가·상한 고려.',
+                    before: '예측과 재예측 때마다 상태 전체 복사 O(S)',
+                    after: '확정 N틱당 캡처 O(S) + 복구 시 확정 입력 최대 N−1틱과 예측 구간 재실행',
+                    where: 'GameKit star-command 롤백과 중간 합류',
+                    choice: '바이트와 그래프 모두 확정본 하나를 공유한다. 간격은 저장 시간·복원 횟수·재실행 깊이·긴 프레임을 함께 비교해 정한다.',
+                    warning: '배치가 저장 경계를 통과하면 그 지점에서 한 번 저장한다. 예측·재예측·이미 처리한 확정 구간·반복 조회에는 추가 캡처가 없어야 한다.',
                     alt: 'Every-tick Full Snapshot',
-                    keywords: 'sparse snapshot checkpoint rollback',
-                    ref: 'gamekit',
-                    core: '상태를 매 틱 저장하지 않고 드문 간격으로 완전 체크포인트를 유지한다.',
+                    keywords: 'sparse snapshot checkpoint rollback confirmedSnapshotIntervalTicks 확정 스냅샷 재실행',
+                    ref: 'star',
+                    core: '시작 경계에서 N틱씩 전진할 때마다 최신 확정 상태를 교체한다. GameKit v0.67.72부터 기본 간격은 min(3, inputLimits.maxBufferedTicks)이다.',
                     steps: [
-                        '예를 들어 30틱마다 전체 상태를 저장한다.',
-                        '그 사이에는 확정 입력 또는 작은 메타데이터만 저장한다.',
-                        '중간 틱의 상태는 가까운 체크포인트부터 명령을 재적용해 만든다.',
+                        '시작본을 필요할 때 한 번 확보하고 새 확정 입력이 통과한 저장 경계마다 캡처한다.',
+                        'rollbackBaseTick부터 확정 명령과 입퇴장 이벤트를 유지한다.',
+                        '로컬 보정은 저장본에서 다시 실행한다. 합류자에게는 saveConfirmed()가 반환한 tick과 상태, 그 tick부터의 기록을 보낸다.',
                     ],
+                    evidence:
+                        '소울모리 v0.16.1 · 30인 10초 고정 입력에서 1→3틱으로 바꾸면 저장 300→100회, 저장 합계 123.93→37.85ms, 복원당 재실행 11.32→12.62틱이었다. 5틱은 총 진행 시간이 가장 짧고 3틱은 4인과 30인 진행 1회 p99가 가장 낮았다.',
+                    study: ['소울모리 1~5틱 비교와 회귀 판정', 'snapshot-interval-study'],
                     example:
-                        '1,000개 객체의 전체 Snapshot을 매 틱 만들지 않아 메모리·직렬화 비용을 낮춘다. 대신 복원 때 추가 재실행이 든다.',
+                        '시작 경계가 7이고 N=3이면 7·10·13에 저장한다. 9번과 10번 입력을 함께 확정한 뒤 10번 입장부터 다시 재생해도 저장 목록은 7·10 그대로다.',
                 },
                 {
                     id: 'A049',
@@ -3571,6 +3574,10 @@
                     'BLOOM GameKit · 공통 SDK',
                     'https://github.com/byh-playground/bloom-gamekit',
                 ],
+                star: [
+                    'BLOOM GameKit · 중앙 명령 확정 롤백',
+                    'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md',
+                ],
                 budmori: [
                     'Budmori · 적용·설명',
                     'https://github.com/byh-playground/budmori-io/blob/main/README.md',
@@ -3743,6 +3750,7 @@
                         .map((o) => {
                             const ref = REFS[o.ref];
                             const url = ref?.[1];
+                            const study = o.study ?? ['쌀콩팡 9차례 비교 보기', 'rally-frame-pacing'];
                             const pairs = [
                                 ['사용처', o.where],
                                 ['변경 전 비용', o.before],
@@ -3811,7 +3819,11 @@
                                       ' ↗</a>'
                                     : '') +
                                 (o.evidence
-                                    ? '<a href="../rules/development.html#rally-frame-pacing">쌀콩팡 9차례 비교 보기 →</a>'
+                                    ? '<a href="../rules/development.html#' +
+                                      esc(study[1]) +
+                                      '">' +
+                                      esc(study[0]) +
+                                      ' →</a>'
                                     : '') +
                                 '<button type="button" data-copy="' +
                                 esc(o.keywords) +
