@@ -95,3 +95,93 @@ test('cognitive complexity uses Sonar’s threshold but blocks', async () => {
     assert.equal(finding?.severity, 2);
     assert.ok(lines.some((line) => line.includes('중첩 분기') && line.includes('해결:')));
 });
+
+const boundaryLint = new ESLint({
+    overrideConfigFile: true,
+    overrideConfig: bloomLint({
+        files: ['src/**/*.js', 'src/**/*.mjs'],
+        browser: ['src/**/*.js', 'src/**/*.mjs'],
+        simulation: {
+            roots: ['src/raid/simulation', 'src/dungeon/simulation'],
+            forbidden: ['src/raid/render-*.js', 'src/dungeon/*-art.js'],
+        },
+        moduleAliases: {
+            '@game/': 'src/',
+            '@game/draw/': 'src/raid/',
+            '@renderer': '/src/raid/render-presentation.js',
+            '#scene': 'src/raid/render-presentation.js',
+            '@gateway': 'server/relay.js',
+        },
+    }),
+});
+async function underBoundary(code, filePath) {
+    const [result] = await boundaryLint.lintText(code, { filePath });
+    return result.messages;
+}
+
+test('new and deeply nested files inside simulation roots inherit the error rules', async () => {
+    const code = 'Math.random(); Date.now(); performance.now();';
+    for (const file of [
+        'src/raid/simulation/future-skill.js',
+        'src/raid/simulation/enemy/pattern.mjs',
+        'src/dungeon/simulation/boss.js',
+    ]) {
+        const messages = await underBoundary(code, file);
+        assert.equal(count(messages, 'bloom/no-ambient-time'), 3, file);
+        assert.ok(messages.every((m) => m.severity === 2));
+    }
+    for (const outside of ['src/raid/raid-hit-effects.js', 'src/raid/simulation-view/hud.js']) {
+        assert.deepEqual(await underBoundary(code, outside), [], outside);
+    }
+});
+
+test('relative, absolute, dynamic, re-export and alias paths agree at simulation boundaries', async () => {
+    const path = 'src/raid/simulation/future-skill.js';
+    const edges = [
+        "import '../render-presentation.js';",
+        "import '/src/raid/render-presentation.js';",
+        "export * from '../render-presentation';",
+        "export { draw } from '@renderer';",
+        "export { draw } from '#scene';",
+        "import('../render-presentation.js?build=3');",
+        "import('@game/draw/render-presentation.js');",
+        "import '@game/dungeon/mob-art.js';",
+    ];
+    for (const edge of edges) {
+        const messages = await underBoundary(edge, path);
+        assert.equal(count(messages, 'bloom/core-boundary'), 1, edge);
+        assert.equal(messages[0].severity, 2);
+    }
+    assert.deepEqual(
+        await underBoundary("import '../render-presentation-data.js';", 'src/ui/demo.js'),
+        [],
+    );
+    assert.deepEqual(await underBoundary("import '../pure-math.js'; import 'three';", path), []);
+    assert.equal(
+        count(
+            await underBoundary("import '@gateway';", 'src/ui/demo.js'),
+            'bloom/browser-boundary',
+        ),
+        1,
+    );
+    assert.deepEqual(await underBoundary("import '@renderer';", 'src/ui/demo.js'), []);
+});
+
+test('simulation roots are real directories, not accidental blanket globs', () => {
+    assert.throws(
+        () => bloomLint({ files: ['src/**/*.js'], simulation: { roots: ['src/**'] } }),
+        /simulation.roots/u,
+    );
+    assert.throws(
+        () => bloomLint({ files: ['src/**/*.js'], simulation: { roots: ['../src'] } }),
+        /simulation.roots/u,
+    );
+    assert.throws(
+        () =>
+            bloomLint({
+                files: ['src/**/*.js'],
+                simulation: { roots: ['src/simulation'], forbidden: 'src/foo.js' },
+            }),
+        /simulation.forbidden/u,
+    );
+});
