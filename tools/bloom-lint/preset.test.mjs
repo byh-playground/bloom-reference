@@ -230,3 +230,63 @@ test('combat rejects direct loading and aliases; only named startup factories ma
         1,
     );
 });
+
+test('only an eager registered factory may construct combat meshes and badges', async () => {
+    const filePath = 'src/raid/drop.js';
+    const api = 'bloom/no-unregistered-presentation';
+    const create = (legacy = {}) =>
+        new ESLint({
+            overrideConfigFile: true,
+            overrideConfig: bloomLint({
+                files: ['src/**/*.js'],
+                presentation: { files: ['src/raid/**/*.js'], legacy },
+            }),
+        });
+    async function findings(code, lint = create()) {
+        return (await lint.lintText(code, { filePath }))[0].messages.filter(
+            (m) => m.ruleId === api,
+        );
+    }
+
+    const oldDrop = 'new THREE.Mesh(shape, paint);';
+    const oldBadge = "const tag = document.createElement('span'); tag.innerHTML = markup;";
+    const blocked = await findings(oldDrop + oldBadge);
+    assert.equal(blocked.length, 3);
+    assert.ok(blocked.every((m) => m.severity === 2 && m.message.includes('해결:')));
+    assert.equal(
+        (await findings("import { Mesh as Chest } from 'three'; new Chest(shape, paint);")).length,
+        1,
+    );
+    assert.equal(
+        (await findings('const { Mesh: Chest } = THREE; new Chest(shape, paint);')).length,
+        1,
+    );
+    assert.deepEqual(
+        await findings(
+            "preload.registerFactory('drop', () => { const tag = document.createElement('span'); tag.innerHTML = markup; return new THREE.Mesh(shape, paint); }, { sample }); new THREE.Vector3();",
+        ),
+        [],
+    );
+    assert.equal(
+        (
+            await findings(
+                "preload.registerFactory('drop', () => () => new THREE.Mesh(shape, paint), { sample });",
+            )
+        ).length,
+        1,
+    );
+    assert.equal(
+        (
+            await findings(
+                'preload.registerFactory(key, () => new THREE.Mesh(shape, paint), { sample });',
+            )
+        ).length,
+        1,
+    );
+
+    const site = blocked[0].message.match(/preload-site:([0-9a-f]{20})/u)[1];
+    const pinned = create({ [filePath]: { [site]: 1 } });
+    assert.deepEqual(await findings(oldDrop, pinned), []);
+    assert.equal((await findings(oldDrop + oldDrop, pinned)).length, 1);
+    assert.equal((await findings('new THREE.Mesh(otherShape, paint);', pinned)).length, 1);
+});
