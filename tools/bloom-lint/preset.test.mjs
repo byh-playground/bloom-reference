@@ -185,3 +185,48 @@ test('simulation roots are real directories, not accidental blanket globs', () =
         /simulation.forbidden/u,
     );
 });
+
+test('combat rejects direct loading and aliases; only named startup factories may allocate', async () => {
+    const engine = new ESLint({
+        overrideConfigFile: true,
+        overrideConfig: bloomLint({
+            files: ['src/**/*.js'],
+            preload: {
+                files: ['src/raid/**/*.js'],
+                allow: {
+                    'src/raid/targets.js': { prepareTargets: ['WebGLRenderTarget'] },
+                },
+            },
+        }),
+    });
+    const check = async (code, filePath = 'src/raid/test.js') =>
+        (await engine.lintText(code, { filePath }))[0].messages.filter(
+            (message) => message.ruleId === 'bloom/no-direct-preload',
+        );
+    const blocked = await check(
+        "import { TextureLoader as Loader } from 'three'; const Alloc = THREE['WebGLRenderTarget']; new Alloc(1, 1); new window.AudioContext(); fetch('/fx'); renderer.initTexture(tex); import('./fx.js');",
+    );
+    assert.equal(blocked.length, 6);
+    assert.equal((await check('const { WebGLRenderTarget: Target } = THREE;')).length, 1);
+    assert.ok(
+        blocked.every(({ severity, message }) => severity === 2 && message.includes('해결:')),
+    );
+    assert.deepEqual(await check('const fetch = () => null; fetch(); save.load();'), []);
+    assert.deepEqual(await check('new AudioContext();', 'src/menu.js'), []);
+    assert.deepEqual(
+        await check(
+            'function prepareTargets() { return new T.WebGLRenderTarget(); }',
+            'src/raid/targets.js',
+        ),
+        [],
+    );
+    assert.equal(
+        (
+            await check(
+                'function prepareTargets() { return () => new T.WebGLRenderTarget(); }',
+                'src/raid/targets.js',
+            )
+        ).length,
+        1,
+    );
+});
