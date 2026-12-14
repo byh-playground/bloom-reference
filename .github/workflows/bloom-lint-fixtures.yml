@@ -1,0 +1,32 @@
+name: BLOOM lint fixtures
+on:
+  pull_request:
+    paths:
+      - 'tools/bloom-lint/**'
+      - '.github/workflows/bloom-lint-fixtures.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/bloom-lint/**'
+      - '.github/workflows/bloom-lint-fixtures.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          check-latest: true
+          package-manager-cache: false
+      - name: Run deterministic lint fixtures
+        run: |
+          cp -r tools/bloom-lint "$RUNNER_TEMP/bloom-lint-fixtures"
+          npm --prefix "$RUNNER_TEMP/bloom-lint-fixtures" ci
+          npm --prefix "$RUNNER_TEMP/bloom-lint-fixtures" test
