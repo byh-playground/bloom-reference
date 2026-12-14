@@ -1,0 +1,10 @@
+{
+    "name": "bloom-lint-fixtures",
+    "private": true,
+    "type": "module",
+    "scripts": { "test": "node --test preset.test.mjs" },
+    "devDependencies": {
+        "eslint": "10.13.0",
+        "eslint-plugin-sonarjs": "4.2.1"
+    }
+}
