@@ -57,6 +57,16 @@ test('lint-disable cannot suppress a real finding; catch may explain the fallbac
         [],
     );
 });
+test('GameKit hash pins are errors; version tag pins pass', async () => {
+    const hash =
+        "const url = 'https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@b206fe9/simloop.js';";
+    const { messages, lines } = await inspect(hash, ui);
+    assert.equal(count(messages, 'bloom/no-hash-pin'), 1);
+    assert.ok(lines[0].includes('의도:') && lines[0].includes('해결:'));
+    const tag =
+        "const url = 'https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.69.2/simloop.js';";
+    assert.deepEqual((await inspect(tag, ui)).messages, []);
+});
 test('owned public API checks declarations, local export aliases and default functions', async () => {
     const snippets = [
         'export function stray() {}',

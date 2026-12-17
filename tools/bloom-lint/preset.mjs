@@ -196,6 +196,32 @@ const noSilentCatch = rule(
     }),
 );
 
+// GameKit 고정은 버전 태그(`0.69.2`, v 없음)로만 한다. 커밋 해시로 고정하면
+// 몇 버전인지 읽을 수 없다. importmap(index.html)과 lock 파일은 run.mjs가 검사한다.
+const hashPinPattern =
+    /(?:cdn\.jsdelivr\.net\/gh\/[^\s'"@]+|bloom-gamekit)@([0-9a-f]{7,40})\b/gu;
+const noHashPin = rule(
+    'GameKit을 커밋 해시로 고정하지 않습니다',
+    {
+        hashPin:
+            'GameKit 해시 고정({{hash}}) 금지. 의도: 고정된 버전이 읽혀야 합니다. 해결: 버전 태그(예: @0.69.2)로 바꾸세요. 생성 도구는 GameKit의 project/gamekit-pin.mjs입니다.',
+    },
+    (context) => {
+        const check = (node, text) => {
+            for (const match of String(text).matchAll(hashPinPattern))
+                context.report({ node, messageId: 'hashPin', data: { hash: match[1] } });
+        };
+        return {
+            Literal(node) {
+                if (typeof node.value === 'string') check(node, node.value);
+            },
+            TemplateLiteral(node) {
+                for (const quasi of node.quasis) check(quasi, quasi.value.cooked ?? '');
+            },
+        };
+    },
+);
+
 function ownedPublicApi(legacy) {
     return rule(
         '공개 도메인 동작에 소유자를 드러냅니다',
@@ -457,6 +483,7 @@ export function bloomLint({
         rules: {
             'no-inline-config': noInline,
             'no-silent-catch': noSilentCatch,
+            'no-hash-pin': noHashPin,
             'no-ambient-time': noAmbientTime,
             'no-direct-preload': noDirectPreload(preload?.allow ?? {}),
             'no-unregistered-presentation': noUnregisteredPresentation(presentation?.legacy ?? {}),
@@ -489,6 +516,7 @@ export function bloomLint({
             rules: {
                 'bloom/no-inline-config': 'error',
                 'bloom/no-silent-catch': 'error',
+                'bloom/no-hash-pin': 'error',
                 'sonarjs/cognitive-complexity': ['error', 15],
             },
         },
