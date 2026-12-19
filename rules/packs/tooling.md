@@ -1,13 +1,8 @@
----
-title: BLOOM 규칙 팩 · 포맷·정적 검사
-subtitle: Prettier·ESLint·생성물 제외 규약. 코드 파일을 만들거나 고치거나 검사 도구를 바꿀 때 읽는다.
----
-
 # 규칙 팩 · 포맷·정적 검사 (`tooling`)
 
 Prettier·ESLint·생성물 제외 규약. 코드 파일을 만들거나 고치거나 검사 도구를 바꿀 때 읽는다.
 
-> 이 파일은 생성물이다. 규칙 문장은 상세 원본에서, 배치는 `tools/rule-packs.md.in`에서 고친다. 코어 규칙은 [AGENTS.md](../../AGENTS.md)에 있다.
+> 생성물 · 코어: [AGENTS.md](../../AGENTS.md)
 
 - [DEV-028][-] **Prettier · Single Formatting Authority** — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(100자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다. [상세](../development.md#code-formatting)
 - [DEV-029][-] **ESLint Recommended · Inline Script Coverage** — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다. [상세](../development.md#code-formatting)

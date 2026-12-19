@@ -25,7 +25,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 <!-- bloom-toc:end -->
 
 > [!NOTE] **전체 규칙 목록**
-> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 작업 유형 팩만 읽는다. 분류할 수 없거나 전체를 검색할 때 이 목록을 읽는다. 이 파일은 생성물이다.
+> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 팩만 읽는다. 분류 불가·전체 검색용 폴백. 생성물.
 
 <a name="pack-core"></a><!-- bloom-anchor -->
 

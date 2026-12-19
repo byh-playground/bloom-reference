@@ -1,13 +1,8 @@
----
-title: BLOOM 규칙 팩 · 리팩토링·Mixin
-subtitle: 추상화 수준·구조 교체(P2), Mixin 구현 규약, 마이그레이션 후 구 구조 정리. 리팩토링·이관·공통 도구 작업에서 읽는다.
----
-
 # 규칙 팩 · 리팩토링·Mixin (`refactor-mixin`)
 
 추상화 수준·구조 교체(P2), Mixin 구현 규약, 마이그레이션 후 구 구조 정리. 리팩토링·이관·공통 도구 작업에서 읽는다.
 
-> 이 파일은 생성물이다. 규칙 문장은 상세 원본에서, 배치는 `tools/rule-packs.md.in`에서 고친다. 코어 규칙은 [AGENTS.md](../../AGENTS.md)에 있다.
+> 생성물 · 코어: [AGENTS.md](../../AGENTS.md)
 
 - [DEV-021][P2] **Single Level of Abstraction** — 한 함수 안에서는 같은 추상화 수준의 호출만 둔다. 위반 판별: 도메인 단계 호출 사이에 저수준 API(gl.bindBuffer 등) 호출이 섞여 있다. [상세](../development.md#abstraction)
 - [DEV-022][P2] **Replace, Don't Layer · Refactor for Changeability** — 특수 케이스 분기가 반복되면 분기를 덧대지 않고 공통 capability/contract로 구조를 교체한다. 위반 판별: 같은 함수에 특수 케이스 else-if가 4개 이상이다. [상세](../development.md#replace)

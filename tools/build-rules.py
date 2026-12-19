@@ -289,14 +289,12 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
     for pid, pack in packs.items():
         if pid == "core":
             continue
+        # 팩은 위키 페이지가 아니므로 frontmatter 없이 간결하게 둔다.
+        # 생성물 직접 수정 차단은 --check의 생성물 차이 검사가 담당한다.
         text = (
-            f"---\ntitle: BLOOM 규칙 팩 · {pack['name']}\n"
-            f"subtitle: {pack['desc']}\n---\n\n"
             f"# 규칙 팩 · {pack['name']} (`{pid}`)\n\n"
             f"{pack['desc']}\n\n"
-            "> 이 파일은 생성물이다. 규칙 문장은 상세 원본에서, 배치는 "
-            "`tools/rule-packs.md.in`에서 고친다. 코어 규칙은 "
-            "[AGENTS.md](../../AGENTS.md)에 있다.\n\n"
+            "> 생성물 · 코어: [AGENTS.md](../../AGENTS.md)\n\n"
             f"{rule_block(pid, 'rules/packs')}\n"
         )
         generated[Path(f"rules/packs/{pid}.md")] = source_with_toc(text)
@@ -315,8 +313,8 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
         "footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.\n"
         "---\n\n"
         "> [!NOTE] **전체 규칙 목록**\n"
-        "> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 작업 유형 팩만 읽는다. "
-        "분류할 수 없거나 전체를 검색할 때 이 목록을 읽는다. 이 파일은 생성물이다.\n\n"
+        "> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 팩만 읽는다. "
+        "분류 불가·전체 검색용 폴백. 생성물.\n\n"
         + "\n\n".join(all_sections) + "\n"
     )
     generated[Path("rules/all.md")] = source_with_toc(stable_anchors(all_text))

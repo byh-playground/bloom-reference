@@ -1,13 +1,8 @@
----
-title: BLOOM 규칙 팩 · 검증 정책
-subtitle: 증거 보존, 전달물, 시나리오 E2E, 머지 전 검사 범위. 검증·테스트·전달 방식을 정하거나 바꿀 때 읽는다.
----
-
 # 규칙 팩 · 검증 정책 (`verify`)
 
 증거 보존, 전달물, 시나리오 E2E, 머지 전 검사 범위. 검증·테스트·전달 방식을 정하거나 바꿀 때 읽는다.
 
-> 이 파일은 생성물이다. 규칙 문장은 상세 원본에서, 배치는 `tools/rule-packs.md.in`에서 고친다. 코어 규칙은 [AGENTS.md](../../AGENTS.md)에 있다.
+> 생성물 · 코어: [AGENTS.md](../../AGENTS.md)
 
 - [AI-016][-] **Ephemeral Evidence · Keep Only Reusable** — 작업 중 1회용 스크린샷·키프레임·로그·검증용 임시 코드는 보고에 첨부한 뒤 폐기한다. 영구 검증 코드의 보존은 [PM-009](../project-management.md#verification-policy)를 따르고, 공통 문서의 실제 적용 사례나 제품 소개에 계속 재사용하는 관찰물은 출처와 재현 범위를 밝혀 보존한다. 위반 판별: PR에 1회용 관찰물·임시 검증 코드가 들어 있거나 재사용 목적과 정책에 맞지 않는 테스트를 남겼다. [상세](../ai-development.md#verification)
 - [PM-008][-] **Verified Deliverable** — 최종본으로 전달하는 파일은 검증이 끝난 것이어야 하고, Nightly·중간본은 미검증 상태를 명시할 때만 공개한다. 위반 판별: 검증 기록 없는 파일을 최종본으로 전달했다. [상세](../project-management.md#delivery)
