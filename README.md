@@ -48,7 +48,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 ## 문서 목차 갱신
 
-`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. `AGENTS.md` 목차와 규칙 배치 순서는 진입 템플릿에서 유지한다. PR의 `--check`는 규칙 ID·진입 문서·목차·위키 차이와 링크 오류를 검사하고 파일을 수정하지 않는다.
+`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. 제목의 기존 `{#anchor}`를 기준으로 GitHub Markdown용 숨은 앵커도 생성한다. 앵커 생성 줄은 직접 편집하지 않는다. `AGENTS.md` 목차와 규칙 배치 순서는 진입 템플릿에서 유지한다. PR의 `--check`는 규칙 ID·진입 문서·목차·위키 차이 및 저장소 내부 Markdown/HTML 참조(같은 저장소 main 링크와 미리보기 포함)를 검사하고 파일을 수정하지 않는다. 외부 사이트의 가용성이나 동적으로 조합하는 URL 전체는 검사하지 않는다.
 
 ## 바로 보기
 

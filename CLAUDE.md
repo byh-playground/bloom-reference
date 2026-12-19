@@ -9,7 +9,7 @@
 - 위 진입 문서(`AGENTS.md`)의 규칙 줄이 모든 작업의 기본 규칙이다. 규칙 위반·적용은 ID로 보고한다(예: `DEV-001 위반`). 상세는 규칙 줄 끝의 [상세] 링크 절만 읽는다.
 - 규칙 문장은 상세 Markdown이 원본이며, `tools/agents-template.md.in`은 진입 구조와 규칙 ID 배치를 관리합니다. `AGENTS.md`와 등록된 위키 HTML은 생성물이므로 직접 고치지 않습니다. 원본을 고친 뒤 `python3 tools/build-rules.py`로 진입 문서·Markdown 목차·위키 HTML을 갱신해 함께 커밋합니다. `rules-build`는 PR에서 `--check`로 누락과 차이를 검사하며 파일을 쓰지 않습니다.
 - 그 밖의 문서와 실험의 원본은 각 HTML 파일입니다. 같은 내용을 Markdown으로 중복 관리하지 않습니다. 긴 Markdown 참고 문서를 추가해도 AI-024 목차 검사는 자동 적용됩니다.
-- 자료를 추가하거나 고치면 README의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)와 "수록 원본" 표를 함께 갱신합니다.
+- 자료를 추가하거나 고치면 README의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)를 갱신하고, 출처·등록 이력 변경은 [docs/source-history.md](docs/source-history.md)의 "수록 원본" 표에 기록합니다.
 - 역할 경계: `rules/`는 개발 원칙·리뷰 기준과 프로젝트 관리 규칙, `algorithms/`는 적용 조건·비용·대안이 있는 알고리즘 레퍼런스, `labs/`는 독립 HTML 실험입니다. 세계관은 bloom-world, 런타임 코드와 API는 bloom-gamekit이 원본입니다.
 - 새 주제는 기존 문서에 독립 section과 고유 앵커를 추가하고 목차를 연결합니다. 기존 앵커와 사례 버전은 보존합니다.
 - 구현으로 확인한 사실, 사용자 기획 방향, 설계 해석·제안을 문서에서 구별해 씁니다. 특정 게임의 수치를 다른 게임의 기본값으로 복사하지 않습니다.
