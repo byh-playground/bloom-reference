@@ -44,6 +44,8 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 - 이 저장소 안에서는 `CLAUDE.md`가 `@AGENTS.md`로 자동으로 불러오므로 붙여 넣을 필요가 없다.
 - 도트 작업은 **“개발레퍼런스 도트 개발규칙 참고해”**로 [도트 개발규칙](rules/pixel-art.md)을 지정할 수 있다. 새 에이전트에게 저장소 문맥이 없으면 이 링크를 한 번 같이 준다.
 
+- **“스텝백 루프 돌려줘”**로 [스텝백 루프](rules/step-back-loop.md)를 호출하고, **“인텐트 인터뷰 해줘”**로 [인텐트 인터뷰](rules/ai-development.md#intent-interview)를 호출할 수 있다. 스텝백 루프는 조사·제안까지만 수행한다.
+
 ## 문서 목차 갱신
 
 `pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. `AGENTS.md` 목차는 수동 유지한다. PR의 `--check`는 목차·위키 차이와 링크 오류만 검사하고 파일을 수정하지 않는다.
@@ -59,6 +61,8 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [성능 최적화 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html#performance-optimization-loop) | 설계 의도 대조·병목 계측·전후 비교·Git 반영 | [원본](rules/development.md#성능-최적화-루프-performance-optimization-loop) |
 | [AI 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html) | 요구 해석·구현·검증 | [원본](rules/ai-development.md) |
 | [검수 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#review-loop) | 시안 승인·독립 검수 | [원본](rules/ai-development.md#review-loop) |
+| [스텝백 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/step-back-loop.html) | 의도 복원·외부 조사·목표 재검토·실증·개선 제안 | [원본](rules/step-back-loop.md) |
+| [인텐트 인터뷰](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#intent-interview) | 맥락·판단 기준의 대화형 정합 | [원본](rules/ai-development.md#intent-interview) |
 | [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |
 | [프로젝트 관리 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/project-management.html) | 버전·Git·배포·문서·검증 | [원본](rules/project-management.md) |
 | [README 작성 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/readme-writing.html) | 공통 작성법·도구/게임/레퍼런스·플레이 GIF | [원본](rules/readme-writing.md) |
