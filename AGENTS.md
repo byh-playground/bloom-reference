@@ -1,9 +1,9 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 80개와 상세 문서 링크.
+subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 81개와 상세 문서 링크.
 brand_small: 진입 문서
-badges: AGENTS.md*, 규칙 줄 80개, 상세 문서 5개, 통용 용어 병기
+badges: AGENTS.md*, 규칙 줄 81개, 상세 문서 5개, 통용 용어 병기
 search_placeholder: 규칙 검색 (예: SSOT, Given-When-Then, Signal, 180초)
 footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입 구조 원본은 tools/agents-template.md.in.
 ---
@@ -139,6 +139,7 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 - [PM-001][-] **SemVer (제품 세대 기준 MAJOR)** — 버전 판정은 제품 세대 변경 → MAJOR, 비호환 변경 → MINOR, 호환되는 의미 있는 변경 → PATCH, 외부 동작·계약이 같은 내부 정리 → 버전 유지 순서로 한다. 위반 판별: 순수 리팩터링·문서 수정에 PATCH를 올렸거나, 비호환 변경에 PATCH만 올렸다. [상세](rules/project-management.md#version-decision)
 - [PM-002][-] **Single Version · KISS** — 기능·모듈별 별도 버전을 만들지 않고 메인 버전 하나만 둔다. 런타임 호환성 판정에 반드시 필요한 기술 식별자만 메인 버전과 분리해 둔다. 위반 판별: Consumer가 없는 `*_VERSION` 상수가 있다. [상세](rules/project-management.md#version-split)
 - [PM-003][-] **SSOT · Baseline** — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. [상세](rules/project-management.md#ssot)
+- [PM-015][-] **GameKit Immutable Version Pin** — 게임의 GameKit 배포 모듈은 [GameKit 배포 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/README.md)에 따라 v 없는 불변 버전 태그로 고정한다. 커밋 해시·브랜치로 대체하지 않고 importmap과 lock은 GameKit `project/gamekit-pin.mjs` 생성 도구를 사용한다. 재현 증거인 커밋·파일 해시 기록은 유지한다. 위반 판별: GameKit 모듈 URL이 해시·브랜치로 고정됐거나 수동 생성으로 공식 계약과 어긋났다. [상세](rules/project-management.md#gamekit-pin)
 - [PM-004][-] **Replace, Then Clean Up · No Legacy Fallback** — 마이그레이션은 구 구조를 새 구조로 교체하고 새 경로의 이관을 검증한 뒤 명시적 예외 외의 구 참조·fallback·호환 계층·Legacy를 정리해 최종 검증해야 완료다. 호환 계층은 대상·Consumer·사유·범위·제거 조건을 적은 명시적 예외만 둔다. 위반 판별: 요청 없는 구 구현 fallback 분기·adapter·alias가 남아 있다. [상세](rules/project-management.md#migration)
 - [PM-005][-] **Immutable Tags · Release Channels** — 전시용 릴리즈는 Git 태그가 가리키는 HTML 스냅샷을 직접 프리뷰한다. Nightly는 `main` 푸시마다 자동 태그이고, Stable은 커밋 SHA·제품 버전·검증 승인을 명시할 때만 만들며, 과거 태그를 재지정·삭제하지 않는다. 위반 판별: 태그를 다른 커밋으로 옮겼거나 Nightly를 Stable로 표시했다. [상세](rules/project-management.md#tag-preview)
 - [PM-006][-] **Branch-PR Flow · Merge on Verified** — 작업 브랜치에서 `main` 대상 PR을 만들고, 일반 개발은 검증을 마치면 별도 승인을 묻지 않고 머지한다. 사용자가 검토 후 머지를 요구했거나 [작업 권한·승인 경계](rules/ai-development.md#execution-authority)의 별도 승인/검수 조건이 있으면 그 조건을 먼저 충족한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 권한과 검증 조건을 충족한 일반 PR 머지를 불필요하게 미뤘거나, 필수 승인·검증 없이 머지했거나, Git 상태 확인 없이 브랜치를 만들었다. [상세](rules/project-management.md#git)
@@ -153,11 +154,11 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 
 ## 코드 포맷팅과 정적 검사 {#formatting}
 
-원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md).
+원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md). [공통 BLOOM 린트 및 규칙별 자동 검사 범위](tools/bloom-lint/README.md).
 
 - [DEV-028][-] **Prettier · Single Formatting Authority** — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(100자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다. [상세](rules/development.md#code-formatting)
 - [DEV-029][-] **ESLint Recommended · Inline Script Coverage** — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다. [상세](rules/development.md#code-formatting)
-- [DEV-030][-] **Incremental Formatting · Changed Files** — 기존 저장소는 수정한 파일부터 해당 파일 전체를 포맷팅하고, PR CI는 변경된 관리 대상 파일의 Prettier 위반과 ESLint error에서 실패한다. warning은 보고만 하고 CI는 소스를 자동 수정하지 않는다. 위반 판별: 변경하지 않은 기존 파일 때문에 PR을 차단하거나 CI가 임의 커밋을 만든다. [상세](rules/development.md#code-formatting)
+- [DEV-030][-] **Incremental Formatting · Changed Files** — 기존 저장소는 수정한 파일부터 해당 파일 전체를 포맷팅하고, PR CI는 변경된 관리 대상 파일의 Prettier 위반과 ESLint error에서 실패한다. warning은 보고만 하고 CI는 소스를 자동 수정하지 않는다. 공통 BLOOM 린트는 소스의 인라인 ESLint 설정으로 우회하지 않고 사유가 명시된 좁은 공용 설정 예외만 검토한다. 위반 판별: 변경하지 않은 기존 파일 때문에 PR을 차단하거나 CI가 임의 커밋을 만들거나 공통 린트를 소스 주석으로 끈다. [상세](rules/development.md#code-formatting)
 - [DEV-031][-] **Generated Artifact Exclusion · Tooling Isolation** — GLSL·WGSL·자동 생성 파일·외부 소스는 포맷터·린터에서 제외하고, HTML/JS 안의 셰이더 영역은 국소 ignore로 보존한다. 검사 도구는 프로젝트별 devDependencies와 lockfile로 고정하고 게임 실행·배포에 빌드를 추가하지 않는다. 위반 판별: 생성 자산이 재포맷되거나 검사 도구가 게임 런타임에 포함된다. [상세](rules/development.md#code-formatting)
 
 ## 상황별 레퍼런스 {#refs}

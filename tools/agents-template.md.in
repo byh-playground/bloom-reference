@@ -139,6 +139,7 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 {{RULE PM-001}}
 {{RULE PM-002}}
 {{RULE PM-003}}
+{{RULE PM-015}}
 {{RULE PM-004}}
 {{RULE PM-005}}
 {{RULE PM-006}}
@@ -153,7 +154,7 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 
 ## 코드 포맷팅과 정적 검사 {#formatting}
 
-원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md).
+원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md). [공통 BLOOM 린트 및 규칙별 자동 검사 범위](tools/bloom-lint/README.md).
 
 {{RULE DEV-028}}
 {{RULE DEV-029}}

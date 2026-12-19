@@ -21,6 +21,7 @@ footer: 공통 세계관 / 게임 프로젝트 · 개발 외 관리 규칙 SSOT
 - [별도 버전 최소화](#별도-버전-최소화-version-split)
 - [BUILD_ID](#build_id-build-id)
 - [SSOT · 최신 기준본](#ssot--최신-기준본-ssot)
+    - [GameKit 소비 버전 고정](#gamekit-소비-버전-고정-gamekit-pin)
 - [마이그레이션 기본 정책](#마이그레이션-기본-정책-migration)
     - [호환 계층은 명시적 예외](#호환-계층은-명시적-예외-compat-exception)
     - [마이그레이션 완료 기준](#마이그레이션-완료-기준-migration-done)
@@ -156,6 +157,12 @@ Build: 20261007T193500+0900-a1b2c3d
 4. 그 외 Candidate
 
 과거 파일명이나 기억보다 **실제 저장소·파일·BUILD_ID·커밋 상태**를 우선한다.
+
+### GameKit 소비 버전 고정 {#gamekit-pin}
+
+- [PM-015][-] **GameKit Immutable Version Pin** — 게임의 GameKit 배포 모듈은 [GameKit 배포 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/README.md)에 따라 v 없는 불변 버전 태그로 고정한다. 커밋 해시·브랜치로 대체하지 않고 importmap과 lock은 GameKit `project/gamekit-pin.mjs` 생성 도구를 사용한다. 재현 증거인 커밋·파일 해시 기록은 유지한다. 위반 판별: GameKit 모듈 URL이 해시·브랜치로 고정됐거나 수동 생성으로 공식 계약과 어긋났다.
+
+[GameKit 배포 도구](https://github.com/byh-playground/bloom-gamekit/blob/main/project/gamekit-pin.mjs)와 [공통 린트의 검사 범위](../tools/bloom-lint/README.md)를 함께 확인한다. 이 소비 버전 정책은 GameKit에 한정한다. 레퍼런스 린트 도구 자체나 다른 외부 의존성의 커밋 고정까지 금지하는 규칙은 아니다.
 
 ## 마이그레이션 기본 정책 {#migration}
 
