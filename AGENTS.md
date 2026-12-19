@@ -1,9 +1,9 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 81개와 상세 문서 링크.
+subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 80개와 상세 문서 링크.
 brand_small: 진입 문서
-badges: AGENTS.md*, 규칙 줄 81개, 상세 문서 5개, 통용 용어 병기
+badges: AGENTS.md*, 규칙 줄 80개, 상세 문서 5개, 통용 용어 병기
 search_placeholder: 규칙 검색 (예: SSOT, Given-When-Then, Signal, 180초)
 footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입 구조 원본은 tools/agents-template.md.in.
 ---
@@ -30,7 +30,7 @@ footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입
 AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽는다. 관찰물은 [표준 관찰 절차](rules/ai-development.md#observation-procedure) A→G 하나로 얻는다. 원본: [AI 개발 규칙 · 완료 조건](rules/ai-development.md#verification).
 
 - [AI-013][-] **Acceptance Test · Moving the Goalposts 금지** — 구현 전 확정한 정상·반례 시나리오를 그대로 실행해 관찰 결과를 비교하고, 기대 동작·실제 결과·환경·커밋·실패·미실행 범위를 보고하며, 기대 결과를 구현에 맞춰 바꾸지 않는다. 위반 판별: 함수명·수식 확인만으로 검증 완료라고 보고했거나 미실행 범위 기록이 없다. [상세](rules/ai-development.md#verification)
-- [AI-014][-] **Definition of Done · Docs as Code** — 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남기고, 검증 완료와 병합·공개 완료를 각각 확인한다. 위반 판별: 계약 변경이 PR 본문과 원본 문서에 없다. [상세](rules/ai-development.md#verification)
+- [AI-014][-] **Definition of Done** — 완료 보고 전에 [PM-012](rules/project-management.md#docs)의 문서 동기화와 계약 기록을 확인하고, [PM-010](rules/project-management.md#verification-evidence)에 따라 검증·병합·공개가 각각 실제로 완료됐는지 확인하여 상태를 구분한다. 위반 판별: 확인하지 않은 완료 단계를 완료로 보고했거나 필수 계약 기록을 확인하지 않았다. [상세](rules/ai-development.md#verification)
 - [AI-015][-] **Observable Evidence · Show, Don't Tell** — 완료의 기준은 코드를 쓴 것이 아니라 AI가 실제 실행 결과를 직접 본 것이다. 변경한 장면·파라미터를 실제로 실행해 관찰물(화면·연출은 스크린샷이나 키프레임, 로직·수치는 실행 로그나 출력값)을 얻어 기대 결과와 비교하고, 그 관찰물과 비교 결과를 보고에 첨부한다. 위반 판별: 관찰물 없이 "구현했다"고 보고했거나, 사용자가 직접 실행해야 결과를 알 수 있다. [상세](rules/ai-development.md#verification)
 - [AI-016][-] **Ephemeral Evidence · Keep Only Reusable** — 관찰물(스크린샷·키프레임·로그)과 검증용 임시 코드(스크립트·단위 테스트·디버그 출력)는 그 시점에 사용자와 결과를 공유하기 위한 증거다. 보고에 첨부한 뒤 폐기하고 레포에 남기지 않는다. 레포에 남기는 기준은 재사용 하나다: 다음 작업에서도 같은 검증을 다시 돌리는 것(고정 사용자 시나리오 E2E, 변환기 검사)만 남기고, 요청하지 않은 테스트는 만들지 않는다. 위반 판별: PR에 1회용 스크린샷·임시 스크립트·디버그 테스트가 들어 있거나, 재사용 근거 없이 테스트 파일이 추가되었다. [상세](rules/ai-development.md#verification)
 - [AI-017][-] **Deterministic Capture · Parameterized Scene** — 관찰물은 아래 표준 절차 하나로 얻는다: 결정론적 실행(고정 dt·시드 난수)에 장면 파라미터(seed·설정·tick)를 넣어 같은 장면을 재현하고, 헤드리스 브라우저의 고정 뷰포트에서 캡처해 변경 전후를 같은 파라미터로 비교한다. 사람이 화면을 보며 찍거나 작업마다 다른 방식으로 캡처하지 않는다. 위반 판별: 관찰물에 재현 파라미터(커밋·seed·tick·뷰포트)가 없거나, 전후 비교가 다른 조건에서 이뤄졌다. [상세](rules/ai-development.md#verification)
@@ -118,8 +118,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 #### P2 — 방치하면 쌓이는 구조 부채
 
 - [DEV-015][P2] **No Dead Code** — consumer가 없는 코드·설정·필드는 삭제하고, 다시 필요해지면 현재 구조로 구현한다. 위반 판별: 참조가 0인 필드·옵션·함수가 남아 있다. [상세](rules/development.md#dead)
-- [DEV-016][P2] **No Legacy Fallback** — 이관 검증이 끝나면 구 구현 fallback을 제거한다. 위반 판별: `if (!newSystem()) legacySystem()` 형태의 분기가 남아 있다. [상세](rules/development.md#legacy)
-- [DEV-017][P2] **DRY** — 같은 지식(공식·판정 규칙)은 한 곳에만 둔다. 코드 모양이 같다는 이유만으로 합치지 않는다. 위반 판별: 같은 공식이 2개 이상 모듈에 복사되어 있다. [상세](rules/development.md#dry)
+- [DEV-017][P2] **DRY** — 공통화 여부는 코드 모양이 아니라 변경해야 하는 지식의 동일성으로 판단한다. 같은 지식의 중복 금지는 [DEV-001](rules/development.md#ownership)을 따르고, 서로 독립적으로 바뀌는 지식은 코드 모양이 같다는 이유만으로 합치지 않는다. 위반 판별: 서로 다른 규칙을 형태가 같다는 이유만으로 한 구현에 결합했다. [상세](rules/development.md#dry)
 - [DEV-018][P2] **YAGNI · Rule of Three · KISS** — 사용처가 1개인 동안에는 추상화·factory·registry를 만들지 않고, 실제 반복이 생길 때 공통화한다. 위반 판별: 구현체가 1개뿐인 인터페이스·추상 클래스·전략 어댑터가 있다. [상세](rules/development.md#yagni)
 - [DEV-019][P2] **Ubiquitous Language** — 같은 개념에는 코드 전체에서 같은 이름을 쓴다. 위반 판별: 같은 뜻의 필드가 attackDelay/fireDelay/cooldown처럼 서로 다른 이름으로 존재한다. [상세](rules/development.md#language)
 - [DEV-020][P2] **Hierarchical Naming · Semantic Namespace** — 같은 기능에 속하는 상태는 접두어 반복 대신 기능 단위 namespace 객체로 묶고, 단위는 leaf 이름(Ms, Rad, Px)에 남긴다. 계층은 기능·소유권·하위 개념을 구분하는 데 필요한 만큼만 만든다. 위반 판별: 같은 접두어 필드가 3개 이상 평평하게 나열되거나, 의미 없는 wrapper 계층이 있다. [상세](rules/development.md#hierarchical-naming)
@@ -140,7 +139,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 - [PM-001][-] **SemVer (제품 세대 기준 MAJOR)** — 버전 판정은 제품 세대 변경 → MAJOR, 비호환 변경 → MINOR, 호환되는 의미 있는 변경 → PATCH, 외부 동작·계약이 같은 내부 정리 → 버전 유지 순서로 한다. 위반 판별: 순수 리팩터링·문서 수정에 PATCH를 올렸거나, 비호환 변경에 PATCH만 올렸다. [상세](rules/project-management.md#version-decision)
 - [PM-002][-] **Single Version · KISS** — 기능·모듈별 별도 버전을 만들지 않고 메인 버전 하나만 둔다. 런타임 호환성 판정에 반드시 필요한 기술 식별자만 메인 버전과 분리해 둔다. 위반 판별: Consumer가 없는 `*_VERSION` 상수가 있다. [상세](rules/project-management.md#version-split)
 - [PM-003][-] **SSOT · Baseline** — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. [상세](rules/project-management.md#ssot)
-- [PM-004][-] **Replace, Then Clean Up · No Legacy Fallback** — 마이그레이션은 구 구조를 새 구조로 교체하고 구 참조·호환 계층·Legacy를 정리해야 완료다. 호환 계층은 대상·Consumer·사유·범위·제거 조건을 적은 명시적 예외만 둔다. 위반 판별: 요청 없는 fallback·adapter·alias가 남아 있다. [상세](rules/project-management.md#migration)
+- [PM-004][-] **Replace, Then Clean Up · No Legacy Fallback** — 마이그레이션은 구 구조를 새 구조로 교체하고 새 경로의 이관을 검증한 뒤 명시적 예외 외의 구 참조·fallback·호환 계층·Legacy를 정리해 최종 검증해야 완료다. 호환 계층은 대상·Consumer·사유·범위·제거 조건을 적은 명시적 예외만 둔다. 위반 판별: 요청 없는 구 구현 fallback 분기·adapter·alias가 남아 있다. [상세](rules/project-management.md#migration)
 - [PM-005][-] **Immutable Tags · Release Channels** — 전시용 릴리즈는 Git 태그가 가리키는 HTML 스냅샷을 직접 프리뷰한다. Nightly는 `main` 푸시마다 자동 태그이고, Stable은 커밋 SHA·제품 버전·검증 승인을 명시할 때만 만들며, 과거 태그를 재지정·삭제하지 않는다. 위반 판별: 태그를 다른 커밋으로 옮겼거나 Nightly를 Stable로 표시했다. [상세](rules/project-management.md#tag-preview)
 - [PM-006][-] **Branch-PR Flow · Merge on Verified** — 작업 브랜치에서 `main` 대상 PR을 만들고, 검증을 마친 PR은 별도 승인을 묻지 않고 머지한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 검증이 끝난 PR의 머지를 질문으로 미뤘거나, Git 상태 확인 없이 브랜치를 만들었다. [상세](rules/project-management.md#git)
 - [PM-007][-] **Conventional Commits (한국어·대괄호 prefix)** — 커밋 메시지는 한국어로 쓰고, 첫 줄에 `[bug-fix]`·`[feature]`·`[refactor]`·`[performance]`·`[docs]`·`[test]`·`[build]` prefix와 변경 목적을 적는다. 위반 판별: prefix가 없거나 첫 줄에 목적이 없다. [상세](rules/project-management.md#commit)
@@ -149,7 +148,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 - [PM-014][-] **Correctness Gate · Fast Feedback** — 머지 전 검사(PR 체크·CI·로컬 사전 검증)는 로직 정합성(기대 동작과 실제 동작의 일치)만 확인하는 과정이다. 부하·성능·할당·프레임 시간을 측정하는 로직은 머지 전 검사에 절대 넣지 않고, 별도 명령·별도 실행으로 분리한다. 위반 판별: PR 체크나 사전 검증 실행 목록에 반복 부하·타이밍 측정·벤치마크가 들어 있거나, 성능 수치로 머지를 막는다. [상세](rules/project-management.md#verification-policy)
 - [PM-010][-] **Evidence-based Verification · Done ≠ Released** — 검증 기록에는 환경(커밋·브라우저/기기·로드한 라이브러리·mock/fallback 여부), 실패 단계, PASS·FAIL·미실행·환경 차단 범위를 적고, mock·소프트웨어 renderer 통과를 실제 경로의 성공으로 보고하지 않는다. 구현 완료·검증 완료·Stable 승격·배포 완료를 같은 것으로 취급하지 않는다. 위반 판별: 미실행 범위 없이 전체 PASS로 보고했다. [상세](rules/project-management.md#verification-evidence)
 - [PM-011][-] **Handoff Document** — 작업 공간을 옮길 때는 기준본·메인 버전·커밋·완료/진행/남은 작업·중요 결정·폐기 방향·검증 결과·다음 작업 순서를 담은 핸드오프를 쓴다. 위반 판별: 요약만 있고 다음 작업 순서나 기준 커밋이 없다. [상세](rules/project-management.md#handoff)
-- [PM-012][-] **Definition of Done · Docs as Code** — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함되며, README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. [상세](rules/project-management.md#docs)
+- [PM-012][-] **Definition of Done · Docs as Code** — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. [상세](rules/project-management.md#docs)
 - [PM-013][-] **KISS · Minimal Complexity** — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. [상세](rules/project-management.md#complexity)
 
 ## 코드 포맷팅과 정적 검사 {#formatting}

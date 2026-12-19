@@ -193,7 +193,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </ul>
 <p>태그: #SSOT #SingleOwnership #SingleWriter</p>
 <p class="meta-line">빈도: 매우 높음 · 나중 수정비용: 매우 큼</p>
-<p>같은 의미의 상태·공식·판정 로직을 여러 곳에서 따로 관리하지 않는다. mutable state는 누가 생성·수정·삭제하는지 하나로 정한다.</p>
+<p>mutable state의 생성·수정·삭제 주체를 하나로 정한다. 동일한 공식·판정 지식도 이 절이 중복 금지의 원본이다. 공통화할 지식의 동일성은 <a href="#dry">DEV-017</a>에서 판별한다.</p>
 <div class="example bad"><div class="example-title">나쁜 예</div><pre><code class="language-js">unit.hp -= damage;
 hud.hp = unit.hp;
 network.hp = unit.hp;
@@ -1077,7 +1077,7 @@ onFirstContact() {
 </ul>
 <p>태그: #TimeInMilliseconds #TickRateOneKnob #SSOT #NoMagicNumber</p>
 <p class="meta-line">빈도: 높음 · 나중 수정비용: 큼</p>
-<p>틱 수(시뮬레이션 주기)는 성능과 정밀도를 맞추려고 바꾸는 값이다. 지속·주기·지연 같은 시간 값이 틱 개수로 적혀 있거나 물리에 <code>1/60</code>이 박혀 있으면 틱 수를 바꿀 때 게임의 실제 시간 동작이 함께 바뀌어, 한 줄 변경이어야 할 일이 시간 값 전체를 찾아 고치는 일이 된다. 시간 값은 ms로 적고 경과 시간을 쌓아 판정하면 틱 수는 설정 하나가 된다. ms를 틱 개수로 반올림하면 66ms가 1틱(초당 20번, 32% 빠름)이나 2틱(초당 10번, 34% 느림)이 되어 틱 수에 따라 주기가 어긋나므로, 나머지를 버리지 않고 이월한다. <a href="#dry">DEV-017</a>(같은 지식은 한 곳)·<a href="#data-driven">DEV-013</a>(수치는 설정 데이터)과 같은 뿌리다. 틱·서브스텝·물리 해상도·보간·프레임의 뜻은 <a href="ai-development.html#simulation-terms">AI-012 용어 표</a>에 한 곳으로 정의한다.</p>
+<p>틱 수(시뮬레이션 주기)는 성능과 정밀도를 맞추려고 바꾸는 값이다. 지속·주기·지연 같은 시간 값이 틱 개수로 적혀 있거나 물리에 <code>1/60</code>이 박혀 있으면 틱 수를 바꿀 때 게임의 실제 시간 동작이 함께 바뀌어, 한 줄 변경이어야 할 일이 시간 값 전체를 찾아 고치는 일이 된다. 시간 값은 ms로 적고 경과 시간을 쌓아 판정하면 틱 수는 설정 하나가 된다. ms를 틱 개수로 반올림하면 66ms가 1틱(초당 20번, 32% 빠름)이나 2틱(초당 10번, 34% 느림)이 되어 틱 수에 따라 주기가 어긋나므로, 나머지를 버리지 않고 이월한다. <a href="#ownership">DEV-001</a>(같은 지식은 한 곳)·<a href="#data-driven">DEV-013</a>(수치는 설정 데이터)과 같은 뿌리다. 틱·서브스텝·물리 해상도·보간·프레임의 뜻은 <a href="ai-development.html#simulation-terms">AI-012 용어 표</a>에 한 곳으로 정의한다.</p>
 <div class="example bad"><div class="example-title">나쁜 예 · 좋은 예</div><pre><code class="language-js">// as-is: 설정이 틱 개수이고, 환산은 반올림이라 틱 수가 바뀌면 주기가 어긋난다
 ai: { everyTicks: 4 }, rollbackWindowTicks: 24, shortJumpHold: 1 / tickRate
 if (tick % Math.round((intervalMs * tickRate) / 1000) === 0) think();
@@ -1092,7 +1092,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 <p>도우미가 안에서 하는 일은 틱마다 정수 <code>1000</code>을 누적값에 더하고 <code>주기ms × 틱 수</code>를 넘으면 그만큼 빼서 나머지를 남기는 것이다. 이 코드를 계산 자리마다 따로 짜지 않는다(사용법: <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/deterministic/README.md">bloom-gamekit deterministic README</a>).</p>
 <ul>
 <li>이름은 <code>Ms</code>로 끝난다(<code>intervalMs</code>, <code>holdMs</code>, <code>cooldownMs</code>). 틱 개수는 설정에 두지 않는다.</li>
-<li><strong>공통 도우미 하나</strong>: 누적·이월·경계 올림은 GameKit <code>deterministic</code>의 <code>tickTime</code>을 쓰고 계산 자리마다 직접 구현하지 않는다. 같은 규칙을 자리마다 다시 짜면 반올림·0 초기화·부동소수 누적 실수가 자리마다 따로 생긴다(<a href="#dry">DEV-017</a>). GameKit을 쓰지 않는 코드는 같은 규칙의 도우미 하나를 한 곳에 두고 모든 계산이 그것을 부른다.</li>
+<li><strong>공통 도우미 하나</strong>: 누적·이월·경계 올림은 GameKit <code>deterministic</code>의 <code>tickTime</code>을 쓰고 계산 자리마다 직접 구현하지 않는다. 같은 규칙을 자리마다 다시 짜면 반올림·0 초기화·부동소수 누적 실수가 자리마다 따로 생긴다(<a href="#ownership">DEV-001</a>). GameKit을 쓰지 않는 코드는 같은 규칙의 도우미 하나를 한 곳에 두고 모든 계산이 그것을 부른다.</li>
 <li><strong>주기</strong>: 도우미 <code>every</code>(콜백 횟수를 줄이려면 <code>everyOnce</code>)가 틱마다 누적값에 한 틱의 시간을 더하고, 누적값이 주기 이상이면 실행한 뒤 <strong>주기만큼 빼서 나머지를 남긴다</strong>(0으로 초기화하지 않는다). 20틱(50ms)에서 66ms 주기는 실행 틱이 2, 3, 4, 6, 7, 8…로 흩어지고 평균은 정확히 초당 약 15.15번이다. 반올림은 1틱마다(초당 20번) 또는 2틱마다(초당 10번)가 되어 32~34% 어긋난다.</li>
 <li><strong>지속·지연·쿨다운</strong>: <code>start(ms)</code>로 시작하고 매 틱 <code>advance</code>로 남은 시간을 줄이며 <code>done</code>(0이면 끝·사용 가능)으로 판정한다. 값이 틱 간격으로 나누어떨어지지 않아도 다음 틱에 끝나며 오차가 쌓이지 않는다.</li>
 <li><strong>한 틱에 주기가 여러 번 들어갈 때</strong>(주기 &lt; 틱 간격): <code>every</code>가 들어간 횟수만큼 실행하거나, 값의 뜻에 따라 <code>everyOnce</code>로 한 번만 실행하고 나머지를 유지한다(콜백 없이 횟수만 필요하면 <code>fires</code>). 어느 쪽인지는 값의 뜻(발사 횟수처럼 놓치면 안 되는 사건인지, 최신 상태만 필요한 갱신인지)으로 정하고 코드에 적는다.</li>
@@ -1545,9 +1545,7 @@ oldRecoveryMode = true;
 // 다시 필요할 때 현재 구조로 구현.
 </code></pre></div>
 <h3 id="legacy"><span class="anchor-no">3.2.</span>이관 완료 후 구 구현을 fallback으로 남기지 않기</h3>
-<ul>
-<li class="rule-line" id="DEV-016" data-priority="P2"><span class="rule-id">DEV-016</span><span class="rule-priority">P2</span><strong>No Legacy Fallback</strong> — 이관 검증이 끝나면 구 구현 fallback을 제거한다. 위반 판별: <code>if (!newSystem()) legacySystem()</code> 형태의 분기가 남아 있다.</li>
-</ul>
+<p>이관 완료 및 구 구현 fallback의 제거 기준은 <a href="project-management.html#migration">PM-004</a>가 소유한다. 아래는 코드에서 그 정책을 적용하는 예시다.</p>
 <p>태그: #NoLegacyFallback</p>
 <div class="example bad"><div class="example-title">나쁜 예</div><pre><code class="language-js">if (!newSystem()) {
   legacySystem();
@@ -1558,9 +1556,10 @@ oldRecoveryMode = true;
 </code></pre></div>
 <h3 id="dry"><span class="anchor-no">3.3.</span>코드 모양보다 지식의 중복 제거</h3>
 <ul>
-<li class="rule-line" id="DEV-017" data-priority="P2"><span class="rule-id">DEV-017</span><span class="rule-priority">P2</span><strong>DRY</strong> — 같은 지식(공식·판정 규칙)은 한 곳에만 둔다. 코드 모양이 같다는 이유만으로 합치지 않는다. 위반 판별: 같은 공식이 2개 이상 모듈에 복사되어 있다.</li>
+<li class="rule-line" id="DEV-017" data-priority="P2"><span class="rule-id">DEV-017</span><span class="rule-priority">P2</span><strong>DRY</strong> — 공통화 여부는 코드 모양이 아니라 변경해야 하는 지식의 동일성으로 판단한다. 같은 지식의 중복 금지는 <a href="#ownership">DEV-001</a>을 따르고, 서로 독립적으로 바뀌는 지식은 코드 모양이 같다는 이유만으로 합치지 않는다. 위반 판별: 서로 다른 규칙을 형태가 같다는 이유만으로 한 구현에 결합했다.</li>
 </ul>
 <p>태그: #DRY</p>
+<p>아래는 <a href="#ownership">DEV-001</a>의 동일 지식 중복 금지를 공통 계산으로 해결한 사례다. 서로 다른 게임 규칙이 우연히 같은 수식으로 시작했더라도 독립적으로 변경되어야 한다면 같은 지식이 아니다.</p>
 <div class="example bad"><div class="example-title">나쁜 예</div><pre><code class="language-text">// 세 모듈에 동일한
 // 방어력 계산식 복사
 </code></pre></div>
@@ -1587,6 +1586,7 @@ EffectStrategyAdapter...
 <li class="rule-line" id="DEV-019" data-priority="P2"><span class="rule-id">DEV-019</span><span class="rule-priority">P2</span><strong>Ubiquitous Language</strong> — 같은 개념에는 코드 전체에서 같은 이름을 쓴다. 위반 판별: 같은 뜻의 필드가 attackDelay/fireDelay/cooldown처럼 서로 다른 이름으로 존재한다.</li>
 </ul>
 <p>태그: #UbiquitousLanguage</p>
+<p>코드 식별자의 의미 일치가 이 절의 책임이다. 규칙 문서에서 통용 용어를 선택하는 기준은 <a href="ai-development.html#terminology">AI-000</a>을 따른다.</p>
 <div class="example bad"><div class="example-title">나쁜 예</div><pre><code class="language-text">attackDelay
 fireDelay
 attackInterval
