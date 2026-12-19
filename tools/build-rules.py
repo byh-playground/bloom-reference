@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("python-markdown이 필요합니다: pip install -r tools/requirements.txt\n")
     sys.exit(2)
 
-from doc_toc import planned_changes, strip_generated
+from doc_toc import flatten, heading_tree, planned_changes, strip_generated
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "wiki-template.html"
@@ -101,6 +101,26 @@ def entry_document() -> tuple[str, dict[str, set[str]]]:
                 ids_by_source[src].add(rid)
                 if is_common:
                     common.add(rid)
+
+    # README owns the mapping; links use the GitHub heading slugs, not wiki-only IDs.
+    coverage = (ROOT / "tools/bloom-lint/README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `[^`]+` \| ([^|]+) \|", coverage, re.M)
+    if not rows:
+        raise BuildError("공통 린트 정책 표 누락")
+    github_anchors = {}
+    for src in {source for source, _, _ in rules.values()}:
+        body = strip_generated((ROOT / src).read_text(encoding="utf-8"))
+        for heading in flatten(heading_tree(body, github=True)):
+            if match := re.search(r"\{#([^}]+)\}$", heading["name"]):
+                github_anchors[(src, match[1])] = heading["id"]
+    for row in rows:
+        for link in row.strip().split(", "):
+            match = re.fullmatch(r"\[([A-Z]{2,3}-\d{3})\]\(\.\./\.\./([^#)]+)#([^)]+)\)", link)
+            if not match:
+                raise BuildError(f"공통 린트 정책 링크 오류: {link}")
+            rid, src, fragment = match.groups()
+            if rid not in rules or rules[rid][0] != src or github_anchors.get((src, rules[rid][2])) != fragment:
+                raise BuildError(f"공통 린트 정책 링크 불일치: {rid} → {src}#{fragment}")
 
     template = ENTRY_TEMPLATE.read_text(encoding="utf-8")
     if RULE_LINE_RE.search(template):

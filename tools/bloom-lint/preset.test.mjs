@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ESLint } from 'eslint';
 import { bloomLint, explainLint } from './preset.mjs';
@@ -299,4 +300,26 @@ test('only an eager registered factory may construct combat meshes and badges', 
     assert.deepEqual(await findings(oldDrop, pinned), []);
     assert.equal((await findings(oldDrop + oldDrop, pinned)).length, 1);
     assert.equal((await findings('new THREE.Mesh(otherShape, paint);', pinned)).length, 1);
+});
+
+test('the policy coverage table lists each enabled preset rule exactly once', () => {
+    const configs = bloomLint({
+        files: ['src/**/*.js'],
+        browser: ['src/**/*.js'],
+        simulation: { roots: ['src/simulation'] },
+        ownedApi: ['src/**/*.js'],
+        preload: { files: ['src/**/*.js'] },
+        presentation: { files: ['src/**/*.js'] },
+    });
+    const enabled = new Set(
+        configs.flatMap((config) =>
+            Object.entries(config.rules ?? {})
+                .filter(([, setting]) => (Array.isArray(setting) ? setting[0] : setting) === 'error')
+                .map(([id]) => id),
+        ),
+    );
+    const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+    const documented = [...readme.matchAll(/^\| `([^`]+)` \| /gmu)].map((match) => match[1]);
+    assert.equal(documented.length, new Set(documented).size, 'duplicate documented lint rule');
+    assert.deepEqual(documented.sort(), [...enabled].sort());
 });

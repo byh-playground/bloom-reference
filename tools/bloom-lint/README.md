@@ -3,6 +3,8 @@
 <!-- bloom-toc:begin -->
 ## 목차
 
+- [규칙 ↔ 자동 검사 계약](#규칙--자동-검사-계약)
+    - [적용과 검증의 경계](#적용과-검증의-경계)
 - [결정론 모듈 경계](#결정론-모듈-경계)
 - [검수](#검수)
     - [전투 자원 프리로드 (DEV-032)](#전투-자원-프리로드-dev-032)
@@ -13,16 +15,31 @@
 소비 레포는 `preset.mjs`와 `run.mjs`를 이 레포의 **고정 커밋**에서 가져오고, 원본 커밋과 SHA-256을 함께 기록한다. 실행 시 원격의 최신 코드를 받지 않는다.
 게임 측은 대상 파일·순수 시뮬레이션·공개 API·데이터 파일만 지정한다.
 
-| 규칙                                             | 기본               | 의도와 고치는 방법                                                                                                                                                            |
-| ------------------------------------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bloom/no-inline-config`                         | 오류               | 소스 주석으로 검사 우회 금지. 코드 수정 또는 사유가 있는 좁은 설정 예외를 리뷰한다.                                                                                           |
-| `bloom/no-silent-catch`                          | 오류               | 실패를 숨기지 않는다. 복구·보고하거나 무시해도 안전한 이유를 남긴다.                                                                                                          |
-| `bloom/no-hash-pin`                              | 오류               | GameKit 고정은 버전 태그(`0.69.2`, v 없음)로만 한다. 커밋 해시 고정은 몇 버전인지 읽을 수 없어 금지한다. JS 문자열은 프리셋이, `index.html` importmap과 lock 파일은 `run.mjs`가 검사한다. 생성은 GameKit `project/gamekit-pin.mjs`를 쓴다. |
-| `bloom/browser-boundary` / `bloom/core-boundary` | 오류               | 브라우저가 서버 구현을, 순수 시뮬레이션이 UI·서버 구현을 가져오지 않는다. 공용 계약을 사용하거나 의존성을 주입한다.                                                           |
-| `bloom/no-ambient-time`                          | 오류               | 순수 시뮬레이션에서 환경 시계·난수를 직접 읽지 않는다. 틱 시간과 시드 RNG를 입력으로 사용한다.                                                                                |
-| `bloom/owned-public-api`                         | 오류               | 도메인 동작의 소유자를 호출부에 드러낸다. 상태가 없으면 `RaidDamage.calculate()`, 앱 공유 상태는 `AudioManager.instance().play()`, 월드별 상태는 월드 인스턴스 메서드로 둔다. |
-| `sonarjs/cognitive-complexity`                   | 15 초과 오류       | 중첩 분기와 상태 전이를 읽기 쉽게 나눈다.                                                                                                                                     |
-| `max-lines` / `max-lines-per-function`           | 500 / 80 초과 오류 | 빈 줄·주석은 제외한다. 역할이 다른 코드만 분리하고 숫자를 맞추려고 억지로 쪼개지 않는다.                                                                                      |
+## 규칙 ↔ 자동 검사 계약
+
+아래 표는 프리셋이 강제하는 검사 ID와 상위 규칙의 연결 원본이다. 문서의 규칙이 정책을 소유하고, 프리셋은 그중 정적으로 판별 가능한 부분만 강제한다. 아래 모든 검사는 적용 대상에서 오류(error)로 처리한다.
+
+| 검사 ID | 상위 규칙 | 활성 범위 | 실제 검출과 한계 |
+| --- | --- | --- | --- |
+| `bloom/no-inline-config` | [DEV-030](../../rules/development.md#코드-포맷팅과-정적-검사-code-formatting) | `files` | 인라인 ESLint 설정/disable 주석. 코드 수정 또는 사유를 명시한 좁은 공용 설정 예외를 리뷰한다. 설정 자체가 올바른지는 별도 확인한다. |
+| `bloom/no-silent-catch` | [DEV-027](../../rules/development.md#예외는-원본-그대로-올린다-exception) | `files` | 이유 주석도 없는 빈 catch. 내용이 있거나 주석만 있어도 통과하므로 실제 복구·원본 예외 보존은 리뷰가 필요하다. |
+| `bloom/no-hash-pin` | [PM-015](../../rules/project-management.md#gamekit-소비-버전-고정-gamekit-pin) | `files` + runner의 index.html, gamekit.lock.json, gamekit.json | JS 문자열과 지정 파일에서 7~40자 16진수 해시 고정 패턴. jsDelivr GitHub URL 전체에도 패턴이 적용된다. 태그 존재·내용 및 모든 잘못된 형식을 검증하지는 않는다. |
+| `bloom/browser-boundary` | [DEV-006](../../rules/development.md#core가-구체-기술을-직접-알지-않게-dependency) | `browser` (simulation 제외) | 서버 구현 직접 참조 및 계산형 import. |
+| `bloom/core-boundary` | [DEV-006](../../rules/development.md#core가-구체-기술을-직접-알지-않게-dependency) | `simulation` | UI·서버 및 지정 금지 경로 직접 참조, 계산형 import. 간접 의존성이나 실제 워커 격리는 증명하지 않는다. |
+| `bloom/no-ambient-time` | [AI-017](../../rules/ai-development.md#완료-조건--무엇이-끝났다는-뜻인가-verification) | `simulation` | 환경 시계·난수 직접 참조. 틱 시간과 시드 RNG를 사용한다. 간접 호출·결정론 전체는 검증하지 않는다. |
+| `bloom/owned-public-api` | [DEV-001](../../rules/development.md#하나의-상태에는-하나의-진실과-하나의-소유자-ownership), [DEV-010](../../rules/development.md#구현-방법이-아니라-의미를-api로-표현-semantic) | `ownedApi` | 독립 공개 함수 및 로컬 별칭. 소유권·API 의미 자체가 올바른지까지 판정하지 않는다. |
+| `sonarjs/cognitive-complexity` | [DEV-012](../../rules/development.md#변경-이유가-다른-코드는-분리-srp), [DEV-021](../../rules/development.md#한-함수에서는-같은-추상화-수준-유지-abstraction) | `files` | 인지 복잡도 15 초과. 책임 분리의 보조 지표이지 SRP 증명이 아니다. |
+| `max-lines` | [DEV-012](../../rules/development.md#변경-이유가-다른-코드는-분리-srp) | `files` (data 제외) | 파일 500줄 초과(빈 줄·주석 제외). 숫자를 맞추기 위한 임의 분리는 하지 않는다. |
+| `max-lines-per-function` | [DEV-021](../../rules/development.md#한-함수에서는-같은-추상화-수준-유지-abstraction) | `files` (data 제외) | 함수 80줄 초과(빈 줄·주석 제외). 독립 단계만 분리한다. |
+| `bloom/no-direct-preload` | [DEV-032](../../rules/development.md#플레이-중-처음-쓰는-순간에-로드하지-않는다-preload) | `preload.files` | 직접 로딩·GPU 준비·자원 할당 호출. 아래 프리로드 범위 참고. |
+| `bloom/no-unregistered-presentation` | [DEV-032](../../rules/development.md#플레이-중-처음-쓰는-순간에-로드하지-않는다-preload) | `presentation.files` | 등록 밖의 표현 자원 생성. 아래 표현 자원 범위 참고. |
+
+### 적용과 검증의 경계
+
+- 기본 검사 6개는 `files`로 지정한 대상에 적용한다(줄 수 2개는 data 제외). 나머지 6개는 적용 대상 프로필을 소비 게임이 지정해야 켜진다. 프로필 누락은 통과가 아니라 미검사다. 기본 runner의 JS 후보는 src/server 아래 .js 파일이므로 다른 위치·확장자까지 검사하려면 소비 설정 및 실행 경로를 확인한다.
+- 이 프리셋 자체는 Prettier나 ESLint recommended·HTML 인라인 JS 검사를 대체하지 않는다. [공통 포맷팅·정적 검사 규약](../../rules/development.md#코드-포맷팅과-정적-검사-code-formatting)의 별도 검사와 병행한다.
+- SSOT, 상태 전이, SRP, 실제 렌더/시뮬레이션 분리, 첫 사용 렉 등 의미·실행 계약은 코드 리뷰나 해당 기능 검수로 확인한다. 린트 통과만으로 이 규칙을 만족했다고 보고하지 않는다.
+- 반복되는 위반을 정적으로 판별할 수 있으면 공통 프리셋에 자산화하고 정상·위반 fixture를 함께 갱신한다. 상위 규칙과 검사 ID의 연결은 이 표에 한 번만 기록한다. 규칙 ID/절 링크는 문서 생성기, 프리셋 검사 ID의 누락·중복은 fixture가 검증한다.
 
 `instance()`는 초기화나 부작용 없이 이미 만들어진 앱 스코프 객체를 반환한다. 로컬 헬퍼·콜백·GameKit 기존 API는 공개 도메인 검사로 일괄 전환하지 않는다.
 공개 함수 검사는 해당 파일 안의 선언과 로컬 export 별칭을 추적한다. 외부 모듈의 심벌 종류를 파고들어 재노출까지 판정하지 않는다.
