@@ -1,182 +1,62 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 에이전트가 작업 전에 통째로 읽는 진입 문서. 매번 따라야 하는 규칙 줄 {{RULE_COUNT}}개와 상세 문서 링크.
+subtitle: 코어 {{CORE_COUNT}}개와 팩 라우터 (전체 {{RULE_COUNT}}개).
 brand_small: 진입 문서
-badges: AGENTS.md*, 규칙 줄 {{RULE_COUNT}}개, 상세 문서 {{OWNER_COUNT}}개, 통용 용어 병기
-search_placeholder: 규칙 검색 (예: SSOT, Given-When-Then, Signal, 180초)
-footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입 구조 원본은 tools/agents-template.md.in.
+badges: AGENTS.md*, 코어 {{CORE_COUNT}}개, 팩 {{PACK_COUNT}}개
+search_placeholder: 코어 검색 (전체는 전체 목록)
+footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
 
 > [!NOTE] **이 문서 사용법**
-> 이 파일은 BLOOM 저장소들의 에이전트 진입 문서다. 작업 시작 시 전체를 읽는다. 규칙 1개는 `- [ID][우선순위] **통용 용어** — 조건→행동. 위반 판별: …` 1줄이고, 용어 정의·이유·예시·사례는 끝의 [상세] 링크가 가리키는 절에 있다. 규칙 위반과 적용을 보고할 때는 ID로 지정한다(예: `DEV-001 위반`). 이 파일은 생성물이다. 규칙의 문장·우선순위는 상세 원본에서만 고치고, 진입 순서·안내는 `tools/agents-template.md.in`에서 고친다. `python3 tools/build-rules.py`로 진입 문서와 위키를 함께 갱신한다. CI는 누락·중복·생성물 차이를 차단한다. 우선순위 `P0/P1/P2`는 구조 규칙의 나중 수정 비용 순서이고, `-`는 우선순위가 없는 규칙이다. 장 순서가 읽는 순서다.
+> BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 모두 추가하고, 그래도 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 규칙은 1줄이며 상세는 [상세] 링크에 있다. 적용·위반은 ID로 보고한다. 생성물이므로 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고쳐 재생성한다. `P0/P1/P2`는 수정 비용 순서다.
 
 ## 목차 {#contents}
 
-- [대전제](#terminology) · [완료 조건](#done) · [건틀렛 루프](#gauntlet) · [스텝백 루프](#step-back) · [소통 포맷](#media)
-- [작업 순서와 스킬 문서](#ai) · [구조 규칙](#dev)
-- [PR·버전·검증·배포](#pm) · [코드 포맷팅과 정적 검사](#formatting) · [상황별 레퍼런스](#refs)
+- [코어](#core) · [라우터](#router) · [표면 트리거](#surface-triggers) · [레퍼런스](#refs)
 
-목차는 탐색을 돕는다. 이 진입 문서는 작업 시작 시 전체를 읽고, 상황별 상세 자료는 해당할 때 읽는다.
+<a name="core"></a><!-- bloom-anchor -->
 
-## 대전제 {#terminology}
+## 공통 필수 코어 {#core}
 
-모든 규칙·문서 작성에 먼저 적용한다. 원본: [AI 개발 규칙 · 대전제](rules/ai-development.md#terminology).
+항상 적용한다. 관찰은 [표준 절차](rules/ai-development.md#observation-procedure).
 
-{{RULE AI-000}}
+{{CORE_RULES}}
 
-## 완료 조건 {#done}
+<a name="router"></a><!-- bloom-anchor -->
 
-AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽는다. 관찰물은 대상에 맞는 [표준 관찰 절차와 증거](rules/ai-development.md#observation-procedure)로 얻는다. 원본: [AI 개발 규칙 · 완료 조건](rules/ai-development.md#verification).
+## 작업 유형 라우터 {#router}
 
-{{RULE AI-013}}
-{{RULE AI-014}}
-{{RULE AI-015}}
-{{RULE AI-016}}
-{{RULE AI-017}}
+프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 새 표면은 그때 추가, 완료 전 diff 대조. 루프 명시 시 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
-**실행 환경 예외(기본 절차 아님):** GPT 등 기본 대화형 모델의 현재 세션에서 로컬 브라우저·WebGL 실행이 막히고, 기존 실행 환경이나 위임으로 해결할 수 없을 때만 [원격 WebGL 검수 폴백](rules/ai-development.md#remote-webgl-fallback)을 사용한다. GitHub Actions 등 가용한 원격 검수 환경에서 같은 장면을 실행해 실제 관찰물을 회수한다. 평소 개발·CI·배포 경로를 이 방식으로 바꾸지 않는다.
+{{ROUTER_TABLE}}
 
-## 건틀렛 루프 · 명시 요청 시 고우선위 적용 {#gauntlet}
+<a name="surface-triggers"></a><!-- bloom-anchor -->
 
-사용자가 실제 경쟁작과 A/B 비교, 독립 평가, 통과할 때까지의 반복 개발을 요청한 경우 **구현 전에 [건틀렛 루프 규칙](rules/gauntlet-loop.md) 전체를 읽는다.** 최초 요청이 타겟 선정뿐이면 선정까지 진행하고 개발로 넘겨짚지 않는다. 결과가 실제로 검증되지 않았다면 완료라고 선언하지 않는다. 원본: [건틀렛 루프 · 독립 평가 기반 반복 개선](rules/gauntlet-loop.md#scope).
+## 표면별 추가 팩 {#surface-triggers}
 
-{{RULE AI-025}}
+건드리면 프리셋과 별개로 추가한다.
 
-## 스텝백 루프 · 명시 호출 시 적용 {#step-back}
+{{TRIGGER_TABLE}}
 
-사용자가 스텝백 루프(스탭백루프, Step-Back Loop)를 명시하면 **[스텝백 루프 규칙](rules/step-back-loop.md) 전체**를 먼저 읽는다. 실제 변경은 별도 사용자 결정 이후에 한다.
-
-{{RULE AI-027}}
-
-## 소통 포맷 {#media}
-
-보고·문서·기획을 쓸 때 내용 유형에 맞는 매체를 고른다. 유형별 표는 원본: [AI 개발 규칙 · 소통 포맷](rules/ai-development.md#media).
-
-{{RULE AI-018}}
-
-## 작업 순서 {#ai}
-
-AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rules/ai-development.md#execution-authority)로 요청의 종료점을 확인한다. 원본: [AI 개발 규칙](rules/ai-development.md).
-
-{{RULE AI-024}}
-
-{{RULE AI-001}}
-{{RULE AI-023}}
-{{RULE AI-028}}
-{{RULE AI-022}}
-{{RULE AI-002}}
-{{RULE AI-003}}
-{{RULE AI-004}}
-{{RULE AI-005}}
-{{RULE AI-006}}
-{{RULE AI-007}}
-{{RULE AI-008}}
-{{RULE AI-009}}
-{{RULE AI-021}}
-{{RULE AI-010}}
-{{RULE AI-020}}
-{{RULE AI-026}}
-{{RULE AI-011}}
-{{RULE AI-012}}
-{{RULE AI-019}}
-
-## 구조 규칙 {#dev}
-
-코드 구조·설계 원칙. 나중 수정 비용이 큰 순서(P0 → P1 → P2). 원본: [공통 개발 규칙](rules/development.md).
-
-#### P0 — 초기에 반드시 잡기
-
-{{RULE DEV-001}}
-{{RULE DEV-002}}
-{{RULE DEV-003}}
-{{RULE DEV-004}}
-{{RULE DEV-005}}
-{{RULE DEV-006}}
-{{RULE DEV-007}}
-{{RULE DEV-036}}
-
-{{RULE DEV-038}}
-
-#### P1 — 자주 발생하는 개발 작업
-
-{{RULE DEV-008}}
-{{RULE DEV-009}}
-{{RULE DEV-010}}
-{{RULE DEV-011}}
-{{RULE DEV-012}}
-{{RULE DEV-013}}
-{{RULE DEV-014}}
-{{RULE DEV-027}}
-{{RULE DEV-032}}
-{{RULE DEV-033}}
-{{RULE DEV-034}}
-{{RULE DEV-035}}
-
-{{RULE DEV-037}}
-
-#### P2 — 방치하면 쌓이는 구조 부채
-
-{{RULE DEV-015}}
-{{RULE DEV-017}}
-{{RULE DEV-018}}
-{{RULE DEV-019}}
-{{RULE DEV-020}}
-{{RULE DEV-021}}
-{{RULE DEV-022}}
-
-#### JavaScript Mixin 구현 규약
-
-{{RULE DEV-023}}
-{{RULE DEV-024}}
-{{RULE DEV-025}}
-{{RULE DEV-026}}
-
-## PR·버전·검증·배포 {#pm}
-
-개발 외 운영 규칙. 원본: [공통 프로젝트 관리 규칙](rules/project-management.md).
-
-{{RULE PM-001}}
-{{RULE PM-002}}
-{{RULE PM-003}}
-{{RULE PM-015}}
-{{RULE PM-004}}
-{{RULE PM-005}}
-{{RULE PM-006}}
-{{RULE PM-007}}
-{{RULE PM-008}}
-{{RULE PM-009}}
-{{RULE PM-014}}
-{{RULE PM-010}}
-{{RULE PM-011}}
-{{RULE PM-012}}
-{{RULE PM-013}}
-
-## 코드 포맷팅과 정적 검사 {#formatting}
-
-원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md). [공통 BLOOM 린트 및 규칙별 자동 검사 범위](tools/bloom-lint/README.md).
-
-{{RULE DEV-028}}
-{{RULE DEV-029}}
-{{RULE DEV-030}}
-{{RULE DEV-031}}
+<a name="refs"></a><!-- bloom-anchor -->
 
 ## 상황별 레퍼런스 {#refs}
 
-아래 문서는 해당 작업을 할 때만 읽는다.
+해당 작업에서만.
 
 | 언제 | 문서 |
 | --- | --- |
-| README를 작성·정리하거나 플레이 GIF를 만들 때 | [README 작성 가이드](rules/readme-writing.md) — 유형별 공개 문서·수동 GIF 제작 |
-| 메뉴·튜토리얼·HUD·키패드 등 플레이어 UI를 만들거나 고칠 때 | 별도 요청 없이 [플레이어 행동 중심 UX](rules/visual-ux.html#player-action-ux)를 구현 전에 읽고 변경 흐름을 실제 조작으로 검수한다. URL·상태·레이아웃 등은 [공통 UI/UX P1–P10](rules/visual-ux.html)을 따른다. |
-| **1대1 온라인 대전을 요청받거나 대전 연결/UI/UX를 만들고 고칠 때** | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다. |
-| **서버 중계 공개 IO 방의 입장·퇴장·재연결을 만들거나 고칠 때** | [공개 IO 방 기본 계약](rules/visual-ux.html#io-room-recovery) · [릴레이와 Pages 배포 검증](rules/project-management.md#online-relay-pages) |
-| 캐릭터·장비처럼 파츠를 조립하는 그래픽을 만들거나 수정할 때 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) — 담당 분담, 파츠 시트, 원격 HTML 목업 검수 |
-| 도트·픽셀아트·픽셀 VFX를 만들거나 **“개발레퍼런스 도트 개발규칙 참고해”**라고 지시할 때 | [도트 개발규칙](rules/pixel-art.md) — 원화·아틀라스, 조명 분리, 발 위치 정렬, 실사용 A/B 검수를 해당 작업에 적용 |
-| 게임 규칙·재미·해금·수치 초안을 기획할 때 | [게임 기획 가이드](rules/game-design.html) — 연쇄 반응, 해금, 규칙 단순화, 수치 초안 정규화 |
-| **전투·공격·피격·영웅·접촉·반동·타격감 구현/수정 시** | [타격감 종합 가이드 · 공통 피격 계약](rules/impact-feel.html#impact-control) — 반드시 먼저 읽고 피해·충격·행동·표현 분리, 강인함/슈퍼아머/중단/재경직 보호 및 검증 사례를 기본 적용한다. |
-| 스탯 이름·단위·계산식을 정할 때 | [공통 STAT 사전](rules/stats.html) |
-| 예약 버그 탐지·자동 수정 운영을 다룰 때 | [예약 버그 탐지](rules/scheduled-bug-qa.html) |
-| 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전 | 외부: [bloom-gamekit 루트 README](https://github.com/byh-playground/bloom-gamekit#readme)의 "하려는 일 → 모듈" 표 — 규칙은 [AI-021](rules/ai-development.md#module-first) |
-| 알고리즘 선택·비용·대안을 볼 때 | [알고리즘 레퍼런스](algorithms/index.html), [절차적 지형 생성](algorithms/terrain-generation.html) |
-| 픽셀아트 이펙트(불·폭발·마법·날씨·UI·픽업)가 필요할 때 | 외부: [pixelfx](https://github.com/patch-gg/pixelfx) ([갤러리](https://patch-gg.github.io/pixelfx/)) — JS ES 모듈, Canvas 2D `ImageData` 프레임에 그리는 이펙트 232종, 브라우저 의존성 0, MIT(갤러리 폰트 제외, `NOTICE.md`). API: `createFx(effect, {x, y})` → `update(dt)` → `draw(frame, layer)`. 적용 조건: 픽셀아트 해상도·Canvas 2D 합성이 맞는 게임. WebGL 게임은 프레임을 텍스처로 올리거나 `tools/render.mjs --sheet`로 스프라이트 시트를 뽑아 쓴다. 비용: 초기 레포(2026-10-31 기준 스타 3·커밋 7)라 API가 바뀔 수 있으므로 불변 커밋으로 고정해 참조한다([PM-005](rules/project-management.md#tag-preview)). 대안: 이 레포의 [파티클 연구소](labs/particles.html) 74종(WebGL) |
+| README·플레이 GIF | [README 작성 가이드](rules/readme-writing.md) |
+| 플레이어 UI·HUD | [행동 중심 UX](rules/visual-ux.html#player-action-ux) · [공통 UI/UX](rules/visual-ux.html) |
+| 1대1 온라인 대전 | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) |
+| 공개 IO 방 재연결 | [공개 IO 방 계약](rules/visual-ux.html#io-room-recovery) · [릴레이 검증](rules/project-management.md#online-relay-pages) |
+| 파츠 그래픽 | [그래픽 가이드](rules/graphics-production.html) |
+| 도트·픽셀아트 | [도트 개발규칙](rules/pixel-art.md) |
+| 게임 규칙·재미·수치 기획 | [게임 기획 가이드](rules/game-design.html) |
+| 전투·공격·피격·타격감 | [타격감 종합 가이드](rules/impact-feel.html#impact-control) |
+| 스탯·단위 | [STAT 사전](rules/stats.html) |
+| 예약 버그 탐지 | [예약 버그 QA](rules/scheduled-bug-qa.html) |
+| 기능 신규 제작 전 | [GameKit 모듈 표](https://github.com/byh-playground/bloom-gamekit#readme) |
+| 알고리즘 선택·비용 | [알고리즘 레퍼런스](algorithms/index.html) |
+| 픽셀 이펙트 | [pixelfx](https://github.com/patch-gg/pixelfx) · [파티클 연구소](labs/particles.html) |

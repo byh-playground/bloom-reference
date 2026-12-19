@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """규칙 Markdown → 위키 HTML 변환기.
 
-상세 규칙과 진입 템플릿에서 AGENTS.md를 생성하고, Markdown 목차와 위키 HTML을 갱신한다. 생성물은 직접 고치지 않는다.
+상세 규칙, 진입 템플릿, 팩 정의에서 AGENTS.md(코어+라우터), rules/packs/*.md,
+rules/all.md를 생성하고 Markdown 목차와 위키 HTML을 갱신한다. 생성물은 직접 고치지 않는다.
 
 사용법:
     python3 tools/build-rules.py            # Markdown 목차와 등록된 위키 HTML 갱신
@@ -16,7 +17,8 @@ Markdown 표기 규약 (이 4개만 특별 처리, 나머지는 일반 Markdown)
 
 검사(하나라도 실패하면 종료 코드 1, 생성물을 쓰지 않음):
     규칙 ID 중복, 앵커 id 중복, 문서 내 #링크 대상 존재, 문서 간 .md#링크 대상 존재,
-    공통 규칙 ID의 진입 템플릿 배치 전수 일치, AGENTS.md 및 위키 생성물 일치
+    공통 규칙의 코어/팩 exact-once 배치, 프리셋 팩 참조와 도달 가능성,
+    골드 케이스 필수 규칙 포함, AGENTS.md 크기 예산, 생성물(진입·팩·전체·위키) 일치
 """
 from __future__ import annotations
 
@@ -34,7 +36,7 @@ except ImportError:  # pragma: no cover
     sys.stderr.write("python-markdown이 필요합니다: pip install -r tools/requirements.txt\n")
     sys.exit(2)
 
-from doc_toc import planned_changes, stable_anchors, strip_generated
+from doc_toc import planned_changes, source_with_toc, stable_anchors, strip_generated
 from doc_links import check_links
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -42,9 +44,10 @@ TEMPLATE = ROOT / "tools" / "wiki-template.html"
 REPO_BLOB = "https://github.com/byh-playground/bloom-reference/blob/main/"
 
 # (Markdown, 생성 HTML, 공통 진입 규칙 소유 문서 여부)
-# 공통 규칙은 진입 템플릿에 모두 배치한다. 전용 규칙은 상세 문서에서만 제공한다.
+# 공통 규칙은 코어 또는 팩 하나에 배치한다. 전용 규칙은 상세 문서에서만 제공한다.
 PAGES = [
     ("AGENTS.md", "rules/index.html", False),
+    ("rules/all.md", "rules/all.html", False),
     ("rules/ai-development.md", "rules/ai-development.html", True),
     ("rules/gauntlet-loop.md", "rules/gauntlet-loop.html", True),
     ("rules/step-back-loop.md", "rules/step-back-loop.html", True),
@@ -56,6 +59,13 @@ PAGES = [
 
 RULE_LINE_RE = re.compile(r"^- \[([A-Z]{2,3}-\d{3})\]\[(P\d|-)\] (.+)$", re.M)
 ENTRY_TEMPLATE = ROOT / "tools" / "agents-template.md.in"
+PACK_TEMPLATE = ROOT / "tools" / "rule-packs.md.in"
+# 코어가 비대해져 점진 로딩이 무력화되는 것을 막는 진입 문서 상한.
+AGENTS_MAX_BYTES = 17500
+# 프리셋 합집합이 기존 전체 읽기(56,201바이트)에 근접하지 않게 막는다.
+PRESET_MAX_BYTES = 48000
+AGGREGATE_PAGES = {"AGENTS.md", "rules/all.md"}
+GENERATED_MD: set[str] = set()  # entry_document가 채운다. 아직 디스크에 없는 생성물 링크 허용용
 RULE_SLOT_RE = re.compile(r"^\{\{RULE ([A-Z]{2,3}-\d{3})\}\}$", re.M)
 RULE_HEADING_RE = re.compile(r"^#{2,6} .+?\{#([^}]+)\}\s*$")
 ALERT_KIND = {"NOTE": "notice", "IMPORTANT": "rule core", "TIP": "rule"}
@@ -65,13 +75,13 @@ class BuildError(Exception):
     pass
 
 
-def entry_document() -> tuple[str, dict[str, set[str]]]:
+def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[str, int]]:
     """규칙의 문장·우선순위·상세 링크는 원본에서만 읽고, 배치 순서만 템플릿에서 읽는다."""
     rules: dict[str, tuple[str, str, str | None]] = {}
     common: set[str] = set()
     ids_by_source: dict[str, set[str]] = {}
     for src, _, is_common in PAGES:
-        if src == "AGENTS.md":
+        if src in AGGREGATE_PAGES:
             continue
         path = ROOT / src
         if not path.is_file():
@@ -118,18 +128,126 @@ def entry_document() -> tuple[str, dict[str, set[str]]]:
                 raise BuildError(f"공통 린트 정책 링크 불일치: {rid} → {src}#{fragment}")
 
     template = ENTRY_TEMPLATE.read_text(encoding="utf-8")
-    if RULE_LINE_RE.search(template):
-        raise BuildError("진입 템플릿에 규칙 문장을 직접 정의하지 않는다.")
-    slots = RULE_SLOT_RE.findall(template)
-    if len(slots) != len(set(slots)):
-        raise BuildError("진입 템플릿에 규칙 ID 중복 배치")
-    missing = sorted(common - set(slots))
-    extra = sorted(set(slots) - common)
-    if missing or extra:
-        raise BuildError(f"진입 규칙 배치 불일치: 누락={missing}, 미등록/전용={extra}")
+    pack_template = PACK_TEMPLATE.read_text(encoding="utf-8")
+    if RULE_LINE_RE.search(template) or RULE_LINE_RE.search(pack_template):
+        raise BuildError("템플릿에 규칙 문장을 직접 정의하지 않는다.")
+    if RULE_SLOT_RE.search(template):
+        raise BuildError("진입 템플릿에는 규칙 슬롯을 직접 두지 않는다. 코어 배치는 팩 정의가 소유한다.")
 
-    def expand(match: re.Match) -> str:
-        src, line, anchor = rules[match[1]]
+    # 팩·프리셋·골드 케이스 정의 파싱 (tools/rule-packs.md.in)
+    packs: dict[str, dict] = {}
+    presets: dict[str, dict] = {}
+    golds: list[tuple[str, str, list[str]]] = []
+    triggers: list[tuple[str, list[str]]] = []
+    current_pack = None
+    in_comment = False
+    for line in pack_template.splitlines():
+        if in_comment:
+            in_comment = "-->" not in line
+            continue
+        if line.startswith("<!--"):
+            in_comment = "-->" not in line
+            continue
+        if not line.strip():
+            continue
+        if match := re.fullmatch(r"## pack: ([a-z0-9-]+) \| ([^|]+) \| (.+)", line):
+            pid, name, desc = match[1], match[2].strip(), match[3].strip()
+            if pid in packs:
+                raise BuildError(f"팩 ID 중복: {pid}")
+            packs[pid] = {"name": name, "desc": desc, "rules": []}
+            current_pack = pid
+        elif match := re.fullmatch(r"## preset: ([a-z0-9-]+) \| ([^|]+) \| ([^|]+) \| (.+)", line):
+            pid, name = match[1], match[2].strip()
+            pack_ids = [p.strip() for p in match[3].split(",") if p.strip()]
+            if pid in presets:
+                raise BuildError(f"프리셋 ID 중복: {pid}")
+            if not pack_ids or len(pack_ids) != len(set(pack_ids)):
+                raise BuildError(f"프리셋 {pid}: 팩 목록이 비었거나 중복")
+            presets[pid] = {"name": name, "packs": pack_ids, "when": match[4].strip()}
+            current_pack = None
+        elif match := re.fullmatch(r"## gold: ([a-z0-9-]+) \| ([^|]+) \| (.+)", line):
+            golds.append((match[1], match[2].strip(),
+                          [r.strip() for r in match[3].split(",") if r.strip()]))
+            current_pack = None
+        elif match := re.fullmatch(r"## trigger: ([^|]+) \| (.+)", line):
+            triggers.append((match[1].strip(),
+                             [p.strip() for p in match[2].split(",") if p.strip()]))
+            current_pack = None
+        elif match := RULE_SLOT_RE.fullmatch(line):
+            if current_pack is None:
+                raise BuildError(f"팩 밖 규칙 슬롯: {match[1]}")
+            packs[current_pack]["rules"].append(match[1])
+        else:
+            raise BuildError(f"팩 정의 형식 오류: {line}")
+    if "core" not in packs:
+        raise BuildError("core 팩 누락")
+    if not presets or not golds or not triggers:
+        raise BuildError("프리셋, 골드 케이스 또는 표면 트리거 누락")
+
+    placed = [rid for pack in packs.values() for rid in pack["rules"]]
+    if len(placed) != len(set(placed)):
+        dup = sorted({r for r in placed if placed.count(r) > 1})
+        raise BuildError(f"규칙 중복 배치(exact-once 위반): {dup}")
+    missing = sorted(common - set(placed))
+    extra = sorted(set(placed) - common)
+    if missing or extra:
+        raise BuildError(f"규칙 배치 불일치: 누락={missing}, 미등록/전용={extra}")
+    for pid, pack in packs.items():
+        if not pack["rules"]:
+            raise BuildError(f"빈 팩: {pid}")
+
+    reachable: set[str] = set()
+    for pid, preset in presets.items():
+        unknown = sorted(set(preset["packs"]) - set(packs))
+        if unknown:
+            raise BuildError(f"프리셋 {pid}: 알 수 없는 팩 {unknown}")
+        if "core" in preset["packs"]:
+            raise BuildError(f"프리셋 {pid}: 코어는 항상 포함되므로 적지 않는다")
+        reachable.update(preset["packs"])
+    unreachable = sorted(set(packs) - {"core"} - reachable)
+    if unreachable:
+        raise BuildError(f"라우터에서 도달할 수 없는 팩: {unreachable}")
+
+    trigger_packs: set[str] = set()
+    for surface, pack_ids in triggers:
+        unknown = sorted(set(pack_ids) - set(packs))
+        if unknown or not pack_ids:
+            raise BuildError(f"표면 트리거 {surface}: 알 수 없는 팩 {unknown}")
+        trigger_packs.update(pack_ids)
+    untriggered = sorted(set(packs) - {"core", "loops"} - trigger_packs)
+    if untriggered:
+        raise BuildError(f"표면 트리거에 없는 팩: {untriggered}")
+
+    core_rules = set(packs["core"]["rules"])
+    gold_presets = {preset_id for preset_id, _, _ in golds}
+    if gold_presets != set(presets):
+        raise BuildError(
+            f"골드 케이스 없는 프리셋: {sorted(set(presets) - gold_presets)}")
+    for preset_id, case, required in golds:
+        if not required:
+            raise BuildError(f"골드 케이스 {case}: 필수 규칙이 비어 있다")
+        represented = {pid for pid in presets[preset_id]["packs"]
+                       if set(packs[pid]["rules"]) & set(required)}
+        if represented != set(presets[preset_id]["packs"]):
+            raise BuildError(
+                f"골드 케이스 {case}({preset_id}): 대표 규칙 없는 팩 "
+                f"{sorted(set(presets[preset_id]['packs']) - represented)}")
+        if preset_id not in presets:
+            raise BuildError(f"골드 케이스 {case}: 알 수 없는 프리셋 {preset_id}")
+        unknown = sorted(set(required) - common)
+        if unknown:
+            raise BuildError(f"골드 케이스 {case}: 알 수 없는 규칙 {unknown}")
+        loaded = core_rules | {rid for pid in presets[preset_id]["packs"]
+                                for rid in packs[pid]["rules"]}
+        missed = sorted(set(required) - loaded)
+        if missed:
+            raise BuildError(f"골드 케이스 {case}({preset_id}): 필수 규칙 누락 {missed}")
+
+    def expand(rid: str, dest_dir: str) -> str:
+        src, line, anchor = rules[rid]
+
+        def rebase(target: str) -> str:
+            return os.path.relpath(target, dest_dir or ".").replace(os.sep, "/")
 
         def rebase_link(link: re.Match) -> str:
             url = urlsplit(link[1])
@@ -137,18 +255,91 @@ def entry_document() -> tuple[str, dict[str, set[str]]]:
                 return link[0]
             target = (Path(src).parent / url.path).as_posix() if url.path else src
             normalized = os.path.normpath(target).replace(os.sep, "/")
-            return "](" + urlunsplit(("", "", normalized, url.query, url.fragment)) + ")"
+            return "](" + urlunsplit(("", "", rebase(normalized), url.query, url.fragment)) + ")"
 
         line = re.sub(r"\]\(([^)\s]+)\)", rebase_link, line)
-        return f"{line} [상세]({src}#{anchor})"
+        return f"{line} [상세]({rebase(src)}#{anchor})"
 
-    result = RULE_SLOT_RE.sub(expand, template)
+    def rule_block(pack_id: str, dest_dir: str) -> str:
+        return "\n".join(expand(rid, dest_dir) for rid in packs[pack_id]["rules"])
+
+    router_rows = ["| 작업 유형 | 추가로 읽을 팩 | 적용 조건 |", "| --- | --- | --- |"]
+    for preset in presets.values():
+        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in preset["packs"])
+        router_rows.append(f"| {preset['name']} | {links} | {preset['when']} |")
+
+    trigger_rows = ["| 표면 | 추가 팩 |", "| --- | --- |"]
+    for surface, pack_ids in triggers:
+        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in pack_ids)
+        trigger_rows.append(f"| {surface} | {links} |")
+    result = template.replace("{{CORE_RULES}}", rule_block("core", ""))
+    result = result.replace("{{ROUTER_TABLE}}", "\n".join(router_rows))
+    result = result.replace("{{TRIGGER_TABLE}}", "\n".join(trigger_rows))
     result = result.replace("{{RULE_COUNT}}", str(len(common)))
-    result = result.replace("{{OWNER_COUNT}}", str(sum(bool(ids & common) for ids in ids_by_source.values())))
-    if "{{RULE" in result or "{{OWNER_COUNT}}" in result:
+    result = result.replace("{{CORE_COUNT}}", str(len(core_rules)))
+    result = result.replace("{{PACK_COUNT}}", str(len(packs) - 1))
+    if "{{" in result:
         raise BuildError("해석되지 않은 진입 템플릿 표시")
-    ids_by_source["AGENTS.md"] = common
-    return stable_anchors(result), ids_by_source
+    entry = stable_anchors(result)
+    if len(entry.encode("utf-8")) > AGENTS_MAX_BYTES:
+        raise BuildError(
+            f"AGENTS.md 크기 예산 초과: {len(entry.encode('utf-8'))} > {AGENTS_MAX_BYTES}바이트")
+
+    generated: dict[Path, str] = {Path("AGENTS.md"): entry}
+    for pid, pack in packs.items():
+        if pid == "core":
+            continue
+        text = (
+            f"---\ntitle: BLOOM 규칙 팩 · {pack['name']}\n"
+            f"subtitle: {pack['desc']}\n---\n\n"
+            f"# 규칙 팩 · {pack['name']} (`{pid}`)\n\n"
+            f"{pack['desc']}\n\n"
+            "> 이 파일은 생성물이다. 규칙 문장은 상세 원본에서, 배치는 "
+            "`tools/rule-packs.md.in`에서 고친다. 코어 규칙은 "
+            "[AGENTS.md](../../AGENTS.md)에 있다.\n\n"
+            f"{rule_block(pid, 'rules/packs')}\n"
+        )
+        generated[Path(f"rules/packs/{pid}.md")] = source_with_toc(text)
+
+    all_sections = []
+    for pid, pack in packs.items():
+        all_sections.append(
+            f"## {pack['name']} (`{pid}`) {{#pack-{pid}}}\n\n{pack['desc']}\n\n"
+            f"{rule_block(pid, 'rules')}")
+    all_text = (
+        "---\ntitle: BLOOM 전체 규칙 목록\nkicker: All Rules\n"
+        f"subtitle: 공통 규칙 {len(common)}개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.\n"
+        "brand_small: 전체 목록\n"
+        f"badges: 전체 {len(common)}개*, 코어 {len(core_rules)}개, 팩 {len(packs) - 1}개\n"
+        "search_placeholder: 규칙 검색 (예: SSOT, DEV-001)\n"
+        "footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.\n"
+        "---\n\n"
+        "> [!NOTE] **전체 규칙 목록**\n"
+        "> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 작업 유형 팩만 읽는다. "
+        "분류할 수 없거나 전체를 검색할 때 이 목록을 읽는다. 이 파일은 생성물이다.\n\n"
+        + "\n\n".join(all_sections) + "\n"
+    )
+    generated[Path("rules/all.md")] = source_with_toc(stable_anchors(all_text))
+
+    stale = sorted(
+        str(p.relative_to(ROOT)) for p in (ROOT / "rules" / "packs").rglob("*")
+        if p.is_file() and p.relative_to(ROOT) not in generated
+    ) if (ROOT / "rules" / "packs").is_dir() else []
+    if stale:
+        raise BuildError(f"정의에 없는 팩 생성물 잔존: {stale}")
+
+    GENERATED_MD.clear()
+    GENERATED_MD.update(str(path) for path in generated)
+    sizes = {str(path): len(text.encode("utf-8")) for path, text in generated.items()}
+    for pid, preset in presets.items():
+        sizes[f"preset:{pid}"] = sizes["AGENTS.md"] + sum(
+            sizes[f"rules/packs/{p}.md"] for p in preset["packs"])
+        if sizes[f"preset:{pid}"] > PRESET_MAX_BYTES:
+            raise BuildError(
+                f"프리셋 {pid} 크기 예산 초과: {sizes[f'preset:{pid}']} > {PRESET_MAX_BYTES}바이트")
+    ids_by_source["AGENTS.md"] = core_rules
+    ids_by_source["rules/all.md"] = common
+    return entry, ids_by_source, generated, sizes
 
 
 # ---------------------------------------------------------------- 전처리 (Markdown 문자열 단계)
@@ -286,13 +477,17 @@ def rewrite_links(body: str, src: str, out: str, page_map: dict[str, str]) -> tu
             return m.group(0)
         target = Path(os.path.normpath(Path(src).parent / unquote(url.path))).as_posix()
         dest = page_map.get(target, target)
+        fragment = url.fragment
+        if pack_match := re.fullmatch(r"rules/packs/([a-z0-9-]+)\.md", target):
+            # 팩 위키 페이지는 따로 만들지 않는다. 전체 목록의 해당 절로 보낸다.
+            dest, fragment = "rules/all.html", fragment or f"pack-{pack_match[1]}"
         if not (ROOT / dest).resolve().is_relative_to(ROOT):
             raise BuildError(f"{src}: 저장소 밖 상대 링크 {url.path}")
-        if not (ROOT / dest).exists() and target not in page_map:
+        if not (ROOT / dest).exists() and target not in page_map and dest not in GENERATED_MD:
             raise BuildError(f"{src}: 관련 링크 대상 없음 {url.path}")
-        links.append((dest, unquote(url.fragment)))
+        links.append((dest, unquote(fragment)))
         href = os.path.relpath(ROOT / dest, (ROOT / out).parent).replace(os.sep, "/")
-        return f'href="{html.escape(urlunsplit(("", "", href, url.query, url.fragment)), quote=True)}"'
+        return f'href="{html.escape(urlunsplit(("", "", href, url.query, fragment)), quote=True)}"'
 
     return re.sub(r'href="([^"]+)"', repl, body), links
 
@@ -368,21 +563,22 @@ def render(page: dict, pages: list[dict], template: str) -> str:
 
 
 def cross_checks(pages: list[dict]) -> None:
-    by_src = {p["src"]: p for p in pages}
     seen: dict[str, str] = {}
     for p in pages:
-        if p["src"] == "AGENTS.md":
+        if p["src"] in AGGREGATE_PAGES:
             continue
         for rid in p["rules"]:
             if rid in seen:
                 raise BuildError(f"규칙 ID 중복: {rid} ({seen[rid]}, {p['src']})")
             seen[rid] = p["src"]
-    entry = by_src.get("AGENTS.md")
-    if entry:
-        detail = {rid: (p["src"], text) for p in pages if p is not entry for rid, text in p["rules"].items()}
-        for rid, text in entry["rules"].items():
+    detail = {rid: (p["src"], text) for p in pages if p["src"] not in AGGREGATE_PAGES
+              for rid, text in p["rules"].items()}
+    for p in pages:
+        if p["src"] not in AGGREGATE_PAGES:
+            continue
+        for rid, text in p["rules"].items():
             if rid in detail and detail[rid][1] != text:
-                raise BuildError(f"규칙 줄 불일치 {rid}: AGENTS.md와 {detail[rid][0]}의 문장이 다름")
+                raise BuildError(f"규칙 줄 불일치 {rid}: {p['src']}와 {detail[rid][0]}의 문장이 다름")
     anchors = {p["out"]: p["ids"] for p in pages}
     for p in pages:
         for target, frag in p["cross"]:
@@ -393,18 +589,22 @@ def cross_checks(pages: list[dict]) -> None:
             if frag not in anchors[target]:
                 raise BuildError(f"{p['src']}: {target}#{frag} 앵커 없음")
 
-
 def main(argv: list[str]) -> int:
     check_only = "--check" in argv
     template = TEMPLATE.read_text(encoding="utf-8")
     page_map = {src: out for src, out, _ in PAGES}
     try:
-        entry, expected = entry_document()
+        entry, expected, generated, sizes = entry_document()
         source_changes = planned_changes(ROOT, entry_text=entry)
-        entry_path = ROOT / "AGENTS.md"
-        if not entry_path.is_file() or entry_path.read_text(encoding="utf-8") != entry:
-            source_changes.append((entry_path, entry))
-        pages = [build_page(src, out, page_map, entry if src == "AGENTS.md" else None)
+        # 생성 Markdown(진입·팩·전체)은 디스크 상태와 비교해 차이로 기록한다.
+        changed_paths = {path for path, _ in source_changes}
+        for rel, text in generated.items():
+            path = ROOT / rel
+            if path in changed_paths:
+                source_changes = [(p, text if p == path else t) for p, t in source_changes]
+            elif not path.is_file() or path.read_text(encoding="utf-8") != text:
+                source_changes.append((path, text))
+        pages = [build_page(src, out, page_map, generated.get(Path(src)))
                  for src, out in page_map.items()]
         for page in pages:
             if set(page["rules"]) != expected[page["src"]]:
@@ -415,6 +615,8 @@ def main(argv: list[str]) -> int:
         planned.update({Path(p["out"]): content for p, content in results})
         documents, links = check_links(ROOT, planned)
         print(f"문서 링크 검사: {documents}개 문서 · {links}개 내부 참조")
+        print("규칙 로딩 크기(바이트): " + ", ".join(
+            f"{name}={size}" for name, size in sizes.items()))
     except (BuildError, ValueError, OSError) as e:
         print(f"실패: {e}", file=sys.stderr)
         return 1
@@ -423,6 +625,7 @@ def main(argv: list[str]) -> int:
         if check_only:
             print(f"Markdown 생성물 누락/차이  {path.relative_to(ROOT)}")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(updated, encoding="utf-8")
             print(f"Markdown 갱신  {path.relative_to(ROOT)}")
     for p, html_text in results:
