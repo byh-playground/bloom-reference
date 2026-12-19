@@ -56,6 +56,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE DEV-005}}
 {{RULE DEV-006}}
 {{RULE DEV-007}}
+{{RULE DEV-039}}
 {{RULE DEV-008}}
 {{RULE DEV-009}}
 {{RULE DEV-010}}
@@ -149,6 +150,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 ## trigger: 새 API·상태·네이밍·소유권 | structure
 ## trigger: 전투·쿨다운·틱·시간·캡처 | sim-combat
+## trigger: 시뮬레이션 실행 장소·Worker·어댑터·inline 강등 | structure, sim-combat
 ## trigger: 멀티·롤백·재연결 | sim-combat, docs-release
 ## trigger: 커밋·버전·태그·핸드오프·GameKit 고정 | docs-release
 ## trigger: 렌더·셰이더·자산·드로우콜·오디오 | render
@@ -159,13 +161,13 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 ## gold: design | 새 전투 시스템 기획 | AI-001, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018
 
-## gold: gameplay | 쿨다운과 피격 경직 구현 | AI-012, AI-013, AI-002, DEV-002, DEV-013, DEV-035, DEV-036, PM-009, DEV-028
+## gold: gameplay | 쿨다운과 피격 경직 구현 | AI-012, AI-013, AI-002, DEV-002, DEV-013, DEV-035, DEV-036, DEV-039, PM-009, DEV-028
 
 ## gold: render-ui | 새 이펙트와 HUD 추가 | AI-015, AI-020, DEV-012, DEV-019, DEV-032, DEV-033, DEV-034, PM-014, DEV-028
 
-## gold: multiplayer | 롤백 재연결 결함 수정 | AI-007, AI-003, DEV-006, DEV-035, DEV-038, PM-010, PM-015, PM-009, DEV-030
+## gold: multiplayer | 롤백 재연결 결함 수정 | AI-007, AI-003, DEV-006, DEV-035, DEV-038, DEV-039, PM-010, PM-015, PM-009, DEV-030
 
-## gold: performance | 프레임 드랍과 자동 저장 최적화 | DEV-012, AI-011, AI-019, AI-003, DEV-033, DEV-034, DEV-037, PM-014, DEV-028
+## gold: performance | 프레임 드랍과 자동 저장 최적화 | DEV-039, DEV-012, AI-011, AI-019, AI-003, DEV-033, DEV-034, DEV-037, PM-014, DEV-028
 
 ## gold: bugfix | 상태 전이 버그 수정 | AI-013, AI-015, DEV-002, DEV-027, PM-009, PM-010, DEV-030
 

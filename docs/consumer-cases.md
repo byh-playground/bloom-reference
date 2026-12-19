@@ -15,7 +15,7 @@
 - **대표 사례**: 지금 따라 하거나 현재 상태를 확인할 대상. 소비 게임 `main` 링크를 쓰고, 게임·확인일·현재 상태를 적는다.
 - **근거 사례**: 당시 판단·측정·검수의 증거. 40자 커밋 permalink 또는 PR 링크를 쓰고, 역사 표시와 복사 대상이 아님을 적는다.
 - HTML 전용 가이드 6종(visual-ux, game-design, graphics-production, impact-feel, stats, scheduled-bug-qa), 알고리즘 레퍼런스(`algorithms/index.html`)의 case·공유 출처 링크, 규칙 Markdown(`rules/*.md`)의 게임·GameKit 링크는 이 색인에 있어야 하며, 오프라인 검사가 등록 여부·낡은 행·규칙 ID 실존·확인일 유효성을 확인한다. stats 가이드는 게임 링크가 없다. 대표 사례 링크는 저장소 루트가 아니라 `blob/main/...`·`tree/main/...`으로 main을 명시한다.
-- 대표 사례의 현재 상태는 2026-12-19에 각 저장소 `main`에서 파일 존재를 확인한 결과다. 파일이 사라졌거나 역할이 바뀐 사례는 현재 위치로 갱신하거나 근거로 강등했고, 그 사유를 상태 칸에 남겼다.
+- 대표 사례의 현재 상태는 행별 확인일에 각 저장소 `main`에서 파일 존재를 확인한 결과다. 파일이 사라졌거나 역할이 바뀐 사례는 현재 위치로 갱신하거나 근거로 강등했고, 그 사유를 상태 칸에 남겼다.
 
 ## visual-ux (공통 UI/UX)
 
@@ -147,3 +147,6 @@
 | project-management · 온라인 릴레이 배포 | AI-021, PM-010 | GameKit 서버 모듈 호출 예제 | 대표 | [bloom-gamekit/modules/game-server](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/game-server) | 2026-12-19 · main 존재 |
 | game-style-reference · 실패 사례 | AI-015 | 소울모리 v0.3.2 운영 소스 | 근거 | [bloom-soulmori/src/raid/mount-raid.js](https://github.com/byh-playground/bloom-soulmori/blob/73a2cf845028e8bcf79021459657908e8fab8280/src/raid/mount-raid.js#L3388-L3402) | 역사 · 실패 사례, 복사 대상 아님 |
 | source-history · 정리 이전 원문 | PM-012 | BLOOM Reference 정리 이전 README | 근거 | [bloom-reference/README.md](https://github.com/byh-playground/bloom-reference/blob/1a38a230ac0d0acd9b0248f96b55f1784b049de4/README.md) | 역사 · 정리 이전 원문 보존 |
+| development · 시뮬레이션 실행 장소 | DEV-039 | 장기모리 아키텍처 선언 | 대표 | [bloom-janggimori/docs/architecture.md](https://github.com/byh-playground/bloom-janggimori/blob/main/docs/architecture.md) | 2026-12-20 · main 존재, 소유권·어댑터·메인 책임 선언 |
+| development · 시뮬레이션 실행 장소 | DEV-039 | 곡갱이.io 시뮬레이션 런타임 | 대표 | [bloom-pickaxe/src/online/simulation-runtime.js](https://github.com/byh-playground/bloom-pickaxe/blob/main/src/online/simulation-runtime.js) | 2026-12-20 · main 존재, 싱글/멀티 같은 규칙 원본 |
+| development · 시뮬레이션 실행 장소 | DEV-039 | GameKit simulation-host | 대표 | [bloom-gamekit/modules/simulation-host/README.md](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/simulation-host/README.md) | 2026-12-20 · main 존재, SAB → Transferable → inline 자동 선택 |
