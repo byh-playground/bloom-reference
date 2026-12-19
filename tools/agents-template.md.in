@@ -27,7 +27,7 @@ footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입
 
 ## 완료 조건 {#done}
 
-AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽는다. 관찰물은 [표준 관찰 절차](rules/ai-development.md#observation-procedure) A→G 하나로 얻는다. 원본: [AI 개발 규칙 · 완료 조건](rules/ai-development.md#verification).
+AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽는다. 관찰물은 대상에 맞는 [표준 관찰 절차와 증거](rules/ai-development.md#observation-procedure)로 얻는다. 원본: [AI 개발 규칙 · 완료 조건](rules/ai-development.md#verification).
 
 {{RULE AI-013}}
 {{RULE AI-014}}
@@ -57,7 +57,7 @@ AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽
 
 ## 작업 순서 {#ai}
 
-AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-development.md).
+AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rules/ai-development.md#execution-authority)로 요청의 종료점을 확인한다. 원본: [AI 개발 규칙](rules/ai-development.md).
 
 {{RULE AI-024}}
 

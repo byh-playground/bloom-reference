@@ -28,12 +28,7 @@ footer: BLOOM Reference · 스텝백 루프 규칙 · Markdown SSOT
 
 **경계:** 조사·분석·실증·제안이 산출물이다. 실증을 위한 격리된 임시 실험은 허용하지만 제품 코드·설정·규칙·기획의 실 적용, PR 머지·배포는 별도 사용자 결정 이후의 작업이다. 일반 개발의 [AI-006](ai-development.md#two-way-door), [AI-009](ai-development.md#shared-modules), [PM-006](project-management.md#git)으로 이 결정권을 대신하지 않는다. 사용자가 채택한 항목만 일반 개발 흐름으로 넘긴다.
 
-| 절차 | 목적 | 종료 기준 |
-| --- | --- | --- |
-| 스텝백 루프 (AI-027) | 목표·의도부터 전체 방향을 다시 검토 | 의도 정합 및 사용자가 판단할 수 있는 근거와 제안 전달 |
-| [인텐트 인터뷰](ai-development.md#intent-interview) (AI-028) | 사용자 의도·판단 기준 정합 | 사용자가 해석을 확인하거나 수정 |
-| [검수 루프](ai-development.md#review-loop) (AI-026) | 승인한 시안·계약의 구현 품질 검수 | 독립 검수 승인 후 허용된 머지 |
-| [건틀렛 루프](gauntlet-loop.md#scope) (AI-025) | 실제 경쟁 기준에 대한 반복 개선 | 독립 블라인드 평가의 사용자 지정 기준 통과 |
+다른 작업과의 권한·종료 기준 비교는 [작업 권한·승인 경계](ai-development.md#execution-authority)를 따른다.
 
 ## 1. 원문에서 의도를 복원하고 정합한다 {#intent-recovery}
 
