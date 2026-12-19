@@ -120,12 +120,14 @@ def check_manual_toc(text: str) -> None:
         raise ValueError(f"수동 목차에 유효하지 않은 링크가 있습니다: {sorted(set(targets) - known)}")
 
 
-def planned_changes(root: Path) -> list[tuple[Path, str]]:
+def planned_changes(root: Path, *, entry_text: str | None = None) -> list[tuple[Path, str]]:
     files = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.md"],
         cwd=root,
     )
     changes = []
+    if entry_text is not None:
+        check_manual_toc(entry_text)
     for name in sorted(set(files.decode().split("\0")) - {""}):
         path = root / name
         if not path.is_file() or path.is_symlink():
@@ -133,7 +135,8 @@ def planned_changes(root: Path) -> list[tuple[Path, str]]:
         text = path.read_text(encoding="utf-8")
         try:
             if name == "AGENTS.md":
-                check_manual_toc(text)
+                if entry_text is None:
+                    check_manual_toc(text)
                 continue
             updated = source_with_toc(text)
         except ValueError as error:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """규칙 Markdown → 위키 HTML 변환기.
 
-원본 Markdown의 목차와 위키 HTML은 제목에서 생성한다. 생성된 HTML은 직접 고치지 않는다.
+상세 규칙과 진입 템플릿에서 AGENTS.md를 생성하고, Markdown 목차와 위키 HTML을 갱신한다. 생성물은 직접 고치지 않는다.
 
 사용법:
     python3 tools/build-rules.py            # Markdown 목차와 등록된 위키 HTML 갱신
@@ -16,7 +16,7 @@ Markdown 표기 규약 (이 4개만 특별 처리, 나머지는 일반 Markdown)
 
 검사(하나라도 실패하면 종료 코드 1, 생성물을 쓰지 않음):
     규칙 ID 중복, 앵커 id 중복, 문서 내 #링크 대상 존재, 문서 간 .md#링크 대상 존재,
-    진입 문서(AGENTS.md)와 상세 문서의 같은 ID 규칙 줄 문장 일치
+    공통 규칙 ID의 진입 템플릿 배치 전수 일치, AGENTS.md 및 위키 생성물 일치
 """
 from __future__ import annotations
 
@@ -40,24 +40,100 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "wiki-template.html"
 REPO_BLOB = "https://github.com/byh-playground/bloom-reference/blob/main/"
 
-# (원본 Markdown, 생성 HTML) — 원본이 없는 항목은 건너뛴다.
+# (Markdown, 생성 HTML, 공통 진입 규칙 소유 문서 여부)
+# 공통 규칙은 진입 템플릿에 모두 배치한다. 전용 규칙은 상세 문서에서만 제공한다.
 PAGES = [
-    ("AGENTS.md", "rules/index.html"),
-    ("rules/ai-development.md", "rules/ai-development.html"),
-    ("rules/gauntlet-loop.md", "rules/gauntlet-loop.html"),
-    ("rules/step-back-loop.md", "rules/step-back-loop.html"),
-    ("rules/development.md", "rules/development.html"),
-    ("rules/project-management.md", "rules/project-management.html"),
-    ("rules/readme-writing.md", "rules/readme-writing.html"),
-    ("rules/pixel-art.md", "rules/pixel-art.html"),
+    ("AGENTS.md", "rules/index.html", False),
+    ("rules/ai-development.md", "rules/ai-development.html", True),
+    ("rules/gauntlet-loop.md", "rules/gauntlet-loop.html", True),
+    ("rules/step-back-loop.md", "rules/step-back-loop.html", True),
+    ("rules/development.md", "rules/development.html", True),
+    ("rules/project-management.md", "rules/project-management.html", True),
+    ("rules/readme-writing.md", "rules/readme-writing.html", False),
+    ("rules/pixel-art.md", "rules/pixel-art.html", False),
 ]
 
 RULE_LINE_RE = re.compile(r"^- \[([A-Z]{2,3}-\d{3})\]\[(P\d|-)\] (.+)$", re.M)
+ENTRY_TEMPLATE = ROOT / "tools" / "agents-template.md.in"
+RULE_SLOT_RE = re.compile(r"^\{\{RULE ([A-Z]{2,3}-\d{3})\}\}$", re.M)
+RULE_HEADING_RE = re.compile(r"^#{2,6} .+?\{#([^}]+)\}\s*$")
 ALERT_KIND = {"NOTE": "notice", "IMPORTANT": "rule core", "TIP": "rule"}
 
 
 class BuildError(Exception):
     pass
+
+
+def entry_document() -> tuple[str, dict[str, set[str]]]:
+    """규칙의 문장·우선순위·상세 링크는 원본에서만 읽고, 배치 순서만 템플릿에서 읽는다."""
+    rules: dict[str, tuple[str, str, str | None]] = {}
+    common: set[str] = set()
+    ids_by_source: dict[str, set[str]] = {}
+    for src, _, is_common in PAGES:
+        if src == "AGENTS.md":
+            continue
+        path = ROOT / src
+        if not path.is_file():
+            raise BuildError(f"등록된 규칙 원본 누락: {src}")
+        ids_by_source[src] = set()
+        anchor = None
+        fence = None
+        for line in strip_generated(path.read_text(encoding="utf-8")).splitlines():
+            if match := re.match(r"^(`{3,}|~{3,})(.*)$", line):
+                marker, tail = match.groups()
+                if fence is None:
+                    fence = marker
+                elif marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
+                    fence = None
+                continue
+            if fence:
+                continue
+            if re.match(r"^#{1,6} ", line):
+                heading = RULE_HEADING_RE.fullmatch(line)
+                anchor = heading[1] if heading else None
+            if match := RULE_LINE_RE.fullmatch(line):
+                rid = match[1]
+                if rid in rules:
+                    raise BuildError(f"규칙 ID 중복: {rid} ({rules[rid][0]}, {src})")
+                if is_common and not anchor:
+                    raise BuildError(f"{src}: {rid}의 명시적 절 앵커 없음")
+                rules[rid] = (src, line, anchor)
+                ids_by_source[src].add(rid)
+                if is_common:
+                    common.add(rid)
+
+    template = ENTRY_TEMPLATE.read_text(encoding="utf-8")
+    if RULE_LINE_RE.search(template):
+        raise BuildError("진입 템플릿에 규칙 문장을 직접 정의하지 않는다.")
+    slots = RULE_SLOT_RE.findall(template)
+    if len(slots) != len(set(slots)):
+        raise BuildError("진입 템플릿에 규칙 ID 중복 배치")
+    missing = sorted(common - set(slots))
+    extra = sorted(set(slots) - common)
+    if missing or extra:
+        raise BuildError(f"진입 규칙 배치 불일치: 누락={missing}, 미등록/전용={extra}")
+
+    def expand(match: re.Match) -> str:
+        src, line, anchor = rules[match[1]]
+
+        def rebase_link(link: re.Match) -> str:
+            url = urlsplit(link[1])
+            if url.scheme or url.netloc or url.path.startswith("/"):
+                return link[0]
+            target = (Path(src).parent / url.path).as_posix() if url.path else src
+            normalized = os.path.normpath(target).replace(os.sep, "/")
+            return "](" + urlunsplit(("", "", normalized, url.query, url.fragment)) + ")"
+
+        line = re.sub(r"\]\(([^)\s]+)\)", rebase_link, line)
+        return f"{line} [상세]({src}#{anchor})"
+
+    result = RULE_SLOT_RE.sub(expand, template)
+    result = result.replace("{{RULE_COUNT}}", str(len(common)))
+    result = result.replace("{{OWNER_COUNT}}", str(sum(bool(ids & common) for ids in ids_by_source.values())))
+    if "{{RULE" in result or "{{OWNER_COUNT}}" in result:
+        raise BuildError("해석되지 않은 진입 템플릿 표시")
+    ids_by_source["AGENTS.md"] = common
+    return result, ids_by_source
 
 
 # ---------------------------------------------------------------- 전처리 (Markdown 문자열 단계)
@@ -208,8 +284,9 @@ def rewrite_links(body: str, src: str, out: str, page_map: dict[str, str]) -> tu
 
 # ---------------------------------------------------------------- 페이지 빌드
 
-def build_page(src: str, out: str, page_map: dict[str, str]) -> dict:
-    md_text = (ROOT / src).read_text(encoding="utf-8")
+def build_page(src: str, out: str, page_map: dict[str, str], md_text: str | None = None) -> dict:
+    if md_text is None:
+        md_text = (ROOT / src).read_text(encoding="utf-8")
     md = markdown.Markdown(
         extensions=["meta", "tables", "fenced_code", "attr_list", "toc", "md_in_html"],
         extension_configs={"toc": {"slugify": slugify_unicode, "toc_depth": "2-3"}},
@@ -305,25 +382,30 @@ def cross_checks(pages: list[dict]) -> None:
 def main(argv: list[str]) -> int:
     check_only = "--check" in argv
     template = TEMPLATE.read_text(encoding="utf-8")
-    page_map = {src: out for src, out in PAGES if (ROOT / src).exists()}
-    if not page_map:
-        print("변환할 원본이 없습니다.")
-        return 0
+    page_map = {src: out for src, out, _ in PAGES}
     try:
-        source_changes = planned_changes(ROOT)
-        pages = [build_page(src, out, page_map) for src, out in page_map.items()]
+        entry, expected = entry_document()
+        source_changes = planned_changes(ROOT, entry_text=entry)
+        entry_path = ROOT / "AGENTS.md"
+        if not entry_path.is_file() or entry_path.read_text(encoding="utf-8") != entry:
+            source_changes.append((entry_path, entry))
+        pages = [build_page(src, out, page_map, entry if src == "AGENTS.md" else None)
+                 for src, out in page_map.items()]
+        for page in pages:
+            if set(page["rules"]) != expected[page["src"]]:
+                raise BuildError(f'{page["src"]}: 원본과 렌더된 규칙 ID 불일치')
         cross_checks(pages)
         results = [(p, render(p, pages, template)) for p in pages]
-    except (BuildError, ValueError) as e:
+    except (BuildError, ValueError, OSError) as e:
         print(f"실패: {e}", file=sys.stderr)
         return 1
     changed = len(source_changes)
     for path, updated in source_changes:
         if check_only:
-            print(f"목차 누락/차이  {path.relative_to(ROOT)}")
+            print(f"Markdown 생성물 누락/차이  {path.relative_to(ROOT)}")
         else:
             path.write_text(updated, encoding="utf-8")
-            print(f"목차 갱신  {path.relative_to(ROOT)}")
+            print(f"Markdown 갱신  {path.relative_to(ROOT)}")
     for p, html_text in results:
         dest = ROOT / p["out"]
         old = dest.read_text(encoding="utf-8") if dest.exists() else None
@@ -337,7 +419,7 @@ def main(argv: list[str]) -> int:
             dest.write_text(html_text, encoding="utf-8")
             print(f"생성  {p['out']}  ({len(p['rules'])} 규칙 줄, {len(p['toc'])} 절)")
     if check_only and changed:
-        print(f"목차 또는 위키가 원본과 다릅니다({changed}개). python3 tools/build-rules.py 를 실행해 갱신하세요.", file=sys.stderr)
+        print(f"진입 문서·목차·위키가 원본과 다릅니다({changed}개). python3 tools/build-rules.py 를 실행해 갱신하세요.", file=sys.stderr)
         return 1
     return 0
 
