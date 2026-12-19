@@ -65,9 +65,13 @@ footer: 공통 개발 규칙 — 비용 우선순위판. 특정 프로젝트에 
 | P1 — 일상 개발 | 기능 추가·수정 때 매우 자주 마주치는 규칙 | 변경 범위가 넓어진다 |
 | P2 — 누적 부채 | 즉시 치명적이지 않은 정리 규칙 | 코드베이스가 서서히 굳고 유지보수 비용이 커진다 |
 
+<a name="p0"></a><!-- bloom-anchor -->
+
 ## P0 — 초기에 반드시 잡기 {#p0}
 
 초기 설계를 잘못하면 나중에 단순 리팩터링이 아니라 데이터 구조와 호출 관계를 다시 설계해야 하는 항목들이다.
+
+<a name="ownership"></a><!-- bloom-anchor -->
 
 ### 하나의 상태에는 하나의 진실과 하나의 소유자 {#ownership}
 
@@ -99,6 +103,8 @@ unit.applyDamage(damage);
 // unit이 발행한 상태 변화만 구독
 ```
 
+<a name="state-machine"></a><!-- bloom-anchor -->
+
 ### 가능한 상태와 전이로 불변식을 지킨다 {#state-machine}
 
 - [DEV-002][P0] **Make Illegal States Unrepresentable · State Machine** — 동시에 성립할 수 있는 독립 상태는 boolean으로, 상호배타 상태는 하나의 상태명과 상태별 유효 데이터로 표현한다. 요구사항을 탐색하는 동안에는 확정한 동작에 필요한 최소 상태와 전이를 둔다. 상태를 다루는 리팩토링은 가능한 상태·허용 전이·불변식부터 점검하고, 상태 소유자가 허용 조건을 만족한 전이만 적용하도록 한다. 위반 판별: 배타 상태를 여러 boolean으로 표현하거나, 상태에 맞지 않는 데이터나 허용되지 않은 전이가 실행·복원·재시도 중 생길 수 있다.
@@ -116,6 +122,8 @@ unit.applyDamage(damage);
 **쌀콩팡! 검은콩 탑승 사례**
 
 검은콩은 행군·복귀·탑승·대기 중 하나의 상태를 가진다. 탑승은 포구가 비어 있을 때만 할 수 있고, 발사 시각은 탑승 상태에만 있다. 탑승과 대기는 같은 포구 점유를 이어받으며, 한 포구를 동시에 점유하는 검은콩은 최대 한 마리다. 복원할 때도 한 포구에 두 마리가 들어 있는 저장값을 거부한다. [검은콩 포구 점유 수정 PR](https://github.com/byh-playground/rally-frontier/pull/447)
+
+<a name="composition"></a><!-- bloom-anchor -->
 
 ### 관계의 종류에 따라 구현 방식을 구분한다 {#composition}
 
@@ -431,6 +439,8 @@ unit.iaiSlash(enemy);
    → 같은 상태/객체의 owner는 끝까지 하나만 유지
 ```
 
+<a name="capability"></a><!-- bloom-anchor -->
+
 ### 이름이 아니라 능력으로 분기 {#capability}
 
 - [DEV-004][P0] **Capability-based Design** — 로직 분기는 유닛명·타입명·ID·맵 이름이 아니라 capability 보유 여부와 데이터로 한다. 위반 판별: `type === "..."` 또는 맵 이름 비교로 행동이 갈린다.
@@ -458,6 +468,8 @@ if (unit.hasCapability("jump")) {
     unit.jump();
 }
 ```
+
+<a name="instance"></a><!-- bloom-anchor -->
 
 ### 같은 기능도 인스턴스마다 다른 값을 가질 수 있게 {#instance}
 
@@ -495,6 +507,8 @@ Type Configuration
 Instance Configuration
 ```
 
+<a name="dependency"></a><!-- bloom-anchor -->
+
 ### Core가 구체 기술을 직접 알지 않게 {#dependency}
 
 - [DEV-006][P0] **Dependency Inversion** — 도메인/게임 로직은 네트워크·렌더러·저장소·프레임워크 API를 직접 호출하지 않고 교체 가능한 경계(transport 등)를 거친다. 위반 판별: 게임 로직 파일이 peer/renderer/storage API를 직접 import하거나 호출한다.
@@ -520,6 +534,8 @@ game.attack(command);
 transport.send(command);
 ```
 `transport` 뒤 구현은 교체 가능하다.
+
+<a name="signal"></a><!-- bloom-anchor -->
 
 ### Signal은 사건을 발생시키는 당사자가 소유 {#signal}
 
@@ -570,6 +586,8 @@ unit.onDied.on(vfxSystem.handle);
 | 값을 알려줘             | Query                     |
 | 내게 이런 일이 일어났다 | 그 당사자가 소유한 Signal |
 
+<a name="impact-control"></a><!-- bloom-anchor -->
+
 ### 피해·물리·행동·표현을 독립적으로 판정한다 {#impact-control}
 
 - [DEV-036][P0] **Damage–Impulse–Action Control–Hit Reaction Separation · Poise · Super Armor** — 전투·피격·공격을 설계하거나 변경할 때 피해·물리 충격·행동 제어·피격 표현을 독립 판정하고 타격감 가이드의 공통 피격 계약을 적용한다. 작은 충격·단순 피격 연출만으로 공격을 취소하거나 무한 경직을 만들지 않으며, 강인함·행동 단계·중단 조건·재경직 보호를 병종/행동 설정으로 정의한다. 위반 판별: HP 피해나 시각 흔들림이 곧 행동 취소이고, 물리 충격 크기·행동 단계와 무관하게 공격을 중단하거나 재경직 상한이 없다.
@@ -581,6 +599,8 @@ unit.onDied.on(vfxSystem.handle);
 - 구체 용어, 4개 책임의 데이터 흐름, 행동 단계, 무한 경직 방지, 멀티/롤백 및 검수 기준의 원본은 [타격감 종합 가이드 · 공통 피격 계약](impact-feel.html#impact-control)이다. 수치와 면역 범위는 게임별로 정하되 네 책임을 합치지 않는다.
 - 물리적 충격을 받는 몸이 곧 행동 불능인 것은 아니다. 약한 충격은 밀리면서 공격을 계속할 수 있고, 실제 사거리·표적·시야 조건이 깨진 경우는 정상적인 공격 실패로 구분한다.
 - HP/방어, 질량/넉백 저항, 강인함/슈퍼아머/CC 저항, 표현 시계는 각각 하나의 상태 소유자를 갖는다. 권위 판정은 정수 tick·고정 소수점 등의 결정론적 규칙을 쓰며, 국소 연출은 별도의 표현 시계에서 실행한다.
+
+<a name="confirmed-snapshots"></a><!-- bloom-anchor -->
 
 ### 롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다 {#confirmed-snapshots}
 
@@ -600,6 +620,8 @@ GameKit v0.67.75부터 [중앙 확정형](#star-confirmed-snapshots)과 [P2P 롤
 
 **회귀 판정.** 정상 전진 중 예측과 재실행 중 예측은 모두 `predicted`일 수 있다. 첫 경우에는 정해진 경계에서 임시 캡처가 필요하다. 두 번째는 임시 캡처가 없어야 한다. 어댑터의 실제 캡처·복원 호출, 승격 경계, 최초 불일치 틱과 재실행 범위를 한 줄씩 대조한다. 손상된 임시본을 폐기하고 같은 틱에서 올바른 확정본을 보충할 수 있으므로 틱 번호만으로 중복을 판정하지 않는다. 속도·부하 비교는 [최적화 절차](#snapshot-interval-study)에 따라 별도로 실행한다.
 
+<a name="star-confirmed-snapshots"></a><!-- bloom-anchor -->
+
 #### 중앙 확정형 · 로컬 복원과 합류의 확정 기준 공유 {#star-confirmed-snapshots}
 
 GameKit `multiplayer`의 `StarRollbackReplica`에서 바이트와 그래프 모두 `rollback.confirmedSnapshotIntervalTicks`를 생략하면 `min(3, inputLimits.maxBufferedTicks)`다. 선택 사항인 `rollback.checksumIntervalTicks`는 N의 양의 정수배여야 한다. `windowTicks`는 예측 거리이고 N은 정상 전진에서 캡처할 절대 경계의 간격이다. 확정본과 예측 창에 남아 있는 임시본의 메모리를 함께 계산한다.
@@ -617,6 +639,8 @@ GameKit `multiplayer`의 `StarRollbackReplica`에서 바이트와 그래프 모�
 
 [멀티플레이 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md) · [구현](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/star-rollback.js) · [고정 시나리오](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/tests/star-rollback.e2e.mjs)
 
+<a name="p2p-confirmed-snapshots"></a><!-- bloom-anchor -->
+
 #### P2P 롤백 · 확정된 공통 보관점에서 검증과 복구 {#p2p-confirmed-snapshots}
 
 `rollback` 모듈의 `createSession`·`createRoomSession`에서 `profile.mode === 'rollback'`이면 B-2를 쓴다. `profile.confirmedSnapshotIntervalTicks`의 기본값은 `min(3, stateHistorySize)` 이하에서 `checksumInterval`을 나누어떨어지게 하는 가장 큰 양의 정수다. 예를 들어 이력 크기가 충분하고 체크섬 간격이 8이면 기본값은 2다. 1부터 `stateHistorySize`까지 직접 지정할 수 있다. 모든 피어가 SDK 버전과 두 간격을 맞춘다. `lockstep`에는 이 옵션을 넣지 않는다.
@@ -628,9 +652,13 @@ GameKit `multiplayer`의 `StarRollbackReplica`에서 바이트와 그래프 모�
 
 [GameKit P2P 사용 예제](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md) · [복구 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md) · [저장·복구 고정 시나리오](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/tests/confirmed-interval.e2e.mjs)
 
+<a name="p1"></a><!-- bloom-anchor -->
+
 ## P1 — 자주 발생하는 개발 작업 {#p1}
 
 기능을 추가하거나 버그를 고칠 때 반복적으로 마주치는 규칙들이다. 구조 전체를 뒤엎을 정도는 아니어도, 지키지 않으면 매 수정의 비용이 커진다.
+
+<a name="cqs"></a><!-- bloom-anchor -->
 
 ### 읽기와 쓰기를 분리 {#cqs}
 
@@ -661,6 +689,8 @@ refreshBuffs() {
 }
 ```
 
+<a name="encapsulation"></a><!-- bloom-anchor -->
+
 ### 내부 자료구조를 외부에서 직접 만지지 않기 {#encapsulation}
 
 - [DEV-009][P1] **Encapsulation** — 외부에서 다른 객체의 내부 자료구조를 직접 조작하지 않고 의미 있는 메서드를 거친다. 위반 판별: 다른 객체의 Map/Array 필드를 외부에서 직접 add/delete한다.
@@ -681,6 +711,8 @@ combat.units.delete(id);
 combat.removeUnit(id);
 ```
 
+<a name="semantic"></a><!-- bloom-anchor -->
+
 ### 구현 방법이 아니라 의미를 API로 표현 {#semantic}
 
 - [DEV-010][P1] **Semantic API · Intention-Revealing Name** — API 이름은 구현 방법이 아니라 도메인 의미를 나타낸다. 위반 판별: 함수 이름에 자료구조나 알고리즘 단계(updateArrayAndCalculate…)가 들어 있다.
@@ -700,6 +732,8 @@ updateArrayAndCalculateValue(...)
 ```text
 applyDamage(target, payload)
 ```
+
+<a name="locality"></a><!-- bloom-anchor -->
 
 ### 기능 하나의 변경은 가능한 적은 위치에서 끝내기 {#locality}
 
@@ -733,6 +767,8 @@ abilities.register(
 );
 ```
 
+<a name="srp"></a><!-- bloom-anchor -->
+
 ### 변경 이유가 다른 코드는 분리 {#srp}
 
 - [DEV-012][P1] **SRP · High Cohesion / Low Coupling** — 변경 이유가 다른 코드(판정·VFX·사운드·네트워크)는 한 함수에 섞지 않고 각자 책임에서 반응한다. 위반 판별: 한 함수가 게임 판정과 표현·전송 호출을 함께 가진다.
@@ -762,6 +798,8 @@ attack() {
 // VFX/Sound/Network는
 // 각자 자기 책임에서 반응
 ```
+
+<a name="data-driven"></a><!-- bloom-anchor -->
 
 ### Behavior는 코드, Parameters는 데이터 {#data-driven}
 
@@ -807,6 +845,8 @@ const config = {
 };
 ```
 
+<a name="lifecycle"></a><!-- bloom-anchor -->
+
 ### 생성·활성·종료·정리를 명확히 {#lifecycle}
 
 - [DEV-014][P1] **Lifecycle · Dispose Pattern** — 객체·효과는 생성·활성·종료·정리 단계를 명시하고, dispose에서 타이머·구독·registry 참조를 모두 해제한다. 위반 판별: active=false만 바꾸고 구독·타이머가 남아 있다.
@@ -830,6 +870,8 @@ effect.dispose();
 // signal unsubscribe
 // registry 제거
 ```
+
+<a name="exception"></a><!-- bloom-anchor -->
 
 ### 예외는 원본 그대로 올린다 {#exception}
 
@@ -872,6 +914,8 @@ onEvent(event) {
 ```
 
 `cause`로 원본을 붙여 감싸는 것도 같은 규칙으로 막는다. 감싼 스택이 로그의 맨 앞에 오기 때문이다. 사례: 도장깨기 경기 중 단계 예외가 `Error: fatal`로 감싸져 원인을 알 수 없었다(bloom-takraw v0.15.9에서 감싸기를 제거).
+
+<a name="preload"></a><!-- bloom-anchor -->
 
 ### 플레이 중 처음 쓰는 순간에 로드하지 않는다 {#preload}
 
@@ -927,6 +971,8 @@ onFirstContact() {
 
 사례: bloom-takraw 0.17.4에서 화면 왜곡 쇼크웨이브 후처리 패스를 넣으면서 그 셰이더가 경기 중 첫 접촉 때 처음 컴파일되게 두었고, 성능은 평균 프레임 시간만 재서 첫 사용 프레임은 보지 않은 채 통과시켰다. 이후 휴대폰에서 렉이 제보됐다. 원인은 조사 중이며 이 컴파일이 주원인인지는 아직 확정되지 않았다.
 
+<a name="draw-call-visibility"></a><!-- bloom-anchor -->
+
 ### 렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다 {#draw-call-visibility}
 
 - [DEV-033][P1] **Draw Call Visibility · Submission Count First** — 실행 중인 게임에서 프레임당 렌더 제출량(드로우콜 수, 가능하면 셰이더 프로그램 수·텍스처 수·삼각형 수)을 디버그 수단으로 언제든 읽을 수 있게 유지한다. 새 재질·메시·입자·후처리·UI 레이어나 배칭 조건처럼 렌더 경로에 영향을 주는 변경은 새 물체가 어느 묶음(인스턴스·병합·배치)에 들어가고 왜 드로우콜이 늘지 않는지(또는 얼마나 느는지)를 코드로 PR 본문에 적는다. 같은 진단 수단으로 대표 장면의 전후 값을 한 번 읽을 수 있을 때만 덧붙이고 의무는 아니며, 반복 측정·분포·프레임 시간·전용 하네스는 요청받았을 때만 한다. 정적 분석으로 판단이 안 되면 먼저 그렇게 말하고 동의를 받는다. 보고에는 "코드로 판단, 미측정"과 "측정함"을 구분해 적는다. 성능 문제를 조사할 때는 원인을 추측하기 전에 제출량을 먼저 읽고 개편 전 값과 비교한다. 드로우콜을 줄이는 구현은 공통 모듈(bloom-gamekit)의 수단을 쓰고 게임마다 새로 만들지 않는다. 위반 판별: 실행 중인 게임에서 드로우콜 수를 읽을 방법이 없거나, 렌더 변경 PR에 묶음 위치·증감의 코드 근거가 없거나, 성능 문제 보고에 제출량 수치 없이 원인이 단정돼 있다.
@@ -969,6 +1015,8 @@ onFirstContact() {
 이 확인에서 드로우콜 수 상한을 영구 시험이나 합격 기준으로 넣지 않는다. 게임의 영구 회귀 시험은 고정 시나리오 E2E만 두고([PM-009](project-management.md#verification-policy)), 성능 수치를 재는 로직은 머지 전 검사에 넣지 않는다([PM-014](project-management.md#verification-policy)). 기능 검증과 성능 검증을 구분하는 이유는 [AI-012](ai-development.md#simulation-cadence)와 같다.
 
 사례: bloom-takraw 0.17.4에서 화면 왜곡 후처리 패스(풀스크린 패스 1회)를 포함한 이펙트 개편을 넣은 뒤 휴대폰에서 렉이 제보됐고, 원인은 조사 중이다. 드로우콜이 원인이라는 근거는 없다. 다만 조사 시점의 main에서 게임 안에서 `renderer.info`를 읽는 화면이 없어, 개편 전후의 제출량을 같은 장면에서 맞대 볼 수 없었다. 제출량을 읽을 수 없으면 이런 제보에서 첫 단계인 범위 좁히기부터 추측에 의존하게 된다.
+
+<a name="count-independent-draw-calls"></a><!-- bloom-anchor -->
 
 ### 드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다 {#count-independent-draw-calls}
 
@@ -1025,6 +1073,8 @@ onFirstContact() {
 
 사례: budmori-io `docs/performance-diagnostics.md`의 기록에서 `orderedMeshQuads`를 켜기 전후 드로우콜 평균이 밀 882마리 장면에서 1765 → 17, 혼합 1,000마리 장면에서 608 → 18이 됐다. Chromium·SwiftShader(소프트웨어 GPU)의 한 환경에서 잰 값이고, 같은 기록에서 GPU 시간은 이 환경에서 크게 줄지 않았다.
 
+<a name="time-in-ms"></a><!-- bloom-anchor -->
+
 ### 시간은 ms로 적고 틱 수는 한 곳에서만 정한다 {#time-in-ms}
 
 - [DEV-035][P1] **Time in Milliseconds · Tick Rate Is One Knob** — 시간의 뜻을 가진 값(지속·주기·지연·창·쿨다운·유지 시간)은 틱·프레임 개수가 아니라 ms로 적고 이름 끝에 `Ms`를 붙인다([DEV-020](#hierarchical-naming)). 시뮬레이션 틱 수는 설정 한 곳에서만 정하고, ms 값을 틱 개수로 반올림하지 않고 경과 시간을 정수 단위로 쌓아 나머지를 이월한다. 이 누적·이월·경계 올림은 계산 자리마다 직접 구현하지 않고 공통 도우미(GameKit `deterministic`의 `tickTime`, GameKit을 쓰지 않는 코드는 같은 규칙의 도우미 하나를 한 곳에 둔다)를 쓴다. `1/60`·`60`·"N틱마다"·"N프레임 동안"처럼 틱 수를 전제한 리터럴을 코드에 쓰지 않고, 스텝마다 곱하는 감쇠·보간 계수는 dt로 계산한다. 틱 번호 자체가 뜻인 값(롤백 틱 인덱스, 리플레이의 틱 위치, 결정론 재현용 장면 파라미터 `tick=`)과 프로토콜이 틱 단위로 정한 필드는 예외다. 위반 판별: 누적·환산 코드를 계산 자리마다 따로 구현한 곳이 있거나, 틱 수 설정 하나만 바꿨을 때 지속·주기·지연의 실제 시간이 달라지는 곳이 있거나, 시간 값을 틱·프레임 개수로 적은 설정이 있거나, ms 값을 틱 개수로 반올림해 쓰는 곳이 있다(경계 예외 제외).
@@ -1065,6 +1115,8 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 **확인 방법.** 코드 근거로 한다. 시간 값을 담은 설정 이름이 `Ms`로 끝나는지, `1/60`·`60`·`Ticks`·`Frames` 리터럴이 경계 환산 밖에 없는지, `Math.round`·`Math.floor`로 ms를 틱 개수로 바꾸는 곳이 없는지 검색하고, 누적·환산을 직접 구현한 곳이 없는지(`+= 1000`, `* tickRate`, `% Math.round(`, `Math.ceil(.*tickRate` 검색), 주기 판정의 누적값이 정수이며 스냅샷·상태 해시에 들어 있는지, 틱 수 설정이 한 곳인지 본다. 틱 수를 바꾸는 PR은 바뀐 줄이 설정 한 줄뿐이라는 점을 PR에 적는다. 실제 시간이 유지되는지의 반복 측정은 요청받았을 때만 한다. 논리 틱과 물리 하위 단계의 주기 소유는 [AI-012](ai-development.md#simulation-cadence)를 따른다.
 
 사례: bloom-takraw에서 시뮬레이션 틱을 60에서 20으로 낮추려 했으나 AI 판단 주기(4틱마다)·짧은 점프 유지(1틱)·온라인 롤백 창(24틱)·하이라이트 길이·따라잡기 한도가 틱 개수로 적혀 있고 물리에 `1/60` 리터럴이 있어 설정 한 줄 변경이 되지 않았다.
+
+<a name="performance-optimization-loop"></a><!-- bloom-anchor -->
 
 ### 성능 최적화 루프 {#performance-optimization-loop}
 
@@ -1169,6 +1221,8 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 **동작 검증**은 통과·실패·미실행으로 기록한다. 롤백 전투의 경우 동일 확정 틱의 상태 일치, 늦은 대시의 요청 틱 처리, 재접속, 로컬 폴백, 보상 1회 저장 중 변경이 닿는 시나리오를 확인한다.
 
+<a name="snapshot-interval-study"></a><!-- bloom-anchor -->
+
 #### 소울모리 v0.16.1 저장 간격 비교 · B-2 도입 전 기록 {#snapshot-interval-study}
 
 **현행 검증.** [DEV-038](#confirmed-snapshots)의 일치·불일치 사례부터 대조한다. 정상 전진에서 임시본을 캡처한 틱과 승격한 틱을 구분한다. 입력이 일치했는데 저장을 위해 되감거나, 실제 보정 때 임시본을 다시 만들거나, 한 번에 확정본을 여러 번 보충하면 회귀다. [알고리즘 A042·A046·A048·A050](../algorithms/index.html#catalog)
@@ -1191,6 +1245,8 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 **다른 원인도 분리한다.** [소울모리 v0.15.3의 11초 지연](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L625)은 첫 구조 범위 표시의 GPU 래스터 작업과 겹쳤다. 타원을 숨기면 사라졌고 로딩 중 실제 표시를 미리 그린 두 실행에서도 재현되지 않았다. 메인 스레드 GC와 겹친 시간, 렌더 작업, 콜백 외부 공백을 따로 기록한다.
 
+<a name="frame-pacing-diagnosis"></a><!-- bloom-anchor -->
+
 #### 화면이 주기적으로 끊길 때 {#frame-pacing-diagnosis}
 
 전투가 10 TPS면 틱 간격은 100ms다. 60 FPS 화면은 그 사이에 약 여섯 번 갱신해야 한다. 한 스레드에서 10ms짜리 전투 계산과 10ms짜리 그리기가 연달아 실행되면 각각은 짧아도 그 프레임의 16.67ms 예산을 넘는다. 먼저 **어떤 프레임에서 기다렸는지** 구분한다.
@@ -1200,6 +1256,8 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 3. **부하를 바꿔 원인을 좁힌다.** 확대와 축소, 소수와 대규모, 고정 장면과 진행 중인 전투를 짝지어 본다. 드로우 콜이 그대로여도 정점·업로드·병력별 준비 시간이 늘 수 있다. FPS 제한은 같은 장면에서 간격 분포와 CPU 사용 시간을 함께 비교한다.
 4. **분산한 비용의 행선지를 확인한다.** 동일 시드와 입력에서 기존·후보·후보·기존 순으로 틱마다 전환한 뒤 다음 실행에서 순서를 뒤집는다. 같은 틱까지 두 방식의 전투 상태가 일치할 때만 이 방법을 쓴다. 해당 틱부터 다음 틱 직전까지의 모든 프레임을 포함한다. 이월한 작업이 다음 구간에 영향을 줄 수 있어 독립 실행도 대조한다.
 5. **증상별로 판단한다.** 긴 멈춤이 문제라면 50ms 초과율과 함께 25ms 초과율·중앙값·p95·최대값을 본다. 기준은 게임의 목표와 증상에 맞춘다. HUD가 전투 상태를 따라가는지, 입력을 같은 시점에 다루는지, 병력·투사체·효과가 같은 표시 시각을 읽는지 확인한다. 실제 플레이 체감은 어느 쪽 화면에서 관찰했는지 기록한다.
+
+<a name="rally-frame-pacing"></a><!-- bloom-anchor -->
 
 #### 쌀콩팡 1대1 최적화 사례 {#rally-frame-pacing}
 
@@ -1230,9 +1288,13 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 공개 매칭 2분 36초 한 경기에서 상대 플레이어는 끊김을 느끼지 못했다고 답했다. 측정한 쪽의 rAF 간격 18,006개는 p95 8.4ms, p99 16.7ms, 최대 116.7ms였다. 상대 화면의 프레임 시간과 모바일 실기기 성능은 미측정이다. 이 수치와 앞 표의 렌더 종료 간격은 직접 비교하지 않는다.
 
+<a name="p2"></a><!-- bloom-anchor -->
+
 ## P2 — 방치하면 쌓이는 구조 부채 {#p2}
 
 당장 기능을 막지는 않지만, 계속 누적되면 코드를 읽고 바꾸는 비용이 빠르게 증가한다. 주기적으로 정리한다.
+
+<a name="dead"></a><!-- bloom-anchor -->
 
 ### 사용하지 않는 코드·설정·필드 제거 {#dead}
 
@@ -1255,6 +1317,8 @@ oldRecoveryMode = true;
 // 다시 필요할 때 현재 구조로 구현.
 ```
 
+<a name="legacy"></a><!-- bloom-anchor -->
+
 ### 이관 완료 후 구 구현을 fallback으로 남기지 않기 {#legacy}
 
 이관 완료 및 구 구현 fallback의 제거 기준은 [PM-004](project-management.md#migration)가 소유한다. 아래는 코드에서 그 정책을 적용하는 예시다.
@@ -1276,6 +1340,8 @@ newSystem();
 // 이관 검증 후 legacy 제거
 ```
 
+<a name="dry"></a><!-- bloom-anchor -->
+
 ### 코드 모양보다 지식의 중복 제거 {#dry}
 
 - [DEV-017][P2] **DRY** — 공통화 여부는 코드 모양이 아니라 변경해야 하는 지식의 동일성으로 판단한다. 같은 지식의 중복 금지는 [DEV-001](#ownership)을 따르고, 서로 독립적으로 바뀌는 지식은 코드 모양이 같다는 이유만으로 합치지 않는다. 위반 판별: 서로 다른 규칙을 형태가 같다는 이유만으로 한 구현에 결합했다.
@@ -1296,6 +1362,8 @@ newSystem();
 ```text
 damageResolver.applyArmor(...)
 ```
+
+<a name="yagni"></a><!-- bloom-anchor -->
 
 ### 미래를 예상한 추상화를 먼저 만들지 않기 {#yagni}
 
@@ -1324,6 +1392,8 @@ class PoisonEffect {
 // 실제 반복이 생길 때 공통화
 ```
 
+<a name="language"></a><!-- bloom-anchor -->
+
 ### 같은 개념에는 같은 이름 {#language}
 
 - [DEV-019][P2] **Ubiquitous Language** — 같은 개념에는 코드 전체에서 같은 이름을 쓴다. 위반 판별: 같은 뜻의 필드가 attackDelay/fireDelay/cooldown처럼 서로 다른 이름으로 존재한다.
@@ -1347,6 +1417,8 @@ cooldown
 ```text
 attackCooldownMs
 ```
+
+<a name="hierarchical-naming"></a><!-- bloom-anchor -->
 
 ### 긴 접두어 변수보다 의미 단위 계층으로 상태를 묶는다 {#hierarchical-naming}
 
@@ -1459,6 +1531,8 @@ Weapon.reload.leftMs
 > 같은 기능의 상태가 함께 생성·변경·삭제된다 → 같은 namespace에 묶기.
 > 서로 다른 owner의 상태라면 같은 namespace에 억지로 넣지 않기.
 
+<a name="abstraction"></a><!-- bloom-anchor -->
+
 ### 한 함수에서는 같은 추상화 수준 유지 {#abstraction}
 
 - [DEV-021][P2] **Single Level of Abstraction** — 한 함수 안에서는 같은 추상화 수준의 호출만 둔다. 위반 판별: 도메인 단계 호출 사이에 저수준 API(gl.bindBuffer 등) 호출이 섞여 있다.
@@ -1485,6 +1559,8 @@ updateCombat() {
 }
 ```
 
+<a name="replace"></a><!-- bloom-anchor -->
+
 ### 특수 케이스가 반복되면 구조를 교체 {#replace}
 
 - [DEV-022][P2] **Replace, Don't Layer · Refactor for Changeability** — 특수 케이스 분기가 반복되면 분기를 덧대지 않고 공통 capability/contract로 구조를 교체한다. 위반 판별: 같은 함수에 특수 케이스 else-if가 4개 이상이다.
@@ -1507,6 +1583,8 @@ else if (specialD) ...
 // 공통 capability/contract를 추출
 ```
 
+<a name="js-mixin"></a><!-- bloom-anchor -->
+
 ## JavaScript Mixin 구현 규약 {#js-mixin}
 
 일반 원칙과 달리 이 섹션은 JavaScript에서 실제로 사용할 Mixin 형태를 구체화한다. 구현은 표준 JavaScript의 **Subclass Factory** 패턴을 기반으로 하고, 프로젝트에서는 읽기 쉬운 `mixin(...)` 헬퍼 하나만 공개한다.
@@ -1514,6 +1592,8 @@ else if (specialD) ...
 > **핵심 공식**
 > `Mixin = Base Class → Base를 extends한 Subclass를 반환하는 함수`
 > Mixin끼리도 조합할 수 있고, 조합된 결과 역시 다시 Mixin으로 사용한다.
+
+<a name="mixin-base"></a><!-- bloom-anchor -->
 
 ### 별도 Mixin 전용 Base를 만들지 않는다 {#mixin-base}
 
@@ -1544,6 +1624,8 @@ const Position = Base =>
   };
 ```
 Mixin은 어떤 기존 Base Class에도 적용 가능하다.
+
+<a name="mixin-helper"></a><!-- bloom-anchor -->
 
 ### 공개 조합 API는 mixin(...) 하나로 통일 {#mixin-helper}
 
@@ -1629,6 +1711,8 @@ class Crate extends mixin(
 ```
 `LinearPhysics`가 이미 `Position`을 포함하므로 최종 사용자는 prerequisite를 반복해서 적지 않는다.
 
+<a name="mixin-requirements"></a><!-- bloom-anchor -->
+
 ### 구현 시 지켜야 할 최소 규칙 {#mixin-requirements}
 
 - [DEV-025][-] **Mixin Requirements · Dedupe · Super Chain** — Mixin constructor는 `super(...args)`로 인자를 그대로 전달하고, 같은 Mixin은 함수 identity 기준으로 한 번만 적용하며, 조합으로 해결되지 않는 Host 필드·메서드 요구만 Requires.*로 검증하고, 같은 public method를 우연히 덮어쓰지 않는다. 위반 판별: Base constructor 시그니처를 가정하거나, 같은 Mixin이 두 번 적용되거나, super 체인 없이 메서드를 덮어쓴다.
@@ -1667,6 +1751,8 @@ class Projectile extends mixin(
   LinearPhysics
 ) {}
 ```
+
+<a name="mixin-examples"></a><!-- bloom-anchor -->
 
 ### 실제 분리 기준 {#mixin-examples}
 
@@ -1730,6 +1816,8 @@ class Crate extends mixin(
 
 프로젝트의 `mixin(Base, ...Mixins)` 문법은 위 Subclass Factory 패턴을 더 읽기 쉽게 사용하기 위한 얇은 조합 helper이며, JavaScript 자체의 별도 언어 기능은 아니다.
 
+<a name="code-formatting"></a><!-- bloom-anchor -->
+
 ## 코드 포맷팅과 정적 검사 {#code-formatting}
 
 이 규약은 모든 BLOOM 게임 저장소에 공통 적용한다. **원본 무빌드 배포 정책은 유지한다.** 실제 설정의 복사 가능한 기준본은 [code-quality 템플릿](../examples/code-quality/README.md)에 둔다. [공통 BLOOM 린트](../tools/bloom-lint/README.md)는 규칙 ID별 자동 검사·활성 범위·한계의 연결 원본이다. 반복 위반은 정적 판별이 가능한 경우 공통 린트로 자산화하되, 의미·실행 계약의 검수는 대체하지 않는다.
@@ -1746,6 +1834,8 @@ class Crate extends mixin(
 - 별도 GLSL·WGSL, minified 파일, 자동 생성 자산과 외부 소스는 제외한다. 셰이더가 HTML/JS 안에 있으면 가능한 최소 영역만 ignore한다.
 - 변경 파일의 **파일 전체**를 포맷팅한다. 전체 레거시 저장소의 일괄 포맷팅은 별도 작업이다.
 - CI는 PR 변경 파일만 검사하며 ESLint warning은 통과한다. 검사 도구는 개발 전용으로만 설치하고 게임 빌드·런타임에 추가하지 않는다.
+
+<a name="review"></a><!-- bloom-anchor -->
 
 ## 빠른 리뷰 순서 {#review}
 

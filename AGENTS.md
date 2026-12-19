@@ -11,6 +11,8 @@ footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입
 > [!NOTE] **이 문서 사용법**
 > 이 파일은 BLOOM 저장소들의 에이전트 진입 문서다. 작업 시작 시 전체를 읽는다. 규칙 1개는 `- [ID][우선순위] **통용 용어** — 조건→행동. 위반 판별: …` 1줄이고, 용어 정의·이유·예시·사례는 끝의 [상세] 링크가 가리키는 절에 있다. 규칙 위반과 적용을 보고할 때는 ID로 지정한다(예: `DEV-001 위반`). 이 파일은 생성물이다. 규칙의 문장·우선순위는 상세 원본에서만 고치고, 진입 순서·안내는 `tools/agents-template.md.in`에서 고친다. `python3 tools/build-rules.py`로 진입 문서와 위키를 함께 갱신한다. CI는 누락·중복·생성물 차이를 차단한다. 우선순위 `P0/P1/P2`는 구조 규칙의 나중 수정 비용 순서이고, `-`는 우선순위가 없는 규칙이다. 장 순서가 읽는 순서다.
 
+<a name="contents"></a><!-- bloom-anchor -->
+
 ## 목차 {#contents}
 
 - [대전제](#terminology) · [완료 조건](#done) · [건틀렛 루프](#gauntlet) · [스텝백 루프](#step-back) · [소통 포맷](#media)
@@ -19,11 +21,15 @@ footer: BLOOM Reference · 진입 문서. 규칙 원본은 상세 문서, 진입
 
 목차는 탐색을 돕는다. 이 진입 문서는 작업 시작 시 전체를 읽고, 상황별 상세 자료는 해당할 때 읽는다.
 
+<a name="terminology"></a><!-- bloom-anchor -->
+
 ## 대전제 {#terminology}
 
 모든 규칙·문서 작성에 먼저 적용한다. 원본: [AI 개발 규칙 · 대전제](rules/ai-development.md#terminology).
 
 - [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서를 쓸 때 사용자가 설명한 내용과 같은 뜻을 가진 통용 용어나 해시태그(SSOT, KISS, MECE, YAGNI 등)가 있으면 그 용어를 규칙 줄 앞에 함께 적는다. 용어가 뜻을 전부 덮지 못하면 용어 뒤에 차이를 한 절로 적는다. 위반 판별: 같은 뜻의 통용 용어가 있는데 규칙에 용어가 없거나, 뜻이 다른 용어를 붙였다. [상세](rules/ai-development.md#terminology)
+
+<a name="done"></a><!-- bloom-anchor -->
 
 ## 완료 조건 {#done}
 
@@ -37,11 +43,15 @@ AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽
 
 **실행 환경 예외(기본 절차 아님):** GPT 등 기본 대화형 모델의 현재 세션에서 로컬 브라우저·WebGL 실행이 막히고, 기존 실행 환경이나 위임으로 해결할 수 없을 때만 [원격 WebGL 검수 폴백](rules/ai-development.md#remote-webgl-fallback)을 사용한다. GitHub Actions 등 가용한 원격 검수 환경에서 같은 장면을 실행해 실제 관찰물을 회수한다. 평소 개발·CI·배포 경로를 이 방식으로 바꾸지 않는다.
 
+<a name="gauntlet"></a><!-- bloom-anchor -->
+
 ## 건틀렛 루프 · 명시 요청 시 고우선위 적용 {#gauntlet}
 
 사용자가 실제 경쟁작과 A/B 비교, 독립 평가, 통과할 때까지의 반복 개발을 요청한 경우 **구현 전에 [건틀렛 루프 규칙](rules/gauntlet-loop.md) 전체를 읽는다.** 최초 요청이 타겟 선정뿐이면 선정까지 진행하고 개발로 넘겨짚지 않는다. 결과가 실제로 검증되지 않았다면 완료라고 선언하지 않는다. 원본: [건틀렛 루프 · 독립 평가 기반 반복 개선](rules/gauntlet-loop.md#scope).
 
 - [AI-025][-] **Independent Critic · Blind A/B** — 사용자가 건틀렛 루프나 실재 경쟁작 기준의 반복 개선을 요청하면 실제 비교 가능한 기준을 고정하고, 구현 담당과 분리된 새 컨텍스트의 평가자가 실제 산출물을 블라인드 비교하도록 하며, 사용자 지정 평가 항목을 모두 통과할 때까지 증거 기반으로 개선한다. 평가자를 호출하지 못했거나 근거가 없으면 미통과·차단으로 기록하고 자체 평가를 독립 심사로 대체하지 않는다. 위반 판별: 개발자가 스스로 A/B 승리를 판정하거나, 실제 비교물·독립 평가·항목별 결과 없이 성공을 보고했다. [상세](rules/gauntlet-loop.md#scope)
+
+<a name="step-back"></a><!-- bloom-anchor -->
 
 ## 스텝백 루프 · 명시 호출 시 적용 {#step-back}
 
@@ -49,11 +59,15 @@ AI가 "완료"라고 보고할 수 있는 조건. 작업 순서보다 먼저 읽
 
 - [AI-027][-] **Step-Back Loop · First Principles** — 사용자가 스텝백 루프를 명시적으로 요청하면 사용자 원문·교정 이력과 실제 작업을 대조해 의도를 복원하고 사용자와 정합한 뒤, 외부 조사·목표 재검토·To-Be 설계·복잡성 검토·메트릭과 격리 실험으로 근거를 확보해 번호가 붙은 우선순위별 개선안을 제안한다. 개선 결정 및 실제 적용은 사용자에게 맡긴다. 위반 판별: 의도 정합·외부 조사·실증 없이 결론을 단정하거나, 제안의 우선순위·번호가 없거나, 명시적 승인 없이 개선을 적용·머지했다. [상세](rules/step-back-loop.md#scope)
 
+<a name="media"></a><!-- bloom-anchor -->
+
 ## 소통 포맷 {#media}
 
 보고·문서·기획을 쓸 때 내용 유형에 맞는 매체를 고른다. 유형별 표는 원본: [AI 개발 규칙 · 소통 포맷](rules/ai-development.md#media).
 
 - [AI-018][-] **Cognitive Fit · Media Richness · Executable Specification** — 소통 포맷은 내용 유형에 맞춘다: 느낌·방향처럼 해석이 갈리는 것일수록 풍부한 매체(무드보드·참고 작품·이미지)로, 규칙·계약·설정·API처럼 확정된 것일수록 간결한 매체(코드·스키마·실행 가능한 목업 그대로 + 의도·제약 1~2줄)로 한다. 시각 결과는 이미지, 시간에 따른 변화는 스토리보드·키프레임·영상과 상태 다이어그램, 구조·관계는 코드로 그린 다이어그램, 개별 값 조회는 표, 패턴·추세는 차트, 절차는 번호 목록이다. 한 메시지에 여러 유형이 있으면 유형마다 나눠 쓴다. 위반 판별: 코드로 적을 수 있는 규칙·계약을 산문으로 적었거나, 시각 결과·구조·느낌을 문단으로만 설명했다. [상세](rules/ai-development.md#media)
+
+<a name="ai"></a><!-- bloom-anchor -->
 
 ## 작업 순서 {#ai}
 
@@ -80,6 +94,8 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 - [AI-011][-] **Dirty Flag · Debounce(maxWait) · Profile Before Optimizing** — 자동 저장은 지속 상태의 revision/dirty가 바뀔 때만 묶어서(maxWait 상한 포함) 하고, 직렬화·검증과 전체 복원을 분리하며, 큰 직렬화와 동기 I/O를 렌더 경로에서 호출하지 않는다. 저장 병목 조사·최적화에서는 비용을 별도 실측한다([PM-014](rules/project-management.md#verification-policy)). 위반 판별: 프레임 함수에서 변경 확인 없이 전체 스냅샷 직렬화나 localStorage.setItem을 호출한다. [상세](rules/ai-development.md#autosave)
 - [AI-012][-] **Fixed Timestep / Sub-stepping · Functional ≠ Non-functional** — 논리 틱은 총 dt로 1회 갱신하고 이동·충돌처럼 세분화가 필요한 작업만 물리 하위 단계로 반복하며, 빈도 × 대상 수 × 중첩으로 총량을 계산하고 기존 진단으로 실제 호출 횟수를 읽을 수 있으면 확인하며 미측정은 구분한다. 시간·부하 등 성능 측정은 성능 문제 조사나 요청받은 최적화에서 별도로 수행한다([PM-014](rules/project-management.md#verification-policy)). 기능 E2E 통과를 성능 근거로 쓰지 않는다. 위반 판별: AI·생성/소멸·전체 인덱스 재구축이 물리 하위 단계 횟수만큼 반복된다. [상세](rules/ai-development.md#simulation-cadence)
 - [AI-019][-] **Prior Art(내부) · Algorithm Reference First · Write Back** — 성능·최적화 작업(공간 인덱스·충돌·렌더 제출·캐시·스냅샷·스케줄링)을 시작하기 전에 알고리즘 레퍼런스(`algorithms/index.html`)에서 같은 문제의 항목·적용 상태·비교 기록과 그 저장소의 성능 기록 문서를 먼저 읽고 PR에 항목 ID로 인용한다. 기록된 결론과 반대 방향으로 구조를 바꿀 때는 같은 조건에서 후보 수·틱 시간·결과 동등성을 전후 비교해 이기는 근거를 남기고, 채택·기각과 수치를 레퍼런스 항목에 되돌려 적는다. 위반 판별: 최적화 PR에 레퍼런스 항목 인용이 없거나, 레퍼런스 결론과 반대로 구조를 바꾸면서 같은 조건 비교가 없거나, 결과가 레퍼런스에 반영되지 않았다. [상세](rules/ai-development.md#algorithm-reference)
+
+<a name="dev"></a><!-- bloom-anchor -->
 
 ## 구조 규칙 {#dev}
 
@@ -132,6 +148,8 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 - [DEV-025][-] **Mixin Requirements · Dedupe · Super Chain** — Mixin constructor는 `super(...args)`로 인자를 그대로 전달하고, 같은 Mixin은 함수 identity 기준으로 한 번만 적용하며, 조합으로 해결되지 않는 Host 필드·메서드 요구만 Requires.*로 검증하고, 같은 public method를 우연히 덮어쓰지 않는다. 위반 판별: Base constructor 시그니처를 가정하거나, 같은 Mixin이 두 번 적용되거나, super 체인 없이 메서드를 덮어쓴다. [상세](rules/development.md#mixin-requirements)
 - [DEV-026][-] **Mixin Granularity** — Mixin은 실제로 따로 쓰이는 최소 capability 단위로만 나눈다. 위반 판별: 단독 사용처가 없는 Mixin이 있다. [상세](rules/development.md#mixin-examples)
 
+<a name="pm"></a><!-- bloom-anchor -->
+
 ## PR·버전·검증·배포 {#pm}
 
 개발 외 운영 규칙. 원본: [공통 프로젝트 관리 규칙](rules/project-management.md).
@@ -152,6 +170,8 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 - [PM-012][-] **Definition of Done · Docs as Code** — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. [상세](rules/project-management.md#docs)
 - [PM-013][-] **KISS · Minimal Complexity** — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. [상세](rules/project-management.md#complexity)
 
+<a name="formatting"></a><!-- bloom-anchor -->
+
 ## 코드 포맷팅과 정적 검사 {#formatting}
 
 원본: [공통 개발 규칙](rules/development.md#code-formatting). [설정 템플릿](examples/code-quality/README.md). [공통 BLOOM 린트 및 규칙별 자동 검사 범위](tools/bloom-lint/README.md).
@@ -160,6 +180,8 @@ AI 작업의 순서와 판단 기준. 먼저 [작업 권한·승인 경계](rule
 - [DEV-029][-] **ESLint Recommended · Inline Script Coverage** — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다. [상세](rules/development.md#code-formatting)
 - [DEV-030][-] **Incremental Formatting · Changed Files** — 기존 저장소는 수정한 파일부터 해당 파일 전체를 포맷팅하고, PR CI는 변경된 관리 대상 파일의 Prettier 위반과 ESLint error에서 실패한다. warning은 보고만 하고 CI는 소스를 자동 수정하지 않는다. 공통 BLOOM 린트는 소스의 인라인 ESLint 설정으로 우회하지 않고 사유가 명시된 좁은 공용 설정 예외만 검토한다. 위반 판별: 변경하지 않은 기존 파일 때문에 PR을 차단하거나 CI가 임의 커밋을 만들거나 공통 린트를 소스 주석으로 끈다. [상세](rules/development.md#code-formatting)
 - [DEV-031][-] **Generated Artifact Exclusion · Tooling Isolation** — GLSL·WGSL·자동 생성 파일·외부 소스는 포맷터·린터에서 제외하고, HTML/JS 안의 셰이더 영역은 국소 ignore로 보존한다. 검사 도구는 프로젝트별 devDependencies와 lockfile로 고정하고 게임 실행·배포에 빌드를 추가하지 않는다. 위반 판별: 생성 자산이 재포맷되거나 검사 도구가 게임 런타임에 포함된다. [상세](rules/development.md#code-formatting)
+
+<a name="refs"></a><!-- bloom-anchor -->
 
 ## 상황별 레퍼런스 {#refs}
 

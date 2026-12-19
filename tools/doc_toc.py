@@ -23,6 +23,8 @@ MANUAL_TOC = re.compile(
     re.M,
 )
 TRAILING_ATTRS = re.compile(r"\s*\{[^{}]*\}\s*$")
+STABLE_ANCHOR = re.compile(r'^<a name="[a-zA-Z0-9_-]+"></a><!-- bloom-anchor -->\n\n', re.M)
+EXPLICIT_HEADING = re.compile(r"^#{1,6} .+? \{#([a-zA-Z0-9_-]+)\}\s*$")
 
 
 def front_offset(text: str) -> int:
@@ -33,13 +35,30 @@ def front_offset(text: str) -> int:
 
 
 def strip_generated(text: str) -> str:
-    """A generated block is only recognized at the front, not in code examples."""
+    """Strip the front TOC and reserved generated anchor markers."""
     offset = front_offset(text)
     if match := BLOCK.match(text, offset):
-        return text[:offset] + text[match.end():]
+        return STABLE_ANCHOR.sub("", text[:offset] + text[match.end():])
     if text.startswith(BEGIN, offset):
         raise ValueError("생성 목차의 닫는 표시가 없습니다.")
-    return text
+    return STABLE_ANCHOR.sub("", text)
+
+
+def stable_anchors(text: str) -> str:
+    """Expose the existing wiki ID as a GitHub custom anchor (generated, not a second owner)."""
+    lines = []
+    fence = None
+    for line in STABLE_ANCHOR.sub("", text).splitlines(keepends=True):
+        if match := re.match(r"^(`{3,}|~{3,})(.*)$", line):
+            marker, tail = match.groups()
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
+                fence = None
+        elif fence is None and (match := EXPLICIT_HEADING.fullmatch(line.rstrip("\n"))):
+            lines.append(f'<a name="{match[1]}"></a><!-- bloom-anchor -->\n\n')
+        lines.append(line)
+    return "".join(lines)
 
 
 def heading_tree(text: str, *, github: bool) -> list[dict]:
@@ -91,8 +110,8 @@ def source_with_toc(text: str) -> str:
         for h in flatten(heading_tree(body, github=True))
     ):
         line_count -= len(manual[0].splitlines())
-    if line_count < MIN_LINES_REQUIRING_TOC and text == body:
-        return text
+    if line_count < MIN_LINES_REQUIRING_TOC and not BLOCK.match(text, front_offset(text)):
+        return stable_anchors(body)
     headings = [h for h in flatten(heading_tree(body, github=True)) if h["level"] in (2, 3)]
     if not headings:
         raise ValueError("목차를 만들 H2/H3 제목이 없습니다.")
@@ -105,7 +124,7 @@ def source_with_toc(text: str) -> str:
         label = re.sub(r"([\\\[\]])", r"\\\1", label)
         entries.append(f'{"    " * (h["level"] - base)}- [{label}](#{h["id"]})')
     offset = front_offset(body)
-    return body[:offset] + "\n".join((BEGIN, "## 목차", "", *entries, END, "", "")) + body[offset:]
+    return stable_anchors(body[:offset] + "\n".join((BEGIN, "## 목차", "", *entries, END, "", "")) + body[offset:])
 
 
 def check_manual_toc(text: str) -> None:

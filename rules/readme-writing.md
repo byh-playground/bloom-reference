@@ -23,6 +23,8 @@ footer: BLOOM Reference · README 작성 가이드
 - [작성 완료 확인](#작성-완료-확인-checklist)
 <!-- bloom-toc:end -->
 
+<a name="common"></a><!-- bloom-anchor -->
+
 ## 공통 작성 원칙 {#common}
 
 README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 문서다. 프로젝트가 무엇인지, 무엇을 할 수 있는지, 어떻게 시작하는지, 어디서 더 알아볼 수 있는지 현재형으로 전달한다. 개발 진행 일지를 누적하지 않는다. 문서 역할의 원본은 [공통 프로젝트 관리 규칙](project-management.md#docs)이다.
@@ -34,6 +36,8 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 - 실제 상대 경로·접속 링크·실행 명령을 확인한다. 이미 존재하는 문서 색인이나 사용자에게 필요한 API 표를 임의로 없애지 않는다.
 - 원본 설명은 PR·기존 이력 문서 또는 불변 Git 커밋으로 보존한다. README 정리만으로 제품 버전을 올리지 않는다.
 
+<a name="types"></a><!-- bloom-anchor -->
+
 ## 문서 유형별 구성 {#types}
 
 | 유형 | 방문자의 첫 목적 | 핵심 진입 요소 |
@@ -41,6 +45,8 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 | 개발 도구·라이브러리 | 무엇을 가져다 쓸 수 있는가 | 핵심 설계 관점, 모듈/API 색인, 사용 예제 |
 | 게임 | 어떤 게임이고 어떻게 플레이하는가 | 플레이 링크, 실제 플레이 GIF, 주요 특징 |
 | 레퍼런스 | 어떤 지식이 있고 어디서 찾는가 | 핵심 관점, 에이전트 퀵스타트, 주제별 문서 색인 |
+
+<a name="toolkit"></a><!-- bloom-anchor -->
 
 ### 개발 도구·라이브러리 {#toolkit}
 
@@ -52,6 +58,8 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 - 기능마다 사용자가 하고 싶은 일에서 시작하여 모듈 이름, 공개 API, 데모와 적용 사례로 이어지게 한다.
 - 짧고 실제 실행 가능한 import/사용 예제를 제공한다. GameKit처럼 고정 배포 커밋과 해시가 사용 계약인 도구는 해당 방법을 안내한다.
 - 상세 API, 설계 계약, 배포·릴리즈 이력, 성능 및 검증 기록은 모듈 문서와 프로젝트 기술 문서에 연결한다.
+
+<a name="game"></a><!-- bloom-anchor -->
 
 ### 게임 {#game}
 
@@ -71,6 +79,8 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 ![게임 실제 플레이](docs/media/gameplay.gif)
 ```
 
+<a name="reference"></a><!-- bloom-anchor -->
+
 ### 레퍼런스 {#reference}
 
 예: [BLOOM Reference](https://github.com/byh-playground/bloom-reference#readme).
@@ -82,10 +92,14 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 - 규칙, 기획·기술 가이드, 알고리즘, 실험실 등 방문 목적별로 구분한다. 문서 이름·짧은 설명·원본 또는 실행 화면 링크를 제공한다.
 - 자료 수록 날짜, 과거 버전별 추가 설명과 개별 변경 기록은 출처 문서·Git 이력에 남긴다.
 
+<a name="gameplay-gif"></a><!-- bloom-anchor -->
+
 ## 게임 플레이 GIF 제작 {#gameplay-gif}
 
 > [!IMPORTANT] **Static Asset · Manual Generation**
 > 승인한 완성 GIF를 게임 저장소의 `docs/media/gameplay.gif`에 일반 Git 바이너리 파일로 커밋하고 README에서 상대 경로로 참조한다. GIF 생성·재촬영·변환은 수동 작업이다. 매 커밋/푸시/빌드/배포마다 GIF를 재생성하는 CI/CD를 만들거나 기존 CI에 포함하지 않는다.
+
+<a name="capture"></a><!-- bloom-anchor -->
 
 ### 1. 실제 화면을 60 FPS MP4로 촬영 {#capture}
 
@@ -95,6 +109,8 @@ README는 프로젝트의 얼굴이자 외부 방문자가 처음 읽는 진입 
 - 실시간 GPU 캡처가 안정적이지 않으면 기존 시연·검수 진입점의 시계를 1/60초씩 진행시키는 프레임 단위 촬영을 사용한다. 실제 게임 규칙·렌더러를 실행하고, 중복 프레임을 단순 복제해 60 FPS라고 보고하지 않는다. 영상용 시계·프레임 제한 조정은 격리된 촬영 환경에서만 적용한다.
 - 소프트웨어 GPU에서 가상 시간으로 촬영한 60 FPS 영상은 실제 기기의 60 FPS 성능 증거가 아니다. 기존 [원격 검수 폴백](ai-development.md#remote-webgl-fallback)을 따르고 임시 작업을 정식 CI에 편입하지 않는다.
 - MP4는 편집·변환용 작업 원본이다. 특별한 사용자 요청 없이 README용 MP4나 촬영 프레임을 게임 저장소에 함께 커밋하지 않는다.
+
+<a name="convert"></a><!-- bloom-anchor -->
 
 ### 2. MP4를 15~20 FPS GIF로 최적 변환 {#convert}
 
@@ -125,12 +141,16 @@ python /path/to/bloom-reference/tools/mp4-to-gif.py gameplay.mp4 docs/media/game
 
 사례 수치는 승인한 촬영 구간과 FFmpeg 7.1.5 기준이다. 새 촬영이나 인코더 버전에서는 달라질 수 있으므로 실제 결과의 크기와 화면 품질을 다시 확인한다.
 
+<a name="publish"></a><!-- bloom-anchor -->
+
 ### 3. 검토 후 정적 GIF 커밋 {#publish}
 
 - 반복 재생, 프레임 전환, UI 가독성, 이미지 깨짐, 시작/끝 구간과 실제 파일 크기를 확인하고 시안을 사용자에게 보여 준다. 5MB 초과는 명시하고 10MB 초과는 압축 조건 또는 구간을 다시 정한다.
 - 승인한 파일을 `docs/media/gameplay.gif`에 둔다. 날짜·버전으로 파일을 누적하지 않는다. 실행 자산인 `assets/`와 분리하고 런타임 로딩·PWA 캐시 목록에 넣지 않는다.
 - README와 GIF 바이너리를 같은 PR에서 커밋한다. 외부 첨부 서비스·CI artifact·임시 브랜치에 의존하는 링크로 최종 제공하지 않는다. Git에 올라간 GIF의 경로·바이트와 README 상대 링크를 확인한다.
 - 일반적인 README/미디어 변경에 게임 코드·제품 버전·배포 설정을 바꾸지 않는다. 기존 PR 검사를 적용하되 GIF 생성 workflow를 추가하지 않는다.
+
+<a name="checklist"></a><!-- bloom-anchor -->
 
 ## 작성 완료 확인 {#checklist}
 
