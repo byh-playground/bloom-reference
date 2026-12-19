@@ -1389,22 +1389,22 @@
                             href="https://github.com/byh-playground/rally-frontier/blob/main/README.md"
                             target="_blank"
                             rel="noopener noreferrer"
-                            >RALLY 구현·경로 실험 ↗</a
+                            >RALLY 구현·경로 실험 (대표 사례·현재 main) ↗</a
                         ><a
                             href="https://github.com/byh-playground/bloom-gamekit"
                             target="_blank"
                             rel="noopener noreferrer"
-                            >GameKit 공통 SDK ↗</a
+                            >GameKit 공통 SDK (대표 사례·현재 main) ↗</a
                         ><a
                             href="https://github.com/byh-playground/budmori-io/blob/f8f32c899a463f45d5cfde487d33f4d220f8b57b/tests/adaptive-sap-comparison-report.md"
                             target="_blank"
                             rel="noopener noreferrer"
-                            >SAP 비교 보고서(당시 실험) ↗</a
+                            >SAP 비교 보고서 (근거 사례·역사, 당시 실험) ↗</a
                         ><a
                             href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md"
                             target="_blank"
                             rel="noopener noreferrer"
-                            >Rollback 계약 ↗</a
+                            >Rollback 계약 (대표 사례·현재 main) ↗</a
                         ><a
                             href="https://www.redblobgames.com/pathfinding/a-star/introduction.html"
                             target="_blank"
@@ -1437,7 +1437,7 @@
                         함께 비교한다.
                     </div>
                     <p class="small">
-                        작성일: 2026-10-07. 참고 링크는 인터넷 연결 시 열립니다. 문서
+                        작성일: 2026-10-07. 참고 링크는 인터넷 연결 시 열립니다. 소비 게임·GameKit 링크는 대표 사례(현재 main)와 근거 사례(40자 커밋 permalink·PR, 역사)로 구분하며, 항목별 사례 링크가 있는 항목은 항목 안에 따로 표시합니다. 기준은 <a href="../docs/consumer-cases.md">소비 게임 사례 색인</a>을 따릅니다. 문서
                         검색·목차·필터·내용은 외부 라이브러리 없이 오프라인에서 작동합니다.
                     </p>
                 </section>
@@ -2244,6 +2244,7 @@
                     alt: 'Variable Timestep',
                     keywords: 'fixed timestep deterministic game loop',
                     ref: 'gamekit',
+                    case: ['GameKit simloop (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/simloop/README.md'],
                     core: '화면 프레임 길이가 흔들려도 게임 규칙은 일정한 dt로 전진시킨다.',
                     steps: [
                         '논리 틱 간격(예: 100ms)을 고정한다.',
@@ -2318,6 +2319,7 @@
                     alt: 'Server-authoritative State',
                     keywords: 'deterministic simulation lockstep',
                     ref: 'gamekit',
+                    case: ['GameKit deterministic (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/deterministic/README.md'],
                     core: '같은 초기 상태와 입력 순서라면 모든 피어가 같은 최종 상태를 계산하도록 만든다.',
                     steps: [
                         '규칙 실행 순서·시간 간격·난수 시드를 통일한다.',
@@ -2489,6 +2491,7 @@
                     alt: 'Lockstep, Input Delay',
                     keywords: 'rollback netcode resimulation',
                     ref: 'gamekit',
+                    case: ['GameKit rollback (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md'],
                     core: '늦게 도착한 진짜 입력 때문에 어긋난 과거를 복원하고 현재까지 다시 실행한다.',
                     steps: [
                         '원격 입력이 없으면 이전 입력 등 정책에 따라 예측값으로 먼저 실행한다.',
@@ -2635,6 +2638,7 @@
                     alt: '결정론적 Lockstep(A041)',
                     keywords: 'B-2 sparse snapshot checkpoint promotion rollback confirmedSnapshotIntervalTicks 임시본 승격 보충',
                     ref: 'star',
+                    case: ['GameKit rollback 계약 (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md'],
                     core: 'GameKit v0.67.75의 B-2는 간격을 생략해도 항상 같은 저장 경로를 쓴다. star-command 기본값은 min(3, inputLimits.maxBufferedTicks)이며 소울모리는 20 TPS에서 100ms에 해당하는 2틱을 지정한다. P2P 기본값은 A050 참고.',
                     steps: [
                         '시작 상태를 확보한 뒤 정상 전진의 N틱 지점마다 확정본 또는 임시본을 만든다.',
@@ -2710,6 +2714,7 @@
                     alt: 'Simple One-shot Emit',
                     keywords: 'rollback event deduplication journal',
                     ref: 'gamekit',
+                    case: ['GameKit presentation-events (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/presentation-events/README.md'],
                     core: '롤백 재실행이 같은 이펙트를 여러 번 만들지 않도록 이벤트 ID를 기록한다.',
                     steps: [
                         '틱·엔티티·시퀀스·세대 등의 조합으로 고유한 이벤트 ID를 만든다.',
@@ -2974,6 +2979,7 @@
                     alt: 'Extrapolation',
                     keywords: 'state interpolation fixed timestep rendering',
                     ref: 'gamekit',
+                    case: ['GameKit interpolation (대표 사례·현재 main)', 'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/interpolation/README.md'],
                     core: '이전·현재 시뮬레이션 상태 사이를 렌더 시간 비율에 맞춰 부드럽게 표시한다.',
                     steps: [
                         '시뮬레이션 틱 경계의 두 상태를 따로 보관한다.',
@@ -3025,6 +3031,7 @@
                     alt: 'GPU Instancing',
                     keywords: 'WebGL batching draw call optimization',
                     ref: 'gamekit',
+                    case: ['쌀콩팡 PR #183 (근거 사례·역사)', 'https://github.com/byh-playground/rally-frontier/pull/183'],
                     core: '비슷한 렌더 명령을 모아 적은 횟수로 GPU에 보낸다.',
                     steps: [
                         '같은 텍스처·셰이더·블렌딩 상태의 도형을 연속 버퍼에 기록한다.',
@@ -3278,6 +3285,7 @@
                         '소울모리 v0.20.0(a7a2283) · GameKit v0.67.76. 한 번의 롤백 보정 안에서 ID·소유자·외형이 같은 영혼의 표시 트리만 재사용했다. 자세와 보정 기록을 초기화하고 전투 상태와 액터 핸들을 새로 만든 뒤 액터와 아틀라스에 다시 등록했다. 남은 트리는 즉시 폐기했다. 영혼 30개를 동시에 다시 만든 28개 표본에서 트리 신규 조립은 총 840→0회, 착지 계산을 제외한 30개 생성 시간 중앙값은 4.145→0.480ms였다. 최종 예측·확정 해시가 각각 일치했다. 3단계 보스 30인, 시드 42, Edge 159, 1280×800에서 매 틱 7~8틱을 재실행했다. 정·역순 각 150틱 중 첫 30틱은 제외했다.',
                     keywords: 'object pool game objects 소울모리 영혼 표시 트리',
                     ref: 'gamekit',
+                    case: ['쌀콩팡 PR #171 (근거 사례·역사)', 'https://github.com/byh-playground/rally-frontier/pull/171'],
                     core: '일회용 객체를 삭제하지 않고 사용 가능 목록에 반환해 다시 꺼내 쓴다.',
                     steps: [
                         '필요한 객체를 일정 수 미리 만들거나 최초 요청 때 생성한다.',
@@ -3356,6 +3364,7 @@
                     alt: 'Linear Search',
                     keywords: 'hash map entity lookup',
                     ref: 'gamekit',
+                    case: ['쌀콩팡 PR #169 (근거 사례·역사)', 'https://github.com/byh-playground/rally-frontier/pull/169'],
                     core: 'ID를 해시 함수로 버킷에 연결해 전체 배열을 순회하지 않고 값을 찾는다.',
                     steps: [
                         '유닛 ID를 키로, 객체·인덱스를 값으로 등록한다.',
@@ -3410,6 +3419,7 @@
                     alt: 'Unlimited Cache',
                     keywords: 'bounded cache LRU FIFO pathfinding',
                     ref: 'rally',
+                    case: ['GameKit PR #264 (근거 사례·역사)', 'https://github.com/byh-playground/bloom-gamekit/pull/264'],
                     core: '캐시 항목 수·메모리 상한을 정하고 오래되거나 덜 필요한 항목을 교체한다.',
                     steps: [
                         '캐시 키로 계산 결과를 조회한다.',
@@ -3559,6 +3569,7 @@
                     keywords:
                         'shockwave distortion post processing refraction screen space copyFramebufferToTexture fullscreen pass UV displacement 쇼크웨이브 왜곡 후처리 굴절 풀스크린 패스 접촉 타격감 impact',
                     ref: 'geeks3d',
+                    case: ['발배구 PR #131 (근거 사례·역사)', 'https://github.com/byh-playground/bloom-takraw/pull/131'],
                     core: '장면을 화면에 직접 그린 뒤, 활성 파동이 있을 때만 그 결과를 텍스처로 복사해 풀스크린 패스 1회에서 파동 중심 기준 띠 안의 UV를 방사 방향으로 밀어 다시 샘플하고, 띠 명암을 원래 픽셀에 곱한다.',
                     steps: [
                         '장면을 평소처럼 화면(canvas)에 렌더한다. 파동이 하나도 없으면 여기서 끝나며 복사와 패스 비용은 0이다.',
@@ -3575,27 +3586,27 @@
                     'https://geeks3d.com/20091116/shader-library-2d-shockwave-post-processing-filter-glsl',
                 ],
                 rally: [
-                    'RALLY FRONTIER · 구현·벤치마크',
+                    'RALLY FRONTIER · 구현·벤치마크 (대표 사례·현재 main)',
                     'https://github.com/byh-playground/rally-frontier/blob/main/README.md',
                 ],
                 gamekit: [
-                    'BLOOM GameKit · 공통 SDK',
+                    'BLOOM GameKit · 공통 SDK (대표 사례·현재 main)',
                     'https://github.com/byh-playground/bloom-gamekit',
                 ],
                 star: [
-                    'BLOOM GameKit · 중앙 명령 확정 롤백',
+                    'BLOOM GameKit · 중앙 명령 확정 롤백 (대표 사례·현재 main)',
                     'https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md',
                 ],
                 p2pCheckpoints: [
-                    'DEV-038 · P2P 확정 저장과 복구 사례',
+                    'DEV-038 · P2P 확정 저장과 복구 사례 (근거 사례·역사)',
                     '../rules/development.html#p2p-confirmed-snapshots',
                 ],
                 budmori: [
-                    'Budmori · 적용·설명',
+                    'Budmori · 적용·설명 (대표 사례·현재 main)',
                     'https://github.com/byh-playground/budmori-io/blob/main/README.md',
                 ],
                 sap: [
-                    'Budmori · SAP 비교 벤치마크(당시 실험)',
+                    'Budmori · SAP 비교 벤치마크 (근거 사례·역사, 당시 실험)',
                     'https://github.com/byh-playground/budmori-io/blob/f8f32c899a463f45d5cfde487d33f4d220f8b57b/tests/adaptive-sap-comparison-report.md',
                 ],
                 rapier: [
@@ -3828,6 +3839,13 @@
                                       esc(url) +
                                       '" target="_blank" rel="noopener noreferrer">' +
                                       esc(ref[0]) +
+                                      ' ↗</a>'
+                                    : '') +
+                                (o.case
+                                    ? '<a href="' +
+                                      esc(o.case[1]) +
+                                      '" target="_blank" rel="noopener noreferrer">' +
+                                      esc(o.case[0]) +
                                       ' ↗</a>'
                                     : '') +
                                 (o.evidence

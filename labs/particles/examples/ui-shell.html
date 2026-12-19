@@ -1,0 +1,11 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>수치·UI 연결 예제</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b131b;color:#d9e9ed;font:14px system-ui,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%}main{position:relative;max-width:660px;margin:auto;padding:24px 18px;pointer-events:none}h1{font-size:20px;margin:0 0 7px}p{color:#91a9b6;font-size:12px;line-height:1.7}.hud{display:flex;gap:20px;margin-top:20px}.stat{padding:12px;background:#20323c;border:1px solid #45606b;border-radius:10px;font-variant-numeric:tabular-nums}.stat b{color:#b2eccf;font-size:24px;display:block;margin-top:5px}.actions{display:flex;gap:10px;margin-top:290px;flex-wrap:wrap}button{pointer-events:auto;background:#b2eccf;color:#133229;border:0;border-radius:9px;padding:14px;font:700 13px system-ui;cursor:pointer}button:focus-visible{outline:2px solid white;outline-offset:4px}.note{border-top:1px solid #324b59;padding-top:13px}
+</style><canvas></canvas><main><h1>수치와 UI를 기존 화면에 연결하기</h1><p>HTML 버튼과 지갑 숫자는 DOM, 피해·회복·체력 잔상은 같은 GameKit 디바이스입니다.</p><div class="hud"><div class="stat">보유 자원 <b id="wallet">1,200</b></div><div class="stat">실제 체력 <b id="hp">100</b></div></div><div class="actions"><button id="reward">채집 +25</button><button id="hit">피격 -18</button><button id="heal">회복 +15</button></div><p class="note">실제 값은 이 예제 호스트만 변경합니다. 같은 버튼을 연속해서 눌러 수입 합산과 현재 표시값에서 이어지는 카운트업을 확인하세요. 특정 게임을 수정한 화면이 아닙니다.</p></main><div id="sources" hidden>__BLOOM_UI_SOURCES__</div><script>
+(async () => {
+
+const data=JSON.parse(document.querySelector('#sources').textContent),urls=[];
+async function load(k){const bytes=Uint8Array.from(atob(data[k]),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));urls.push(url);return import(url);}
+try{const device=await load('device'),effects=await load('effects'),host=await load('host');host.start({...device,...effects});}catch(error){document.querySelector('main').append(String(error));console.error(error);}finally{for(const url of urls)URL.revokeObjectURL(url);}
+
+})();
+</script></html>

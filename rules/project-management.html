@@ -134,6 +134,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li><a href="#rollback">14. 롤백</a></li>
       <li><a href="#handoff">15. 핸드오프</a></li>
       <li><a href="#docs">16. 문서 역할 분리</a></li>
+      <li class="sub"><a href="#consumer-cases">16.1 소비 게임 사례 링크</a></li>
       <li><a href="#complexity">17. 최소 복잡성 원칙</a></li>
       <li><a href="#summary">18. 핵심 요약</a></li>
     </ul>
@@ -479,7 +480,7 @@ Build: 20261007T193500+0900-a1b2c3d
 <li>후보의 <code>/health</code>에서 프로토콜과 버전을 확인한다. 같은 버전의 후보 클라이언트로 실제 핸드셰이크와 방 입장을 확인한다. 다른 버전은 거부되는지 확인한다.</li>
 <li>검증한 Worker에 연결하도록 Pages를 게시한다. 공개 주소에서 배포 버전과 실제 브라우저의 온라인 방 입장을 확인한다.</li>
 </ol>
-<p>기존 릴레이를 사용하는 변경은 후보 클라이언트와 현재 릴레이의 호환성을 확인하고 게시한다. Pages 빌드에서 <code>/health</code>의 버전 검사를 자동화해도 실제 온라인 입장은 배포 후 확인한다. <a href="https://github.com/byh-playground/bloom-soulmori/blob/51f90da11f625fc5e3a8a508d61cc2db08c83685/docs/multiplayer-deployment.md#v045-레이드-입장">소울모리 배포 사례</a> · <a href="visual-ux.html#io-room-recovery-acceptance">IO 방 인수 검수</a></p>
+<p>기존 릴레이를 사용하는 변경은 후보 클라이언트와 현재 릴레이의 호환성을 확인하고 게시한다. Pages 빌드에서 <code>/health</code>의 버전 검사를 자동화해도 실제 온라인 입장은 배포 후 확인한다. <a href="https://github.com/byh-playground/bloom-soulmori/blob/51f90da11f625fc5e3a8a508d61cc2db08c83685/docs/multiplayer-deployment.md#v045-레이드-입장">소울모리 배포 사례</a> (근거 사례·역사) · <a href="visual-ux.html#io-room-recovery-acceptance">IO 방 인수 검수</a></p>
 </section>
 <section class="section" id="rollback" data-search>
 <h2><span class="anchor-no">14.</span>롤백</h2>
@@ -566,6 +567,42 @@ Build: 20261007T193500+0900-a1b2c3d
 <p>같은 내용을 여러 문서에 복제해 서로 다른 SSOT가 생기지 않게 한다.</p>
 <p>README는 누적 일지가 아니라 외부 방문자를 위한 현재형 진입 문서다. 게임은 플레이 링크·대표 이미지(있는 경우)·주요 특징·기본 사용법을 우선한다. 라이브러리·레퍼런스는 모듈/API 색인·퀵스타트·문서 링크가 핵심 사용법인 경우 유지한다. 개인 환경의 절대 경로, 상세 기획·내부 수치·검수 결과·날짜별 패치 내용을 README에 쌓지 않는다. 소개나 사용법이 달라지면 기존 설명을 갱신하고 이전 기록은 PR·기존 이력 원본 또는 불변 Git 원문으로 보존한다. 새 문서는 기존 원본으로 해결할 수 없는 경우에만 만든다. 상세 작성법·유형별 구성 및 플레이 GIF 수동 제작은 <a href="readme-writing.html">README 작성 가이드</a>를 따른다.</p>
 <p>문서를 동기화할 때는 오래된 설명·삭제된 경로 참조도 정리한다. 실제 검증 결과는 해당 작업 PR에 남긴다(<a href="#verification-evidence">PM-010</a>). 완료 보고에서 이 동기화를 확인하는 절차는 <a href="ai-development.html#verification">AI-014</a>를 따른다.</p>
+<h3 id="consumer-cases"><span class="anchor-no">16.1.</span>소비 게임 사례 링크</h3>
+<p>규칙·가이드가 소비 게임이나 GameKit의 실제 코드를 사례로 들 때는 <strong>대표 사례</strong>와 <strong>근거 사례</strong>를 구분한다. 전체 색인은 <a href="../docs/consumer-cases.md">소비 게임 사례 색인</a>이 소유하고, 이 절은 선정·표기 기준만 소유한다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>뜻</th>
+<th>링크 형식</th>
+<th>필수 메타데이터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>대표 사례</td>
+<td>지금 따라 하거나 현재 상태를 확인할 대상</td>
+<td>소비 게임 <code>main</code> 링크 (<code>blob/main/...</code>)</td>
+<td>게임, 확인일, 현재 상태(파일 존재·역할 유지 여부)</td>
+</tr>
+<tr>
+<td>근거 사례</td>
+<td>당시 판단·측정·검수의 증거</td>
+<td>40자 커밋 permalink 또는 PR 링크</td>
+<td>역사 표시, 당시 버전·맥락, 복사 대상 아님</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>선정</strong>: 현재 계약·API·구현 방식을 보여 주는 사례만 대표로 올린다. 특정 버전의 수치·실패·검수 기록처럼 시점이 본질인 사례는 처음부터 근거로 둔다.</li>
+<li><strong>교체</strong>: 대표 사례의 파일이 <code>main</code>에서 사라지거나 역할이 바뀌면 현재 위치로 링크를 갱신하고 확인일을 새로 적는다. 현재 위치를 특정할 수 없으면 대표로 남기지 않는다.</li>
+<li><strong>강등</strong>: 갱신할 현재 위치가 없거나 사례가 더 이상 현재 방식을 대표하지 못하면 근거 사례로 강등한다. 강등할 때는 permalink를 유지하고 역사 표시와 강등 사유를 색인에 남긴다. 근거 사례를 현재 구현의 복사 대상으로 인용하지 않는다.</li>
+<li><strong>단축 해시 금지</strong>: 커밋 링크는 40자 전체 해시를 쓴다. 단축 해시(7~39자) 링크는 대상이 바뀌어도 알아차리기 어려우므로 쓰지 않으며, 오프라인 검사가 이를 막는다.</li>
+<li><strong>PM-015와의 구분</strong>: <a href="#gamekit-pin">PM-015</a>의 해시 고정 금지는 게임이 GameKit 배포 모듈을 가져오는 소비 버전 고정에 대한 것이다. 사례 링크의 permalink는 재현 증거 기록이므로 PM-015 위반이 아니다. 반대로 대표 사례의 <code>main</code> 링크를 GameKit 소비 버전 고정으로 쓰지 않는다.</li>
+<li>GameKit 공식 API를 가리키는 링크는 현재 API 안내이므로 대표 사례로 보고 <code>main</code> 링크를 쓴다. 특정 커밋의 API 동작을 증거로 들 때만 근거 사례로 고정한다.</li>
+<li>PR 링크는 머지 시점의 검수·변경 기록이므로 근거 사례로 분류한다.</li>
+<li>새 사례를 추가하거나 대표 링크를 교체·강등하면 색인을 같은 변경에서 갱신한다. HTML 전용 가이드의 게임 링크가 색인에 없으면 오프라인 검사가 실패한다. 외부 링크의 실존 여부는 네트워크 검사로 머지를 막지 않고(<a href="#verification-policy">PM-014</a>), 대표 사례 확인일에 사람이 확인한 결과를 색인에 남긴다.</li>
+</ul>
 </section>
 <section class="section" id="complexity" data-search>
 <h2><span class="anchor-no">17.</span>최소 복잡성 원칙</h2>

@@ -1,0 +1,11 @@
+{
+  "name": "bloom-effect-lab",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-lab.mjs",
+    "test": "node --test tests/runtime.test.mjs tests/feedback.test.mjs",
+    "audit": "node tests/parameter-audit.mjs"
+  }
+}
