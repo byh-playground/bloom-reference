@@ -168,7 +168,7 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 | 언제 | 문서 |
 | --- | --- |
 | README를 작성·정리하거나 플레이 GIF를 만들 때 | [README 작성 가이드](rules/readme-writing.md) — 유형별 공개 문서·수동 GIF 제작 |
-| UI·화면·모바일 레이아웃을 만들거나 고칠 때 | [공통 UI/UX 레퍼런스](rules/visual-ux.html) — P1–P10 우선순위, URL·상태·생명주기, 시각 피드백 |
+| 메뉴·튜토리얼·HUD·키패드 등 플레이어 UI를 만들거나 고칠 때 | 별도 요청 없이 [플레이어 행동 중심 UX](rules/visual-ux.html#player-action-ux)를 구현 전에 읽고 변경 흐름을 실제 조작으로 검수한다. URL·상태·레이아웃 등은 [공통 UI/UX P1–P10](rules/visual-ux.html)을 따른다. |
 | **1대1 온라인 대전을 요청받거나 대전 연결/UI/UX를 만들고 고칠 때** | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) — 핀모리 v0.8.9 기준. 구현 전 반드시 읽고 GameKit 고정 2인 방·상태 표시·오류·재시도·재연결·재대전·진단·인수 검수까지 기본 적용. 이미 확정된 연결 UX를 재인터뷰하지 않고 게임별 규칙만 결정한다. |
 | **서버 중계 공개 IO 방의 입장·퇴장·재연결을 만들거나 고칠 때** | [공개 IO 방 기본 계약](rules/visual-ux.html#io-room-recovery) · [릴레이와 Pages 배포 검증](rules/project-management.md#online-relay-pages) |
 | 캐릭터·장비처럼 파츠를 조립하는 그래픽을 만들거나 수정할 때 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) — 담당 분담, 파츠 시트, 원격 HTML 목업 검수 |
