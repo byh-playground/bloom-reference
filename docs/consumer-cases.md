@@ -14,7 +14,7 @@
 
 - **대표 사례**: 지금 따라 하거나 현재 상태를 확인할 대상. 소비 게임 `main` 링크를 쓰고, 게임·확인일·현재 상태를 적는다.
 - **근거 사례**: 당시 판단·측정·검수의 증거. 40자 커밋 permalink 또는 PR 링크를 쓰고, 역사 표시와 복사 대상이 아님을 적는다.
-- HTML 전용 가이드 6종(visual-ux, game-design, graphics-production, impact-feel, stats, scheduled-bug-qa)의 게임·GameKit 링크는 이 색인에 있어야 하며, 오프라인 검사가 이를 확인한다. stats 가이드는 게임 링크가 없다.
+- HTML 전용 가이드 6종(visual-ux, game-design, graphics-production, impact-feel, stats, scheduled-bug-qa), 알고리즘 레퍼런스(`algorithms/index.html`)의 case·공유 출처 링크, 규칙 Markdown(`rules/*.md`)의 게임·GameKit 링크는 이 색인에 있어야 하며, 오프라인 검사가 등록 여부·낡은 행·규칙 ID 실존·확인일 유효성을 확인한다. stats 가이드는 게임 링크가 없다. 대표 사례 링크는 저장소 루트가 아니라 `blob/main/...`·`tree/main/...`으로 main을 명시한다.
 - 대표 사례의 현재 상태는 2026-12-19에 각 저장소 `main`에서 파일 존재를 확인한 결과다. 파일이 사라졌거나 역할이 바뀐 사례는 현재 위치로 갱신하거나 근거로 강등했고, 그 사유를 상태 칸에 남겼다.
 
 ## visual-ux (공통 UI/UX)
@@ -96,7 +96,7 @@
 | 가이드·절 | 규칙 ID | 사례 | 구분 | 링크 | 확인일·현재 상태 |
 | --- | --- | --- | --- | --- | --- |
 | algorithms · 공유 출처 rally | AI-019 | 쌀콩팡 구현·벤치마크 | 대표 | [rally-frontier/README.md](https://github.com/byh-playground/rally-frontier/blob/main/README.md) | 2026-12-19 · main 존재 |
-| algorithms · 공유 출처 gamekit | AI-019, AI-021 | GameKit 공통 SDK | 대표 | [bloom-gamekit](https://github.com/byh-playground/bloom-gamekit) | 2026-12-19 · 저장소 main |
+| algorithms · 공유 출처 gamekit | AI-019, AI-021 | GameKit 공통 SDK | 대표 | [bloom-gamekit/tree/main](https://github.com/byh-playground/bloom-gamekit/tree/main) | 2026-12-19 · main 존재 |
 | algorithms · 공유 출처 star | DEV-038 | GameKit 중앙 명령 확정 롤백 | 대표 | [bloom-gamekit/modules/multiplayer/README.md](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/README.md) | 2026-12-19 · main 존재 |
 | algorithms · 공유 출처 budmori | AI-019 | 버드모리 적용·설명 | 대표 | [budmori-io/README.md](https://github.com/byh-playground/budmori-io/blob/main/README.md) | 2026-12-19 · main 존재 |
 | algorithms · 공유 출처 sap | AI-019 | 버드모리 SAP 비교 보고서 | 근거 | [budmori-io/tests/adaptive-sap-comparison-report.md](https://github.com/byh-playground/budmori-io/blob/f8f32c899a463f45d5cfde487d33f4d220f8b57b/tests/adaptive-sap-comparison-report.md) | 역사 · 현재 main에 없음, 당시 실험 증거 |
@@ -128,5 +128,22 @@
 | development · 프레임 페이싱 비교 | DEV-037, PM-010 | 쌀콩팡 0.201.0 | 근거 | [rally-frontier/tree](https://github.com/byh-playground/rally-frontier/tree/80c1706597cb4fd78d40be53868c67a48be0de4f) | 역사 · 당시 실험 기준 |
 | development · 프레임 페이싱 비교 | DEV-037, PM-010 | 쌀콩팡 0.201.0 시작 설정 | 근거 | [rally-frontier/src/main.js](https://github.com/byh-playground/rally-frontier/blob/80c1706597cb4fd78d40be53868c67a48be0de4f/src/main.js#L11226) | 역사 · 당시 실험 기준 |
 | project-management · 온라인 릴레이 배포 | PM-010 | 소울모리 배포 사례 | 근거 | [bloom-soulmori/docs/multiplayer-deployment.md](https://github.com/byh-playground/bloom-soulmori/blob/51f90da11f625fc5e3a8a508d61cc2db08c83685/docs/multiplayer-deployment.md#v045-레이드-입장) | 역사 · 당시 배포 증거 |
+| ai-development · 원격 WebGL 검수 폴백 | AI-013, AI-016 | 핀모리 검수 도구·측정 기록 PR #49 | 근거 | [pinmori/pull/49](https://github.com/byh-playground/pinmori/pull/49) | 역사 · 당시 검수 기록, 분리 보존 |
+| development · 검은콩 탑승 상태 | DEV-002 | 쌀콩팡 검은콩 포구 점유 수정 PR #447 | 근거 | [rally-frontier/pull/447](https://github.com/byh-playground/rally-frontier/pull/447) | 역사 · 당시 수정 기록 |
+| development · 중앙 확정형 롤백 | DEV-038 | GameKit star-rollback 구현 | 대표 | [bloom-gamekit/modules/multiplayer/star-rollback.js](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/star-rollback.js) | 2026-12-19 · main 존재 |
+| development · 중앙 확정형 롤백 | DEV-038 | GameKit star-rollback 고정 시나리오 | 대표 | [bloom-gamekit/modules/multiplayer/tests/star-rollback.e2e.mjs](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/multiplayer/tests/star-rollback.e2e.mjs) | 2026-12-19 · main 존재 |
+| development · P2P 롤백 | DEV-038 | GameKit confirmed-interval 고정 시나리오 | 대표 | [bloom-gamekit/modules/rollback/tests/confirmed-interval.e2e.mjs](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/tests/confirmed-interval.e2e.mjs) | 2026-12-19 · main 존재 |
+| development · 프레임 페이싱 비교 | DEV-037, PM-010 | 소울모리 v0.15.3 11초 지연 | 근거 | [bloom-soulmori/docs/multiplayer-deployment.md](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L625) | 역사 · 당시 측정 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #548 안개 | 근거 | [rally-frontier/pull/548](https://github.com/byh-playground/rally-frontier/pull/548) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #549 카메라 | 근거 | [rally-frontier/pull/549](https://github.com/byh-playground/rally-frontier/pull/549) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #550 병력·효과 | 근거 | [rally-frontier/pull/550](https://github.com/byh-playground/rally-frontier/pull/550) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #551 진영 표시 | 근거 | [rally-frontier/pull/551](https://github.com/byh-playground/rally-frontier/pull/551) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #552 타깃 탐색 | 근거 | [rally-frontier/pull/552](https://github.com/byh-playground/rally-frontier/pull/552) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #553 표시 준비 | 근거 | [rally-frontier/pull/553](https://github.com/byh-playground/rally-frontier/pull/553) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | GameKit PR #341 공통 기능 | 근거 | [bloom-gamekit/pull/341](https://github.com/byh-playground/bloom-gamekit/pull/341) | 역사 · 당시 최적화 기록 |
+| development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #554 병력만 분산 | 근거 | [rally-frontier/pull/554](https://github.com/byh-playground/rally-frontier/pull/554) | 역사 · 당시 최적화 기록 |
+| project-management · GameKit 소비 버전 고정 | PM-015 | GameKit 배포 계약 README | 대표 | [bloom-gamekit/README.md](https://github.com/byh-playground/bloom-gamekit/blob/main/README.md) | 2026-12-19 · main 존재 |
+| project-management · GameKit 소비 버전 고정 | PM-015 | GameKit 고정 문자열 생성 도구 | 대표 | [bloom-gamekit/project/gamekit-pin.mjs](https://github.com/byh-playground/bloom-gamekit/blob/main/project/gamekit-pin.mjs) | 2026-12-19 · main 존재 |
+| project-management · 온라인 릴레이 배포 | AI-021, PM-010 | GameKit 서버 모듈 호출 예제 | 대표 | [bloom-gamekit/modules/game-server](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/game-server) | 2026-12-19 · main 존재 |
 | game-style-reference · 실패 사례 | AI-015 | 소울모리 v0.3.2 운영 소스 | 근거 | [bloom-soulmori/src/raid/mount-raid.js](https://github.com/byh-playground/bloom-soulmori/blob/73a2cf845028e8bcf79021459657908e8fab8280/src/raid/mount-raid.js#L3388-L3402) | 역사 · 실패 사례, 복사 대상 아님 |
 | source-history · 정리 이전 원문 | PM-012 | BLOOM Reference 정리 이전 README | 근거 | [bloom-reference/README.md](https://github.com/byh-playground/bloom-reference/blob/1a38a230ac0d0acd9b0248f96b55f1784b049de4/README.md) | 역사 · 정리 이전 원문 보존 |

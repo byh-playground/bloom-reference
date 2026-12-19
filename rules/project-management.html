@@ -582,7 +582,7 @@ Build: 20261007T193500+0900-a1b2c3d
 <tr>
 <td>대표 사례</td>
 <td>지금 따라 하거나 현재 상태를 확인할 대상</td>
-<td>소비 게임 <code>main</code> 링크 (<code>blob/main/...</code>)</td>
+<td>소비 게임 <code>main</code> 링크 (<code>blob/main/...</code>·<code>tree/main/...</code>, 저장소 루트 링크 금지)</td>
 <td>게임, 확인일, 현재 상태(파일 존재·역할 유지 여부)</td>
 </tr>
 <tr>
@@ -601,7 +601,7 @@ Build: 20261007T193500+0900-a1b2c3d
 <li><strong>PM-015와의 구분</strong>: <a href="#gamekit-pin">PM-015</a>의 해시 고정 금지는 게임이 GameKit 배포 모듈을 가져오는 소비 버전 고정에 대한 것이다. 사례 링크의 permalink는 재현 증거 기록이므로 PM-015 위반이 아니다. 반대로 대표 사례의 <code>main</code> 링크를 GameKit 소비 버전 고정으로 쓰지 않는다.</li>
 <li>GameKit 공식 API를 가리키는 링크는 현재 API 안내이므로 대표 사례로 보고 <code>main</code> 링크를 쓴다. 특정 커밋의 API 동작을 증거로 들 때만 근거 사례로 고정한다.</li>
 <li>PR 링크는 머지 시점의 검수·변경 기록이므로 근거 사례로 분류한다.</li>
-<li>새 사례를 추가하거나 대표 링크를 교체·강등하면 색인을 같은 변경에서 갱신한다. HTML 전용 가이드의 게임 링크가 색인에 없으면 오프라인 검사가 실패한다. 외부 링크의 실존 여부는 네트워크 검사로 머지를 막지 않고(<a href="#verification-policy">PM-014</a>), 대표 사례 확인일에 사람이 확인한 결과를 색인에 남긴다.</li>
+<li>새 사례를 추가하거나 대표 링크를 교체·강등하면 색인을 같은 변경에서 갱신한다. HTML 전용 가이드·알고리즘 레퍼런스·규칙 Markdown의 사례 링크가 색인에 없거나, 색인 행의 링크가 본문에서 사라졌거나, 색인의 규칙 ID가 실존하지 않거나 확인일이 유효하지 않으면 오프라인 검사가 실패한다. 외부 링크의 실존 여부는 네트워크 검사로 머지를 막지 않고(<a href="#verification-policy">PM-014</a>), 대표 사례 확인일에 사람이 확인한 결과를 색인에 남긴다.</li>
 </ul>
 </section>
 <section class="section" id="complexity" data-search>
