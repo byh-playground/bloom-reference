@@ -1,0 +1,68 @@
+{
+  "schema": "bloom-particle-preset",
+  "version": 3,
+  "data": {
+    "from": 806.94325,
+    "to": 2000,
+    "max": 10000,
+    "secondary": 0,
+    "count": 1,
+    "label": "",
+    "events": []
+  },
+  "id": "muxxzap4-ecci",
+  "name": "자릿수 롤링 · 실험값",
+  "effect": "digit_roll",
+  "config": {
+    "appearance": {
+      "color": "#c3d9ff",
+      "scale": 1,
+      "opacity": 1
+    },
+    "lifetime": {
+      "durationMs": 2800
+    },
+    "text": {
+      "fontSize": 25,
+      "strokePx": 2.3,
+      "outlinePx": 1.1
+    },
+    "transition": {
+      "durationMs": 900,
+      "delayMs": 250,
+      "easing": "outCubic"
+    },
+    "format": {
+      "decimals": 1,
+      "grouping": true,
+      "sign": "auto",
+      "compact": false,
+      "prefix": "",
+      "suffix": "",
+      "tiny": "scientific"
+    }
+  },
+  "seed": 2718,
+  "anchors": {
+    "source": {
+      "x": -93,
+      "y": 0
+    },
+    "target": {
+      "x": 83,
+      "y": 0
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "hitAngle": -0.55
+  },
+  "layers": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "savedAt": "2026-10-07T10:05:38.152Z"
+}

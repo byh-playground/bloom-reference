@@ -1149,7 +1149,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | 최대 예측 틱 수 | 8틱 · 시뮬레이션 시간 400ms | `src/raid/network-settings.js`의 `RAID_NETWORK_SETTINGS.rollback.windowTicks` |
 | 스냅샷 간격 · 복원 위치 | 100ms에서 계산한 2틱 · 합류용 상태는 반환된 경계부터 입력과 멤버십 재적용 | `src/raid/network-settings.js`의 `RAID_SNAPSHOT_INTERVAL_TICKS` → `src/raid/online-client.js`의 `rollback.confirmedSnapshotIntervalTicks`와 `world.rollbackBaseTick` |
 
-표의 수치는 [소울모리 v0.17.0 설정](https://github.com/byh-playground/bloom-soulmori/blob/3c1b138431af3a08c374d5985fb4f023567400d5/src/raid/network-settings.js)과 [중계 시계](https://github.com/byh-playground/bloom-soulmori/blob/3c1b138431af3a08c374d5985fb4f023567400d5/server/relay-clock.js)를 읽은 사례다. 저장 간격의 환산 예이며 해당 버전의 B-2 성능을 뜻하지 않는다. 렌더를 건너뛸 때도 실행하는 작업을 따로 확인한다. [시뮬레이션·렌더·입력 주기 용어](ai-development.md#simulation-terms)
+표의 수치는 근거 사례(역사)인 [소울모리 v0.17.0 설정](https://github.com/byh-playground/bloom-soulmori/blob/3c1b138431af3a08c374d5985fb4f023567400d5/src/raid/network-settings.js)과 [중계 시계](https://github.com/byh-playground/bloom-soulmori/blob/3c1b138431af3a08c374d5985fb4f023567400d5/server/relay-clock.js)를 읽은 사례다. 저장 간격의 환산 예이며 해당 버전의 B-2 성능을 뜻하지 않는다. 렌더를 건너뛸 때도 실행하는 작업을 따로 확인한다. [시뮬레이션·렌더·입력 주기 용어](ai-development.md#simulation-terms)
 
 #### 다른 게임의 주기를 적용하기 전 확인
 
@@ -1160,7 +1160,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 | 핀모리 | 10 TPS | 100ms | 50ms · 20Hz |
 | 소울모리 | 20 TPS | 50ms | 25ms · 40Hz |
 
-확인한 핀모리 `main`의 멀티 원정 서버는 100ms마다 틱을 닫는다. 명령 스트림을 사용하는 경로에서는 마감 전에 입력의 실행 틱과 순서를 정해 별도로 전송한다. 기본 적응형 배치는 저부하에서 즉시 전송하고, 부하가 높을 때는 최대 8ms 또는 안전 마감 중 먼저 오는 시점까지 명령을 묶는다. [핀모리 확정 명령 스트림과 적응형 배치](https://github.com/byh-playground/pinmori/blob/2f775f0bff5b8de61c28dd474e4d590fc2d5e1b4/docs/multiplayer-deployment.md#L120)
+확인한 핀모리 `main`의 멀티 원정 서버는 100ms마다 틱을 닫는다. 명령 스트림을 사용하는 경로에서는 마감 전에 입력의 실행 틱과 순서를 정해 별도로 전송한다. 기본 적응형 배치는 저부하에서 즉시 전송하고, 부하가 높을 때는 최대 8ms 또는 안전 마감 중 먼저 오는 시점까지 명령을 묶는다. [핀모리 확정 명령 스트림과 적응형 배치](https://github.com/byh-playground/pinmori/blob/main/docs/multiplayer-deployment.md) (대표 사례·현재 main, 확인 2026-12-19)
 
 소울모리 v0.17.0은 50ms마다 틱을 마감하고 그 사이에 25ms마다 선행 입력을 중계한다. 틱 마감과 선행 중계를 구분해 입력 명령 송신부터 실행 틱과 순서를 담은 첫 응답을 받기까지의 시간, 요청 틱 마감까지 남은 시간, 전송량을 전후로 비교한다.
 
@@ -1227,7 +1227,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 **현행 검증.** [DEV-038](#confirmed-snapshots)의 일치·불일치 사례부터 대조한다. 정상 전진에서 임시본을 캡처한 틱과 승격한 틱을 구분한다. 입력이 일치했는데 저장을 위해 되감거나, 실제 보정 때 임시본을 다시 만들거나, 한 번에 확정본을 여러 번 보충하면 회귀다. [알고리즘 A042·A046·A048·A050](../algorithms/index.html#catalog)
 
-**아래는 과거 방식의 측정 기록이다.** [소울모리 v0.16.1과 GameKit v0.67.71](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L675)은 당시 30 TPS에서 저장 경계마다 월드를 재구성했다. 수치와 측정 절차는 비교용으로 보존한다. B-2의 기대 저장 횟수·성능·최적 간격으로 인용하거나 이전 방식을 복원하지 않는다.
+**아래는 과거 방식의 측정 기록이다(근거 사례·역사).** [소울모리 v0.16.1과 GameKit v0.67.71](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L675)은 당시 30 TPS에서 저장 경계마다 월드를 재구성했다. 수치와 측정 절차는 비교용으로 보존한다. B-2의 기대 저장 횟수·성능·최적 간격으로 인용하거나 이전 방식을 복원하지 않는다.
 
 1. **고정 입력으로 저장과 재실행을 비교한다.** 소울모리는 시드 42, 3단계, 4인·30인의 같은 10초 입력(300틱)을 20Hz 배치 200개로 공급했다. 입력 도착은 목표보다 7틱 앞서도록 고정했다. 가상 60Hz 진행에 HUD와 포즈 수집을 포함하고 그리기는 제외했다. Chrome 159, GTX 1660 Ti, 1280×800에서 두 빌드 각각 1→5틱과 역순으로 실행해 간격별 4회 측정했다. 인원별 예측·확정 해시가 각각 일치했다.
 2. **한 번의 복구와 전체 비용을 따로 본다.** 이때의 복원 횟수에는 입력이 맞아도 저장 경계를 갱신하려고 복원한 경우가 포함됐다. 실제 입력 보정은 당시 `reconciled` 완료 시 `maintenance`가 참인 경우를 제외해 셌다. 진행 시간에는 저장·복원·재실행이 이미 포함되므로 더하지 않는다.
@@ -1243,7 +1243,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 **당시의 채택 이유.** 3틱은 고정 입력에서 두 인원 모두 진행 1회 p99가 가장 낮았고 복구 길이 p95가 2틱과 같았다. 5틱은 누적 진행 시간과 실시간 제출 p99가 가장 낮았다. 2틱은 두 실행의 긴 제출 간격 합계가 가장 적었다. 소울모리는 드물게 몰리는 재실행 부담을 우선했다. 최종 30인 20초 표본에서 200회 저장했고 예측 재실행 2,000틱의 저장은 0회였다. 50.5ms 초과는 18회 남았다. 운영망과 모바일 실기기의 성능은 이 기록으로 판단할 수 없다.
 
-**다른 원인도 분리한다.** [소울모리 v0.15.3의 11초 지연](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L625)은 첫 구조 범위 표시의 GPU 래스터 작업과 겹쳤다. 타원을 숨기면 사라졌고 로딩 중 실제 표시를 미리 그린 두 실행에서도 재현되지 않았다. 메인 스레드 GC와 겹친 시간, 렌더 작업, 콜백 외부 공백을 따로 기록한다.
+**다른 원인도 분리한다.** 근거 사례(역사)인 [소울모리 v0.15.3의 11초 지연](https://github.com/byh-playground/bloom-soulmori/blob/ad2c040246c19431a101e91c2ac102a503c43222/docs/multiplayer-deployment.md#L625)은 첫 구조 범위 표시의 GPU 래스터 작업과 겹쳤다. 타원을 숨기면 사라졌고 로딩 중 실제 표시를 미리 그린 두 실행에서도 재현되지 않았다. 메인 스레드 GC와 겹친 시간, 렌더 작업, 콜백 외부 공백을 따로 기록한다.
 
 <a name="frame-pacing-diagnosis"></a><!-- bloom-anchor -->
 
@@ -1261,7 +1261,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 
 #### 쌀콩팡 1대1 최적화 사례 {#rally-frame-pacing}
 
-[쌀콩팡 0.201.0](https://github.com/byh-playground/rally-frontier/tree/80c1706597cb4fd78d40be53868c67a48be0de4f)에서 최대 축소 시 화면이 끊긴다는 제보를 따라갔다. Windows Edge·GTX 1660 Ti·412×915에서 카메라를 60%로 축소했다. 1차 고정 장면은 1280×720이었다. 초반 친구전은 테스트 주소가 20 TPS를 지정했다. 5차부터 [시작 설정](https://github.com/byh-playground/rally-frontier/blob/80c1706597cb4fd78d40be53868c67a48be0de4f/src/main.js#L11226)과 실행 중인 세션에서 확인한 기본 10 TPS를 사용했다. 각 행의 수치는 해당 실험 안에서만 비교한다.
+근거 사례(역사)인 [쌀콩팡 0.201.0](https://github.com/byh-playground/rally-frontier/tree/80c1706597cb4fd78d40be53868c67a48be0de4f)에서 최대 축소 시 화면이 끊긴다는 제보를 따라갔다. Windows Edge·GTX 1660 Ti·412×915에서 카메라를 60%로 축소했다. 1차 고정 장면은 1280×720이었다. 초반 친구전은 테스트 주소가 20 TPS를 지정했다. 5차부터 [시작 설정](https://github.com/byh-playground/rally-frontier/blob/80c1706597cb4fd78d40be53868c67a48be0de4f/src/main.js#L11226)과 실행 중인 세션에서 확인한 기본 10 TPS를 사용했다. 각 행의 수치는 해당 실험 안에서만 비교한다.
 
 | 회차 | 관찰과 판단 | 같은 조건에서 확인한 변화 |
 | --- | --- | --- |

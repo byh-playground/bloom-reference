@@ -18,14 +18,19 @@ Markdown 표기 규약 (이 4개만 특별 처리, 나머지는 일반 Markdown)
 검사(하나라도 실패하면 종료 코드 1, 생성물을 쓰지 않음):
     규칙 ID 중복, 앵커 id 중복, 문서 내 #링크 대상 존재, 문서 간 .md#링크 대상 존재,
     공통 규칙의 코어/팩 exact-once 배치, 프리셋 팩 참조와 도달 가능성,
-    골드 케이스 필수 규칙 포함, AGENTS.md 크기 예산, 생성물(진입·팩·전체·위키) 일치
+    골드 케이스 필수 규칙 포함, AGENTS.md 크기 예산, 생성물(진입·팩·전체·위키) 일치,
+    소비 게임 사례 색인 등록·낡은 행·규칙 ID·확인일, 파티클 생성물 드리프트
+    (node가 있을 때 임시 디렉터리에서 재생성해 커밋본과 비교)
 """
 from __future__ import annotations
 
 import html
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
 
@@ -587,6 +592,51 @@ def cross_checks(pages: list[dict]) -> None:
             if frag not in anchors[target]:
                 raise BuildError(f"{p['src']}: {target}#{frag} 앵커 없음")
 
+# 파티클 실행본(labs/particles.html·particles-ui-hud.html)은 labs/particles
+# 소스를 build-lab.mjs로 재생성한 생성물이다. 워크플로 파일은 별도 권한이
+# 필요해 여기서 임시 디렉터리 재생성으로 드리프트를 검사한다(CI 포함).
+PARTICLE_INPUTS = [
+    "build-lab.mjs",
+    "lab-shell.html",
+    "lab.js",
+    "example.js",
+    "bloom-effects.js",
+    "vendor/device.js",
+    "vendor/presentation-events.js",
+    "examples/ui-shell.html",
+    "examples/ui-host.js",
+]
+PARTICLE_OUTPUTS = ["labs/particles.html", "labs/particles-ui-hud.html"]
+
+
+def check_particle_drift() -> str:
+    node = shutil.which("node")
+    if node is None:
+        return "파티클 생성물 드리프트 검사 건너뜀 (node 없음)"
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        for rel in PARTICLE_INPUTS:
+            dest = base / "labs/particles" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / "labs/particles" / rel, dest)
+        run = subprocess.run(
+            [node, "labs/particles/build-lab.mjs"],
+            cwd=base, capture_output=True, text=True,
+        )
+        if run.returncode != 0:
+            raise BuildError(f"파티클 재생성 실패: {run.stderr.strip()[:200]}")
+        drift = [
+            rel for rel in PARTICLE_OUTPUTS
+            if (base / rel).read_bytes() != (ROOT / rel).read_bytes()
+        ]
+    if drift:
+        raise BuildError(
+            "파티클 생성물 드리프트: " + ", ".join(drift)
+            + " (node labs/particles/build-lab.mjs 재생성 후 커밋)"
+        )
+    return "파티클 생성물 일치: " + ", ".join(PARTICLE_OUTPUTS)
+
+
 def main(argv: list[str]) -> int:
     check_only = "--check" in argv
     template = TEMPLATE.read_text(encoding="utf-8")
@@ -613,6 +663,7 @@ def main(argv: list[str]) -> int:
         planned.update({Path(p["out"]): content for p, content in results})
         documents, links = check_links(ROOT, planned)
         print(f"문서 링크 검사: {documents}개 문서 · {links}개 내부 참조")
+        print(check_particle_drift())
         print("규칙 로딩 크기(바이트): " + ", ".join(
             f"{name}={size}" for name, size in sizes.items()))
     except (BuildError, ValueError, OSError) as e:

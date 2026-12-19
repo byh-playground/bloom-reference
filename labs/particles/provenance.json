@@ -37,5 +37,20 @@
   "artifact": {
     "file": "BLOOM_Particle_Lab_v3_GameKit.html",
     "sha256": "e0f7ded216c9b47ab59834d3e36e03396dd12d2bbbe061c3c3b3bc8311ad8e5e"
+  },
+  "canonical": {
+    "source": "labs/particles/",
+    "generated": [
+      "labs/particles.html",
+      "labs/particles-ui-hud.html"
+    ],
+    "generator": "labs/particles/build-lab.mjs",
+    "archive": "labs/particles/source-v3.zip (v3 원본 동결, 재생성 입력 아님)",
+    "archiveOnly": [
+      "validation/",
+      "examples/digit-roll-standalone.html",
+      "examples/sparks-standalone.html"
+    ],
+    "note": "zip 안 실행본은 HTML Preview 패치 전 판본이라 레포 실행본과 바이트가 다르다. 내장 소스는 동일하다."
   }
 }

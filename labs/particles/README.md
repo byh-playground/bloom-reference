@@ -3,6 +3,7 @@
 <!-- bloom-toc:begin -->
 ## 목차
 
+- [정본](#정본)
 - [먼저 사용하기](#먼저-사용하기)
 - [파일](#파일)
 - [GameKit 연결](#gamekit-연결)
@@ -16,7 +17,13 @@
 - [재생성/테스트](#재생성테스트)
 <!-- bloom-toc:end -->
 
-**기존 40종 + 조합 6종을 유지하고, 수치·게이지·UI·보상·전술 표시 28종을 추가했습니다.** 총 74개 항목입니다. 실행 파일은 `BLOOM_Particle_Lab_v3_GameKit.html` 하나입니다. 인터넷·빌드·외부 이미지·폰트 파일 없이 브라우저에서 엽니다.
+**기존 40종 + 조합 6종을 유지하고, 수치·게이지·UI·보상·전술 표시 28종을 추가했습니다.** 총 74개 항목입니다. 실행 파일은 [`labs/particles.html`](../particles.html) 하나입니다. 인터넷·빌드·외부 이미지·폰트 파일 없이 브라우저에서 엽니다.
+
+## 정본
+
+- **정본은 이 디렉터리(`labs/particles/`)의 소스다.** 실행본 [`labs/particles.html`](../particles.html)과 [`labs/particles-ui-hud.html`](../particles-ui-hud.html)은 `node labs/particles/build-lab.mjs`로 재생성하는 생성물이며 직접 고치지 않는다. 셸(`lab-shell.html`, `examples/ui-shell.html`)에는 HTML Preview 호환 패치가 포함돼 있다.
+- [`source-v3.zip`](source-v3.zip)은 v3 원본 아카이브로 동결한다. 재생성 입력이 아니며, 레포에 승격하지 않은 검증 캡처·보고서(`validation/`)와 생성 예제(`examples/*-standalone.html`)의 원본 보존용이다. zip 안 실행본은 HTML Preview 패치 전 판본이라 레포 실행본과 바이트가 다르다.
+- 출처·해시는 [`provenance.json`](provenance.json)이 소유한다.
 
 ## 먼저 사용하기
 
@@ -24,7 +31,7 @@ HTML의 첫 화면은 **신규 28종**입니다. 분류를 ‘전체’로 바�
 
 수입·연타 예제의 `data.events`는 시연용 시간표입니다. 수치 입력 적용 버튼을 누르면 이 시간표를 비우고 단일 값 표시로 바꿉니다. ‘데이터 JSON’에서는 시간표 자체를 편집할 수 있습니다. 실제 게임은 애니메이션의 시간표로 경제·전투를 처리하지 않고 **이미 판정된 결과**를 전달해야 합니다.
 
-**게임에 가져가기**에서는 실행 모듈, 현재 데이터와 설정을 담은 JSON, 같은 모듈을 내장한 독립 HTML을 추출합니다. `examples/digit-roll-standalone.html`은 이 기능으로 실제 추출·실행한 예제입니다.
+**게임에 가져가기**에서는 실행 모듈, 현재 데이터와 설정을 담은 JSON, 같은 모듈을 내장한 독립 HTML을 추출합니다. `source-v3.zip` 안 `examples/digit-roll-standalone.html`은 이 기능으로 실제 추출·실행한 예제입니다.
 
 ## 파일
 
@@ -33,9 +40,11 @@ HTML의 첫 화면은 **신규 28종**입니다. 분류를 ‘전체’로 바�
 - `lab.js`, `example.js`, `lab-shell.html`, `build-lab.mjs`: 연구소 호스트 및 오프라인 HTML 생성기. 게임에는 필요하지 않습니다.
 - `docs/REFERENCE.md`: 실제 읽은 저장소·파일 blob·함수·응용 범위.
 - `docs/FEEDBACK.md`: 신규 28종과 데이터 계약.
-- `tests/`, `validation/`: 단위검사, 실제 브라우저 검사, 설정 소비 감사와 결과. 가짜 디바이스 기반 검사와 실제 WebGL 검사를 구별합니다.
+- `tests/`: 단위검사, 실제 브라우저 검사, 설정 소비 감사. 가짜 디바이스 기반 검사와 실제 WebGL 검사를 구별합니다. v3 당시 검증 결과(`validation/`)는 `source-v3.zip` 아카이브에만 있습니다.
+- `examples/ui-host.js`, `examples/ui-shell.html`: UI·HUD 예제 호스트와 셸. 생성물은 `labs/particles-ui-hud.html`입니다.
+- `examples/digit-roll.preset.json`: 숫자 롤 프리셋 예제. 추출 예제 HTML(`digit-roll-standalone.html`, `sparks-standalone.html`)은 `source-v3.zip` 아카이브에만 있습니다.
 
-`examples/ui-hud-standalone.html`은 기존 DOM 지갑·한글 버튼과 WebGL 수치 연출을 같은 모듈로 연결한 작은 호스트입니다. 버튼을 연속해서 누르면 실제 합산·수치 재목표·버튼 탄성을 확인할 수 있습니다. 두 게임 자체를 수정한 예제가 아닙니다.
+`labs/particles-ui-hud.html`은 기존 DOM 지갑·한글 버튼과 WebGL 수치 연출을 같은 모듈로 연결한 작은 호스트입니다. 버튼을 연속해서 누르면 실제 합산·수치 재목표·버튼 탄성을 확인할 수 있습니다. 두 게임 자체를 수정한 예제가 아닙니다.
 
 ## GameKit 연결
 
@@ -176,18 +185,19 @@ queue.emit({
 
 ## 검증과 범위
 
-정확한 결과는 `validation/TEST-REPORT.md`, `browser-report.json`, `node-tests.txt`, `parameter-audit.json`을 보세요. 실제 Chromium에서 74종×5시점을 렌더했고, 새로운 28종의 화면을 직접 관찰했습니다. 모바일은 화면 크기/터치 에뮬레이션이지 실물 Android 검사가 아닙니다. 두 원본 게임 저장소의 코드 변경, 푸시, 실제 게임 플레이 통합은 하지 않았습니다.
+v3 당시 정확한 결과는 `source-v3.zip` 안 `validation/TEST-REPORT.md`, `browser-report.json`, `node-tests.txt`, `parameter-audit.json`을 보세요. 실제 Chromium에서 74종×5시점을 렌더했고, 새로운 28종의 화면을 직접 관찰했습니다. 모바일은 화면 크기/터치 에뮬레이션이지 실물 Android 검사가 아닙니다. 두 원본 게임 저장소의 코드 변경, 푸시, 실제 게임 플레이 통합은 하지 않았습니다.
 
 ## 재생성/테스트
 
 ```sh
-node build-lab.mjs
-node --test tests/runtime.test.mjs tests/feedback.test.mjs
-node tests/parameter-audit.mjs
+# 저장소 루트에서
+node labs/particles/build-lab.mjs
+node --test labs/particles/tests/runtime.test.mjs labs/particles/tests/feedback.test.mjs
+node labs/particles/tests/parameter-audit.mjs
 # Python Playwright와 Chromium/Xvfb가 설치된 Linux 검사 환경
-xvfb-run -a python tests/browser.v3.py
+xvfb-run -a python labs/particles/tests/browser.v3.py
 # 모든 신규 화면 캡처까지 포함
-BLOOM_CAPTURE=1 xvfb-run -a python tests/browser.v3.py
+BLOOM_CAPTURE=1 xvfb-run -a python labs/particles/tests/browser.v3.py
 ```
 
 빌드 도구는 개발 편의용입니다. 완성된 HTML을 실행하는 사용자에게 Node/Python은 필요하지 않습니다.
