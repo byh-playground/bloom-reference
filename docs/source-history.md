@@ -21,11 +21,12 @@
 | 저장 경로 | 원본 파일 | 수정일 |
 | --- | --- | --- |
 | `rules/development.md` → `rules/development.html` (생성물) | `common-development-rules-priority-wiki-v14.html` (2026-10-30 Markdown 원본으로 전환, 규칙 줄 추가, 리뷰 순서 표 번호 재부여) | 2026-10-30 |
-| `rules/ai-development.md` → `rules/ai-development.html` (생성물) | AI 요청 해석·검색 비교·공통 모듈 개선·소비 게임 적용 규칙 (이 저장소에서 작성, 2026-10-30 Markdown 원본으로 전환, 규칙 줄 추가) | 2026-10-30 |
+| `rules/ai-development.md` → `rules/ai-development.html` (생성물) | AI 요청 해석·검색 비교·공통 모듈 개선·소비 게임 적용 규칙 (이 저장소에서 작성, 2026-10-30 Markdown 원본으로 전환, 규칙 줄 추가; 2026-12-19 Intent Interview 통합) | 2026-12-19 |
 | `rules/gauntlet-loop.md` → `rules/gauntlet-loop.html` (생성물) | 건틀렛 루프 원문·GitHub 스타 순 참고·독립 평가·블라인드 A/B 실행 규칙 (이 저장소에서 작성) | 2026-11-21 |
+| `rules/step-back-loop.md` → `rules/step-back-loop.html` (생성물) | 사용자 첨부 마스터 프롬프트·확정 인터뷰·Step-Back Prompting 선행 자료; 출처는 해당 문서에 기록 | 2026-12-19 |
 | `AGENTS.md` → `rules/index.html` (생성물) | 에이전트 진입 문서 (이 저장소에서 작성, 규칙 줄은 상세 문서와 동일 문장) | 2026-10-30 |
 | `rules/project-management.md` → `rules/project-management.html` (생성물) | `common_project_management_rules.html` (원본 무빌드 배포·main/Nightly·Stable 기준선 갱신, 2026-10-30 Markdown 원본으로 전환, 규칙 줄 추가) | 2026-10-30 |
-| `rules/visual-ux.html` | 공통 UI/UX 레퍼런스 (기존 시각·UX 확장) | 2026-10-11 |
+| `rules/visual-ux.html` | 공통 UI/UX 레퍼런스 (기존 시각·UX 확장, 2026-12-19 마스터 프롬프트 5절 중 누락 권장안 보완) | 2026-12-19 |
 | `rules/graphics-production.html` | 그래픽 제작 가이드 (쌀콩팡! 수박 SVG 사례, 작업 중 목업 공유와 검증·통합 절차) | 2026-11-08 |
 | `rules/game-design.html` | 게임 기획 가이드 (이 저장소에서 작성) | 2026-10-14 |
 | `rules/stats.html` | 공통 STAT 의미·계약 사전 (이 저장소에서 작성) | 2026-10-10 |
