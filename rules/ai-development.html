@@ -151,6 +151,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <div class="rule core"><div class="rule-title">왜 용어를 먼저 적는가</div>통용 용어는 원문 의도를 짧게 고정한다. 읽는 사람과 AI가 긴 설명 대신 이미 아는 뜻으로 규칙을 이해하고, 이후 문서를 재구성할 때 용어를 기준으로 묶고 나눌 수 있다. 용어는 설명을 대체하지 않고 설명 앞에 붙는 제목이다.</div>
 <ul>
 <li>적용 형식: <code>- [ID][우선순위] **용어 · 용어** — 규칙 문장. 위반 판별: …</code>. 용어는 2개 이하로 두고, 더 필요하면 본문에 <code>용어:</code> 줄로 정의한다.</li>
+<li>적용 범위: AI-000은 규칙·문서에서 통용 용어를 선택하는 책임이고, 실제 코드에서 동일 개념의 명칭을 일치시키는 책임은 <a href="development.html#language">DEV-019</a>가 맡는다.</li>
 <li>용어 선택 기준: 공식 정의가 있거나(SemVer, Conventional Commits, ADR) 업계에서 한 가지 뜻으로 쓰이는 것(SSOT, KISS, YAGNI, DRY, MECE, Given-When-Then). 이 레포에서만 쓰는 조어는 용어 자리에 두지 않는다.</li>
 <li>뜻이 부분만 겹치면 그대로 쓰되 본문에서 차이를 밝힌다(예: AI-006의 One-way/Two-way Door는 "되돌릴 수 있는가"를 보고, 이 규칙은 "해석에 따라 결과가 갈리는가"도 본다).</li>
 </ul>
@@ -163,9 +164,9 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </ul>
 <p>용어: <strong>Acceptance Test</strong> — 사전에 정한 조건으로 합격을 판정한다. <strong>Moving the Goalposts</strong> — 결과에 맞춰 기준을 바꾸는 오류.</p>
 <ul>
-<li class="rule-line" id="AI-014" data-priority="-"><span class="rule-id">AI-014</span><strong>Definition of Done · Docs as Code</strong> — 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남기고, 검증 완료와 병합·공개 완료를 각각 확인한다. 위반 판별: 계약 변경이 PR 본문과 원본 문서에 없다.</li>
+<li class="rule-line" id="AI-014" data-priority="-"><span class="rule-id">AI-014</span><strong>Definition of Done</strong> — 완료 보고 전에 <a href="project-management.html#docs">PM-012</a>의 문서 동기화와 계약 기록을 확인하고, <a href="project-management.html#verification-evidence">PM-010</a>에 따라 검증·병합·공개가 각각 실제로 완료됐는지 확인하여 상태를 구분한다. 위반 판별: 확인하지 않은 완료 단계를 완료로 보고했거나 필수 계약 기록을 확인하지 않았다.</li>
 </ul>
-<p>용어: <strong>Definition of Done</strong> — 완료 조건에 문서 동기화와 공개 확인을 포함한다. <strong>Docs as Code</strong> — 문서를 코드와 같은 PR·리뷰로 바꾼다.</p>
+<p>용어: <strong>Definition of Done</strong> — 작업이 끝났다고 보고하기 전에 충족해야 하는 조건. 문서 동기화와 계약 기록의 원본은 PM-012, 검증 환경·범위와 완료 상태 구분의 원본은 PM-010이다. AI-014는 그 조건들을 실제 완료 보고 시 확인하는 책임을 맡는다.</p>
 <ul>
 <li class="rule-line" id="AI-015" data-priority="-"><span class="rule-id">AI-015</span><strong>Observable Evidence · Show, Don't Tell</strong> — 완료의 기준은 코드를 쓴 것이 아니라 AI가 실제 실행 결과를 직접 본 것이다. 변경한 장면·파라미터를 실제로 실행해 관찰물(화면·연출은 스크린샷이나 키프레임, 로직·수치는 실행 로그나 출력값)을 얻어 기대 결과와 비교하고, 그 관찰물과 비교 결과를 보고에 첨부한다. 위반 판별: 관찰물 없이 "구현했다"고 보고했거나, 사용자가 직접 실행해야 결과를 알 수 있다.</li>
 </ul>
@@ -648,7 +649,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="AI-002" data-priority="-"><span class="rule-id">AI-002</span><strong>Given-When-Then · YAGNI</strong> — 구현 전에 "누가 어떤 상황에서 무엇을 하면 어떤 결과"를 적고, 요청에 없는 동작을 확정 사양으로 추가하지 않는다. 위반 판별: 기대 결과 문장이 없거나 요청에 없는 기능이 사양에 들어 있다.</li>
 </ul>
 <p>용어: <strong>Given-When-Then</strong> — "상황(Given)–행동(When)–결과(Then)" 형식으로 인수 조건을 적는 BDD 서식. <strong>YAGNI</strong> — 지금 필요하지 않은 것은 만들지 않는다.</p>
-<p>누가 어떤 상황에서 무엇을 하면 어떤 결과가 나와야 하는지 짧게 정리한다. 최신 저장소·기존 합의·제약을 읽고, 요청에 없는 동작을 확정 사양으로 추가하지 않는다.</p>
+<p>최신 저장소·기존 합의·제약을 읽어 기대 동작을 작성한다. 어떤 정상 사례와 반례를 포함할지는 <a href="#examples">AI-005</a>를 따른다.</p>
 <h3 id="prior-art"><span class="anchor-no">7.2.</span>항상 최소 한 번 검색·비교한다</h3>
 <ul>
 <li class="rule-line" id="AI-003" data-priority="-"><span class="rule-id">AI-003</span><strong>Prior Art 조사 · Primary Source</strong> — 요청 기능의 일반적 처리 방식과 공식 문서·일차 자료를 최소 한 번 검색해 실제 내용을 읽고, 현재 API·구현과 대조한다. 위반 판별: 검색어나 결과 제목만 보고 검토를 끝냈다.</li>
@@ -666,7 +667,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="AI-005" data-priority="-"><span class="rule-id">AI-005</span><strong>Happy Path / Edge Case · Example Mapping</strong> — 정상 사례와 해석이 갈리는 반례의 기대 결과를 구현 전에 확정한다. 위반 판별: 반례 사례가 0개다.</li>
 </ul>
 <p>용어: <strong>Happy Path</strong> — 정상 입력의 기본 흐름. <strong>Edge Case</strong> — 경계·예외 입력. <strong>Example Mapping</strong> — 규칙마다 예시와 반례를 뽑아 요구를 확정하는 BDD 기법.</p>
-<p>정상 상황과 해석이 갈리는 반례를 각각 적고 기대 결과를 정한다. 같은 용어라도 결과가 달라지는 해석을 비교한 뒤 구현한다. 사례 1개는 <a href="#damage-example">공과 고양이</a>에 있다.</p>
+<p>각 사례는 <a href="#given-when-then">AI-002</a>의 기대 결과 형식으로 작성한다. 같은 용어라도 결과가 달라지는 해석을 비교한 뒤 구현한다. 사례 1개는 <a href="#damage-example">공과 고양이</a>에 있다.</p>
 <h3 id="two-way-door"><span class="anchor-no">7.5.</span>방향 확정은 매번 승인 대기가 아니다</h3>
 <ul>
 <li class="rule-line" id="AI-006" data-priority="-"><span class="rule-id">AI-006</span><strong>One-way / Two-way Door</strong> — 되돌릴 수 없는 결정(One-way Door)만 선택지와 차이를 붙여 묻는다. 되돌릴 수 있는 결정(Two-way Door)은 해석이 갈리더라도 묻지 않고, 무엇을 어떻게 하기로 했는지 사용자가 바로 알아볼 수 있게 먼저 알린 뒤 진행한다. 이미 정한 내용을 반복 승인받지 않는다. 위반 판별: 되돌릴 수 있는 결정을 질문으로 멈췄거나, 해석이 갈리는 선택을 알리지 않고 진행했거나, 되돌릴 수 없는 결정을 묻지 않고 정했다.</li>

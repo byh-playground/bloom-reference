@@ -118,7 +118,6 @@ AI 작업의 순서와 판단 기준. 원본: [AI 개발 규칙](rules/ai-develo
 #### P2 — 방치하면 쌓이는 구조 부채
 
 {{RULE DEV-015}}
-{{RULE DEV-016}}
 {{RULE DEV-017}}
 {{RULE DEV-018}}
 {{RULE DEV-019}}
