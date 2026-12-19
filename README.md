@@ -36,11 +36,11 @@ BLOOM 프로젝트에서 공통으로 사용하는 개발·운영 규칙, 게임
 AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 아래 한 줄을 채팅 첫 메시지나 해당 저장소의 `AGENTS.md`/`CLAUDE.md` 첫 줄에 붙여 넣는다.
 
 ```text
-작업 전에 https://raw.githubusercontent.com/byh-playground/bloom-reference/main/AGENTS.md 를 받아 전부 읽고 규칙 줄을 따른다. 상세는 각 줄 끝 [상세] 링크 절만 읽고, 규칙 적용·위반은 ID(예: DEV-001)로 보고한다.
+작업 전에 https://raw.githubusercontent.com/byh-playground/bloom-reference/main/AGENTS.md 를 받아 코어 규칙을 따르고, 라우터에서 작업 유형 프리셋을 골라 해당 규칙 팩(rules/packs/*.md)을 같은 raw 경로로 받아 모두 읽는다. 복합 작업은 팩 합집합을, 분류할 수 없으면 rules/all.md 전체를 읽는다. 상세는 각 줄 끝 [상세] 링크 절만 읽고, 규칙 적용·위반은 ID(예: DEV-001)로 보고한다.
 ```
 
-- 진입 문서는 [AGENTS.md](AGENTS.md) 1개이고 [위키 화면](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)으로도 볼 수 있다.
-- 상세 링크는 `rules/*.md` 상대 경로다. raw URL로 읽는 AI는 같은 raw 경로(`https://raw.githubusercontent.com/byh-playground/bloom-reference/main/rules/<파일>.md`)로 바꿔 읽는다.
+- 진입 문서는 [AGENTS.md](AGENTS.md)(코어+라우터)이고, 작업 유형별 규칙은 [규칙 팩](rules/packs/)에, 전체 목록은 [rules/all.md](rules/all.md)에 있다. [위키 화면](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)과 [전체 규칙 위키](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/all.html)으로도 볼 수 있다.
+- 링크는 상대 경로다. raw URL로 읽는 AI는 AGENTS.md URL 기준으로 상대 경로를 정규화해 같은 raw 경로로 바꿔 읽는다(팩 `rules/packs/<팩>.md`, 상세 `rules/<파일>.md`, 레퍼런스 HTML도 같은 방식). 팩을 가져오지 못하면 코어만으로 진행하지 말고 `rules/all.md` 전체를 읽거나 중단해 알린다.
 - 이 저장소 안에서는 `CLAUDE.md`가 `@AGENTS.md`로 자동으로 불러오므로 붙여 넣을 필요가 없다.
 - 도트 작업은 **“개발레퍼런스 도트 개발규칙 참고해”**로 [도트 개발규칙](rules/pixel-art.md)을 지정할 수 있다. 새 에이전트에게 저장소 문맥이 없으면 이 링크를 한 번 같이 준다.
 
@@ -48,7 +48,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 ## 문서 목차 갱신
 
-`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. 제목의 기존 `{#anchor}`를 기준으로 GitHub Markdown용 숨은 앵커도 생성한다. 앵커 생성 줄은 직접 편집하지 않는다. `AGENTS.md` 목차와 규칙 배치 순서는 진입 템플릿에서 유지한다. PR의 `--check`는 규칙 ID·진입 문서·목차·위키 차이 및 저장소 내부 Markdown/HTML 참조(같은 저장소 main 링크와 미리보기 포함)를 검사하고 파일을 수정하지 않는다. 외부 사이트의 가용성이나 동적으로 조합하는 URL 전체는 검사하지 않는다.
+`pip install -r tools/requirements.txt` 후 `python3 tools/build-rules.py`를 실행하고 원본과 생성물을 함께 커밋한다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 목차가 필수다. 더 짧은 문서에는 필요할 때만 달면 된다. 새 파일도 자동 검사한다. 제목의 기존 `{#anchor}`를 기준으로 GitHub Markdown용 숨은 앵커도 생성한다. 앵커 생성 줄은 직접 편집하지 않는다. `AGENTS.md` 구조는 진입 템플릿에서, 코어/팩 배치·프리셋·골드 케이스는 `tools/rule-packs.md.in`에서 유지한다. 팩과 전체 목록도 생성물이다. PR의 `--check`는 규칙 exact-once 배치·프리셋/트리거/골드 케이스·진입/프리셋 크기 예산·생성물 차이·목차·저장소 내부 Markdown/HTML 참조를 검사하고 파일을 수정하지 않는다. 외부 사이트의 가용성이나 동적으로 조합하는 URL 전체는 검사하지 않는다.
 
 ## 바로 보기
 
@@ -56,7 +56,8 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 | 자료 | 설명 | 원본 |
 | --- | --- | --- |
-| [에이전트 진입 문서](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html) | 공통 규칙의 통합 진입점 | [원본](AGENTS.md) |
+| [에이전트 진입 문서](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html) | 코어 규칙과 작업 유형 라우터 | [원본](AGENTS.md) |
+| [전체 규칙 목록](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/all.html) | 공통 규칙 전체 검색·폴백 | [원본](rules/all.md) |
 | [공통 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html) | 설계·코드·최적화 | [원본](rules/development.md) |
 | [성능 최적화 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html#performance-optimization-loop) | 설계 의도 대조·병목 계측·전후 비교·Git 반영 | [원본](rules/development.md#성능-최적화-루프-performance-optimization-loop) |
 | [AI 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html) | 요구 해석·구현·검증 | [원본](rules/ai-development.md) |
@@ -103,9 +104,14 @@ HTML 자료는 위 링크로 열거나 파일을 내려받아 브라우저에서
 
 ## 문서 원본과 관리
 
-- 규칙 문장·우선순위는 각 상세 Markdown이 유일한 원본입니다. [진입 템플릿](tools/agents-template.md.in)은 공통 규칙 ID의 배치 순서와 진입 안내만 관리합니다.
-- `AGENTS.md`와 위키 HTML은 자동 생성물입니다. 규칙을 바꿀 때는 상세 원본만 수정하고, 공통 규칙을 추가·삭제할 때는 템플릿의 ID 배치도 갱신합니다. 도트 등 전용 규칙은 상세 문서에서만 관리합니다.
+- 규칙 문장·우선순위는 각 상세 Markdown이 유일한 원본입니다. [진입 템플릿](tools/agents-template.md.in)은 진입 안내를, [팩 정의](tools/rule-packs.md.in)는 코어/팩 배치와 작업 유형 프리셋을 관리합니다.
+- `AGENTS.md`, `rules/packs/*.md`, `rules/all.md`, 위키 HTML은 자동 생성물입니다. 규칙을 바꿀 때는 상세 원본만 수정하고, 공통 규칙을 추가·삭제할 때는 팩 정의의 ID 배치도 갱신합니다. 도트 등 전용 규칙은 상세 문서에서만 관리합니다.
 - 그 밖의 레퍼런스와 실험은 해당 HTML이 원본입니다.
+- 자료를 추가하거나 고치면 이 문서의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)를 갱신하고, 출처·등록 이력 변경은 [docs/source-history.md](docs/source-history.md)의 "수록 원본" 표에 기록합니다.
+- 역할 경계: `rules/`는 개발 원칙·리뷰 기준과 프로젝트 관리 규칙, `algorithms/`는 적용 조건·비용·대안이 있는 알고리즘 레퍼런스, `labs/`는 독립 HTML 실험입니다. 세계관은 bloom-world, 런타임 코드와 API는 bloom-gamekit이 원본입니다.
+- 새 주제는 기존 문서에 독립 section과 고유 앵커를 추가하고 목차를 연결합니다. 기존 앵커와 사례 버전은 보존합니다.
+- 구현으로 확인한 사실, 사용자 기획 방향, 설계 해석·제안을 문서에서 구별해 씁니다. 특정 게임의 수치를 다른 게임의 기본값으로 복사하지 않습니다.
+- 클라우드 세션은 저장소 지침을 자동으로 읽지 못할 수 있으니, 작업 시작 시 [AGENTS.md](AGENTS.md)를 직접 확인합니다.
 - 위키를 갱신하거나 확인하려면 다음 명령을 사용합니다.
 
 ```sh

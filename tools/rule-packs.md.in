@@ -1,0 +1,180 @@
+<!--
+규칙 팩·프리셋·골드 케이스 정의. tools/build-rules.py가 이 파일에서
+AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
+규칙 문장은 상세 Markdown이 원본이며 여기에는 ID 배치만 둔다.
+형식:
+  ## pack: <id> | <이름> | <설명>   다음 줄에 {{RULE ID}} 슬롯들
+  ## preset: <id> | <이름> | <팩 id 쉼표 목록> | <적용 조건>
+  ## trigger: <표면> | <팩 id 쉼표 목록>
+  ## gold: <preset id> | <대표 작업> | <필수 규칙 ID 쉼표 목록>
+공통 규칙은 코어 또는 팩 하나에만 배치한다(exact-once). 프리셋은 코어를
+항상 포함하고, 여기 적은 팩들의 합집합을 추가로 읽는다.
+-->
+
+## pack: core | 공통 필수 코어 | 모든 작업에서 항상 읽는다. 의도·완료·증거·권한·재사용·문서 동기화처럼 작업 종류와 무관하게 적용되는 규칙만 둔다.
+
+{{RULE AI-000}}
+{{RULE AI-001}}
+{{RULE AI-006}}
+{{RULE AI-007}}
+{{RULE AI-013}}
+{{RULE AI-014}}
+{{RULE AI-015}}
+{{RULE AI-018}}
+{{RULE AI-009}}
+{{RULE AI-021}}
+{{RULE AI-024}}
+{{RULE PM-003}}
+{{RULE PM-006}}
+{{RULE PM-010}}
+{{RULE PM-012}}
+{{RULE PM-013}}
+
+## pack: work-design | 작업 설계 | 요구 해석·조사·사례 확정·수치 초안·위임·인터뷰. 새 기능·정책·구조를 정하거나 범위가 큰 작업에서 읽는다.
+
+{{RULE AI-002}}
+{{RULE AI-003}}
+{{RULE AI-004}}
+{{RULE AI-005}}
+{{RULE AI-008}}
+{{RULE AI-022}}
+{{RULE AI-023}}
+{{RULE AI-028}}
+
+## pack: loops | 명시 호출 루프 | 사용자가 건틀렛/스텝백/검수 루프를 명시한 경우에만 읽고, 해당 상세 문서 전체 읽기 의무를 함께 따른다.
+
+{{RULE AI-025}}
+{{RULE AI-026}}
+{{RULE AI-027}}
+
+## pack: structure | 코드 구조 | 소유권·상태·경계·API·수명주기 등 나중 수정 비용이 큰 구조 규칙(P0/P1 중심). 코드를 만들거나 고치는 작업에서 읽는다.
+
+{{RULE DEV-001}}
+{{RULE DEV-002}}
+{{RULE DEV-003}}
+{{RULE DEV-004}}
+{{RULE DEV-005}}
+{{RULE DEV-006}}
+{{RULE DEV-007}}
+{{RULE DEV-008}}
+{{RULE DEV-009}}
+{{RULE DEV-010}}
+{{RULE DEV-011}}
+{{RULE DEV-012}}
+{{RULE DEV-013}}
+{{RULE DEV-014}}
+{{RULE DEV-015}}
+{{RULE DEV-017}}
+{{RULE DEV-018}}
+{{RULE DEV-019}}
+{{RULE DEV-020}}
+{{RULE DEV-027}}
+
+## pack: refactor-mixin | 리팩토링·Mixin | 추상화 수준·구조 교체(P2), Mixin 구현 규약, 마이그레이션 후 구 구조 정리. 리팩토링·이관·공통 도구 작업에서 읽는다.
+
+{{RULE DEV-021}}
+{{RULE DEV-022}}
+{{RULE DEV-023}}
+{{RULE DEV-024}}
+{{RULE DEV-025}}
+{{RULE DEV-026}}
+{{RULE PM-004}}
+
+## pack: sim-combat | 시뮬레이션·전투·롤백 | 틱·시간·결정론 캡처·피격 판정·롤백 저장. 게임플레이 로직, 전투, 멀티 동기화를 건드릴 때 읽는다.
+
+{{RULE AI-012}}
+{{RULE AI-017}}
+{{RULE DEV-035}}
+{{RULE DEV-036}}
+{{RULE DEV-038}}
+
+## pack: render | 렌더·그래픽 자산 | 프리로드·드로우콜·배칭·스프라이트/SVG 자산. 렌더 경로, 그래픽, UI 표현을 건드릴 때 읽는다.
+
+{{RULE AI-010}}
+{{RULE AI-020}}
+{{RULE DEV-032}}
+{{RULE DEV-033}}
+{{RULE DEV-034}}
+
+## pack: perf-storage | 성능·저장 | 자동 저장, 알고리즘 레퍼런스, 최적화 루프. 성능·저장·부하를 다루거나 측정할 때 읽는다.
+
+{{RULE AI-011}}
+{{RULE AI-019}}
+{{RULE DEV-037}}
+
+## pack: verify | 검증 정책 | 증거 보존, 전달물, 시나리오 E2E, 머지 전 검사 범위. 검증·테스트·전달 방식을 정하거나 바꿀 때 읽는다.
+
+{{RULE AI-016}}
+{{RULE PM-008}}
+{{RULE PM-009}}
+{{RULE PM-014}}
+
+## pack: docs-release | 문서·버전·릴리스 | 버전 판정, 태그, 커밋, 핸드오프, GameKit 버전 고정. 문서·릴리스·배포 작업에서 읽는다.
+
+{{RULE PM-001}}
+{{RULE PM-002}}
+{{RULE PM-005}}
+{{RULE PM-007}}
+{{RULE PM-011}}
+{{RULE PM-015}}
+
+## pack: tooling | 포맷·정적 검사 | Prettier·ESLint·생성물 제외 규약. 코드 파일을 만들거나 고치거나 검사 도구를 바꿀 때 읽는다.
+
+{{RULE DEV-028}}
+{{RULE DEV-029}}
+{{RULE DEV-030}}
+{{RULE DEV-031}}
+
+## preset: design | 기획·설계 | work-design, structure | 새 기능·시스템 방향·구조 결정
+
+## preset: gameplay | 게임플레이·시뮬레이션 | work-design, structure, sim-combat, verify, tooling | 게임 로직·전투·틱 구현/수정
+
+## preset: render-ui | 렌더·그래픽·UI | structure, render, verify, tooling | 화면·연출·자산·HUD
+
+## preset: multiplayer | 멀티·롤백 | work-design, structure, sim-combat, verify, docs-release, tooling | 온라인·동기화·롤백·재연결
+
+## preset: performance | 성능·저장 | work-design, structure, render, perf-storage, verify, tooling | 느림·부하·저장·드로우콜 조사/최적화
+
+## preset: bugfix | 버그 수정 | structure, verify, tooling | 결함 수정. 표면별 도메인 팩 추가
+
+## preset: refactor | 리팩토링·마이그레이션 | work-design, structure, refactor-mixin, verify, tooling | 구조 교체·이관·정리
+
+## preset: docs | 문서 | docs-release, verify, tooling | README·가이드. 정책 문서는 work-design 추가
+
+## preset: release | 릴리스·배포 | verify, docs-release, tooling | 버전·태그·배포·전달
+
+## preset: tooling-ci | 도구·린트·CI | work-design, structure, refactor-mixin, verify, tooling | 생성기·린트·CI 도구
+
+## preset: explicit-loop | 명시 호출 루프 | loops, work-design, verify | 건틀렛/스텝백/검수 명시. 작업 프리셋 병행, 상세 전체 읽기
+
+## trigger: 새 API·상태·네이밍·소유권 | structure
+## trigger: 전투·쿨다운·틱·시간·캡처 | sim-combat
+## trigger: 멀티·롤백·재연결 | sim-combat, docs-release
+## trigger: 커밋·버전·태그·핸드오프·GameKit 고정 | docs-release
+## trigger: 렌더·셰이더·자산·드로우콜·오디오 | render
+## trigger: 저장·성능·부하·알고리즘 선택 | perf-storage
+## trigger: 공통 모듈·수치·정책·위임·병렬 | work-design
+## trigger: 구 구조 이관·삭제·Mixin | refactor-mixin
+## trigger: 테스트·CI·전달·파일 수정 | verify, tooling
+
+## gold: design | 새 전투 시스템 기획 | AI-001, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018
+
+## gold: gameplay | 쿨다운과 피격 경직 구현 | AI-012, AI-013, AI-002, DEV-002, DEV-013, DEV-035, DEV-036, PM-009, DEV-028
+
+## gold: render-ui | 새 이펙트와 HUD 추가 | AI-015, AI-020, DEV-012, DEV-019, DEV-032, DEV-033, DEV-034, PM-014, DEV-028
+
+## gold: multiplayer | 롤백 재연결 결함 수정 | AI-007, AI-003, DEV-006, DEV-035, DEV-038, PM-010, PM-015, PM-009, DEV-030
+
+## gold: performance | 프레임 드랍과 자동 저장 최적화 | DEV-012, AI-011, AI-019, AI-003, DEV-033, DEV-034, DEV-037, PM-014, DEV-028
+
+## gold: bugfix | 상태 전이 버그 수정 | AI-013, AI-015, DEV-002, DEV-027, PM-009, PM-010, DEV-030
+
+## gold: refactor | 중복 판정 로직 통합과 구 경로 제거 | AI-003, DEV-001, DEV-015, DEV-017, DEV-022, PM-004, PM-012, PM-009, DEV-030
+
+## gold: docs | README와 핸드오프 작성 | AI-018, AI-024, PM-011, PM-012, PM-013, PM-008, DEV-028
+
+## gold: release | Stable 태그와 전달 | PM-001, PM-005, PM-008, PM-010, PM-014, DEV-030
+
+## gold: tooling-ci | 공통 린트 규칙 추가 | AI-003, DEV-001, DEV-022, DEV-028, DEV-029, DEV-030, DEV-031, PM-009
+
+## gold: explicit-loop | 스텝백 루프 조사 | AI-024, AI-026, AI-027, AI-028, AI-016, PM-003, PM-006, PM-009

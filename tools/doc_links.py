@@ -67,7 +67,8 @@ def check_links(root: Path, planned: dict[Path, str]) -> tuple[int, int]:
         cwd=root,
     ).decode().split("\0")
     # The shared wiki template has placeholders rather than live navigation.
-    paths = {Path(p) for p in files if p} - {Path("tools/wiki-template.html")}
+    # planned는 생성 후 상태다. 아직 디스크에 없는 생성물도 링크 대상으로 인정한다.
+    paths = ({Path(p) for p in files if p} | set(planned)) - {Path("tools/wiki-template.html")}
     directories = {parent for path in paths for parent in path.parents}
     documents = {}
     for path in sorted(paths):
@@ -92,7 +93,7 @@ def check_links(root: Path, planned: dict[Path, str]) -> tuple[int, int]:
             checked += 1
             if target.is_absolute() or ".." in target.parts or not (
                 target in paths or target in directories
-            ) or not ((root / target).exists() or target in planned):
+            ) or not ((root / target).exists() or target in planned or target in directories):
                 failures.append(f"{source}: {value} (대상 파일 없음)")
             elif fragment and target in documents and fragment not in documents[target].anchors:
                 failures.append(f"{source}: {value} (앵커 없음)")
