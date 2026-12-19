@@ -129,37 +129,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </ul>
 <p><strong>호출:</strong> “스텝백 루프 돌려줘”, “Step-Back Loop로 레포 전체를 검토해”, “개발레퍼런스 스탭백루프 참고해서 조사해”처럼 이 절차를 명시적으로 지시할 때만 실행한다. 단순 버그 수정, 일반 조사, 일상적인 코드 리뷰, 개발 규칙 참고만으로 자동 실행하지 않는다. 코드뿐 아니라 기획, 문서, 공통 모듈, 개발 절차에도 적용할 수 있다.</p>
 <p><strong>경계:</strong> 조사·분석·실증·제안이 산출물이다. 실증을 위한 격리된 임시 실험은 허용하지만 제품 코드·설정·규칙·기획의 실 적용, PR 머지·배포는 별도 사용자 결정 이후의 작업이다. 일반 개발의 <a href="ai-development.html#two-way-door">AI-006</a>, <a href="ai-development.html#shared-modules">AI-009</a>, <a href="project-management.html#git">PM-006</a>으로 이 결정권을 대신하지 않는다. 사용자가 채택한 항목만 일반 개발 흐름으로 넘긴다.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>절차</th>
-<th>목적</th>
-<th>종료 기준</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>스텝백 루프 (AI-027)</td>
-<td>목표·의도부터 전체 방향을 다시 검토</td>
-<td>의도 정합 및 사용자가 판단할 수 있는 근거와 제안 전달</td>
-</tr>
-<tr>
-<td><a href="ai-development.html#intent-interview">인텐트 인터뷰</a> (AI-028)</td>
-<td>사용자 의도·판단 기준 정합</td>
-<td>사용자가 해석을 확인하거나 수정</td>
-</tr>
-<tr>
-<td><a href="ai-development.html#review-loop">검수 루프</a> (AI-026)</td>
-<td>승인한 시안·계약의 구현 품질 검수</td>
-<td>독립 검수 승인 후 허용된 머지</td>
-</tr>
-<tr>
-<td><a href="gauntlet-loop.html#scope">건틀렛 루프</a> (AI-025)</td>
-<td>실제 경쟁 기준에 대한 반복 개선</td>
-<td>독립 블라인드 평가의 사용자 지정 기준 통과</td>
-</tr>
-</tbody>
-</table></div>
+<p>다른 작업과의 권한·종료 기준 비교는 <a href="ai-development.html#execution-authority">작업 권한·승인 경계</a>를 따른다.</p>
 </section>
 <section class="section" id="intent-recovery" data-search>
 <h2><span class="anchor-no">2.</span>1. 원문에서 의도를 복원하고 정합한다</h2>
