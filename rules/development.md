@@ -21,6 +21,7 @@ footer: 공통 개발 규칙 — 비용 우선순위판. 특정 프로젝트에 
     - [Signal은 사건을 발생시키는 당사자가 소유](#signal은-사건을-발생시키는-당사자가-소유-signal)
     - [피해·물리·행동·표현을 독립적으로 판정한다](#피해물리행동표현을-독립적으로-판정한다-impact-control)
     - [롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다](#롤백-스냅샷은-정상-전진에서-만들고-일치하면-승격한다-confirmed-snapshots)
+    - [권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다](#권위-시뮬레이션은-worker에서-실행하고-main은-입력표현만-맡는다-simulation-off-main-thread)
 - [P1 — 자주 발생하는 개발 작업](#p1--자주-발생하는-개발-작업-p1)
     - [읽기와 쓰기를 분리](#읽기와-쓰기를-분리-cqs)
     - [내부 자료구조를 외부에서 직접 만지지 않기](#내부-자료구조를-외부에서-직접-만지지-않기-encapsulation)
@@ -651,6 +652,31 @@ GameKit `multiplayer`의 `StarRollbackReplica`에서 바이트와 그래프 모�
 - **명시적 작업.** 과거 해시 조회, 내보내기, 복구 전 백업과 후보 검증, 리플레이 절단점의 상태 구성은 자동 저장과 분리해 계측한다. 이 작업을 매 프레임 호출하지 않는다. 실패한 복구 후 기존 상태와 이력이 유지되는지도 확인한다.
 
 [GameKit P2P 사용 예제](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md) · [복구 계약](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md) · [저장·복구 고정 시나리오](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/tests/confirmed-interval.e2e.mjs)
+
+<a name="simulation-off-main-thread"></a><!-- bloom-anchor -->
+
+### 권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다 {#simulation-off-main-thread}
+
+- [DEV-039][P0] **Simulation Off Main Thread · Load Isolation** — GameKit으로 개발하는 게임의 권위 시뮬레이션(게임 규칙·물리·AI·롤백·상태 갱신)은 싱글/멀티와 무관하게 Worker에서 실행하고, Main은 입력·렌더·UI·오디오·보간만 담당해 시뮬레이션 부하가 렌더링과 입력 반응성에 전파되지 않게 한다. 게임 규칙은 싱글과 멀티에서 동일한 원본(SSOT)을 쓰고, 전송 어댑터는 SAB → Transferable → inline 순서로 선택하며 inline은 실행 환경 폴백이지 동등한 선택지가 아니고 강등 사실은 진단에 기록하며, 진단 기록이 있는 환경 폴백은 예외 절차 대상이 아니다. GameKit을 쓰지 않는 목업·장난감 단계에서는 이 규칙을 요구하지 않으며, GameKit 기반 개발로 넘어가는 시점부터 적용한다. 예외는 기본 허용하지 않으며, 의도적으로 Main 실행을 선택하려면 왜 Worker가 불가하거나 과한지·측정된 시뮬레이션 부하·규칙 SSOT와 Worker 전환 가능 경계 유지 여부·전환 조건과 시점을 선제 보고해 사용자 허용을 받고, 허용 기록은 해당 PR이나 게임 아키텍처 문서에 남긴다. 위반 판별: GameKit 기반 게임의 권위 시뮬레이션을 의도적으로 Main에서 실행하는데 사용자 허용 기록이 없거나, 측정 기록만으로 예외를 자동 허용했거나, 싱글 전용 규칙 복사본이나 멀티 전용 판정이 있거나, 쓸 수 있는 상위 어댑터를 건너뛰고 하위 어댑터를 명시 선택했거나, inline 강등이 진단 기록 없이 일어났다.
+
+태그: #LoadIsolation #WorkerSimulation #SharedArrayBuffer #Transferable
+
+빈도: GameKit 기반 게임을 만들거나 시뮬레이션 실행 장소를 정하는 모든 작업 · 나중 수정비용: 매우 큼
+
+**목적은 Worker 자체가 아니라 부하 비전파다.** 시뮬레이션 틱이 무거워지는 순간 렌더 프레임과 입력 반응이 함께 무너지면, 콘텐츠가 늘수록 체감 품질이 구조적으로 나빠진다. 실행 장소를 처음부터 분리하면 틱 부하가 커져도 Main의 프레임·입력 경로는 그 영향을 받지 않는다. 실행 장소는 나중에 바꾸려면 상태 소유권·직렬화 경계·입력 경로를 다시 설계해야 하므로 P0다.
+
+| 장소 | 담당 |
+| --- | --- |
+| Worker | 게임 규칙·물리·AI·롤백·권위 상태 갱신 |
+| Main | 입력 수집·렌더·UI·오디오·보간 |
+
+- **적용 시점.** GameKit을 이용해 개발할 때의 필수 조건이다. GameKit을 쓰지 않는 목업·장난감 단계에서는 요구하지 않는다. 그 단계에서 요구하면 바로 붙일 수 없는 구조를 먼저 만들게 되어 오버헤드가 커진다. GameKit 기반 개발로 넘어가는 시점부터 적용하며, 그 시점에 실행 장소를 이 규칙대로 잡는다.
+- **싱글/멀티 동일 원본.** 싱글플레이도 같은 규칙 원본을 Worker에서 실행한다. 싱글 전용 규칙 복사본이나 멀티 전용 판정을 만들지 않는다. AI 상대·리플레이·검증도 같은 규칙을 쓴다.
+- **어댑터 순서와 inline의 지위.** 전송 어댑터는 SAB(SharedArrayBuffer) → Transferable → inline 순서로 선택한다. inline은 Worker를 쓸 수 없는 실행 환경의 폴백이지 동등한 선택지가 아니다. 같은 규칙 원본을 Main에서 실행하는 것이며, 별도 규칙을 만들지 않는다. 강등이 일어나면 실행 모드를 진단 화면·로그 등에서 확인할 수 있게 기록한다. 조용한 강등은 위반이며, 진단 기록이 있는 환경 폴백은 예외 절차(선제 보고·사용자 허용) 대상이 아니다.
+- **예외는 선제 보고와 사용자 허용이 필요하다.** 측정 기록만으로 자동 허용되는 opt-out은 없다. 의도적으로 Main 실행을 선택하려면 구현 전에 다음을 보고해 사용자 허용을 받고, 허용 기록은 해당 PR이나 게임 아키텍처 문서에 남긴다: 왜 Worker가 불가하거나 과한지, 측정된 시뮬레이션 부하, 규칙 SSOT와 Worker로 옮길 수 있는 경계(DOM·렌더러 직접 참조 없음 등) 유지 여부, 전환 조건과 시점. 허용 기록이 없는 의도적 Main 실행은 위반이다.
+- **관계.** [DEV-006](#dependency)은 의존 방향, AI-012는 틱 주기 소유, [DEV-038](#confirmed-snapshots)은 롤백 스냅샷 정책을 정하고, 이 규칙은 실행 장소와 부하 비전파를 정한다. 알고리즘 레퍼런스 A049(작업을 메인에서 쪼개기)는 스냅샷 같은 일회성 큰 작업의 분할 기법이며 권위 시뮬레이션을 Main에 두는 근거가 되지 않는다. A032의 한 스레드 운용 기록은 당시 측정 증거이며 현재 실행 장소 기준은 이 규칙이다.
+
+대표 사례: [장기모리 architecture.md](https://github.com/byh-playground/bloom-janggimori/blob/main/docs/architecture.md) (소유권·어댑터·메인 책임 선언) · [곡갱이.io simulation-runtime.js](https://github.com/byh-playground/bloom-pickaxe/blob/main/src/online/simulation-runtime.js) (싱글/멀티 같은 규칙 원본) · [GameKit simulation-host](https://github.com/byh-playground/bloom-gamekit/blob/main/modules/simulation-host/README.md) (SAB → Transferable → inline 자동 선택)
 
 <a name="p1"></a><!-- bloom-anchor -->
 
