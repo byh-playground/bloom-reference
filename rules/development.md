@@ -1848,7 +1848,7 @@ class Crate extends mixin(
 
 이 규약은 모든 BLOOM 게임 저장소에 공통 적용한다. **원본 무빌드 배포 정책은 유지한다.** 실제 설정의 복사 가능한 기준본은 [code-quality 템플릿](../examples/code-quality/README.md)에 둔다. [공통 BLOOM 린트](../tools/bloom-lint/README.md)는 규칙 ID별 자동 검사·활성 범위·한계의 연결 원본이다. 반복 위반은 정적 판별이 가능한 경우 공통 린트로 자산화하되, 의미·실행 계약의 검수는 대체하지 않는다.
 
-- [DEV-028][-] **Prettier · Single Formatting Authority** — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(100자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다.
+- [DEV-028][-] **Prettier · Single Formatting Authority** — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(120자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다.
 
 - [DEV-029][-] **ESLint Recommended · Inline Script Coverage** — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다.
 
