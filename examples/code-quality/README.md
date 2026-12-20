@@ -12,7 +12,7 @@
 
 ## 정책
 
-- Prettier: printWidth=100, spaces=4, semi=true, singleQuote=true, trailingComma=all, bracketSpacing=true, arrowParens=always, endOfLine=lf.
+- Prettier: printWidth=120, spaces=4, semi=true, singleQuote=true, trailingComma=all, bracketSpacing=true, arrowParens=always, endOfLine=lf.
 - HTML의 인라인 JS와 CSS는 Prettier 적용 대상이며, HTML 내부의 일반 JS도 ESLint 검사한다.
 - GLSL·WGSL·minified·자동 생성 소스는 제외하고, HTML/JS 내 셰이더는 가능한 좁은 구문에 `prettier-ignore`를 적용한다.
 - ESLint recommended의 error와 Prettier 불일치는 CI 실패, warning은 보고만 한다. CI는 포맷이나 코드를 자동 수정하지 않는다.
