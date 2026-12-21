@@ -118,8 +118,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <header class="doc-header">
         <div class="kicker">Agent Entry Document</div>
         <h1>BLOOM 에이전트 작업 규칙</h1>
-        <p class="subtitle">코어 16개와 팩 라우터 (전체 82개).</p>
-        <div class="meta"><span class="badge core">AGENTS.md</span><span class="badge">코어 16개</span><span class="badge">팩 10개</span></div>
+        <p class="subtitle">코어 17개와 팩 라우터 (전체 83개).</p>
+        <div class="meta"><span class="badge core">AGENTS.md</span><span class="badge">코어 17개</span><span class="badge">팩 10개</span></div>
       </header>
 <div class="notice"><strong>이 문서 사용법</strong><br>BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 모두 추가하고, 그래도 특정할 수 없으면 <a href="all.html">전체 목록</a>을 읽는다. 규칙은 1줄이며 상세는 [상세] 링크에 있다. 적용·위반은 ID로 보고한다. 생성물이므로 규칙 문장은 상세 원본, 배치는 <code>tools/rule-packs.md.in</code>에서 고쳐 재생성한다. <code>P0/P1/P2</code>는 수정 비용 순서다.</div>
 <section class="section" id="contents" data-search>
@@ -148,6 +148,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="PM-010" data-priority="-"><span class="rule-id">PM-010</span><strong>Evidence-based Verification · Done ≠ Released</strong> — 검증 기록에는 환경(커밋·브라우저/기기·로드한 라이브러리·mock/fallback 여부), 실패 단계, PASS·FAIL·미실행·환경 차단 범위를 적고, mock·소프트웨어 renderer 통과를 실제 경로의 성공으로 보고하지 않는다. 구현 완료·검증 완료·Stable 승격·배포 완료를 같은 것으로 취급하지 않는다. 위반 판별: 미실행 범위 없이 전체 PASS로 보고했다. <a class="rule-detail" href="project-management.html#verification-evidence">상세</a></li>
 <li class="rule-line" id="PM-012" data-priority="-"><span class="rule-id">PM-012</span><strong>Definition of Done · Docs as Code</strong> — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. <a class="rule-detail" href="project-management.html#docs">상세</a></li>
 <li class="rule-line" id="PM-013" data-priority="-"><span class="rule-id">PM-013</span><strong>KISS · Minimal Complexity</strong> — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. <a class="rule-detail" href="project-management.html#complexity">상세</a></li>
+<li class="rule-line" id="PM-016" data-priority="-"><span class="rule-id">PM-016</span><strong>Build Once · 브라우저 공통 빌드와 로딩</strong> — 신규·기존 게임은 GameKit 공통 빌드와 로더를 사용한다. PR과 게시 CI에서 실제 배포 산출물을 검증하고 통과한 파일만 게시한다. 위반 판별: 원본을 그대로 게시하거나 공통 로더·번들·산출물 검사를 생략했다. <a class="rule-detail" href="project-management.html#browser-delivery">상세</a></li>
 </ul>
 </section>
 <section class="section" id="router" data-search>

@@ -1846,7 +1846,7 @@ class Crate extends mixin(
 
 ## 코드 포맷팅과 정적 검사 {#code-formatting}
 
-이 규약은 모든 BLOOM 게임 저장소에 공통 적용한다. **원본 무빌드 배포 정책은 유지한다.** 실제 설정의 복사 가능한 기준본은 [code-quality 템플릿](../examples/code-quality/README.md)에 둔다. [공통 BLOOM 린트](../tools/bloom-lint/README.md)는 규칙 ID별 자동 검사·활성 범위·한계의 연결 원본이다. 반복 위반은 정적 판별이 가능한 경우 공통 린트로 자산화하되, 의미·실행 계약의 검수는 대체하지 않는다.
+이 규약은 모든 BLOOM 게임 저장소에 공통 적용한다. 원본을 정적 검사하고 [PM-016](project-management.md#browser-delivery)에 따라 배포 산출물도 검증한다. 실제 설정의 복사 가능한 기준본은 [code-quality 템플릿](../examples/code-quality/README.md)에 둔다. [공통 BLOOM 린트](../tools/bloom-lint/README.md)는 규칙 ID별 자동 검사·활성 범위·한계의 연결 원본이다. 반복 위반은 정적 판별이 가능한 경우 공통 린트로 자산화하되, 의미·실행 계약의 검수는 대체하지 않는다.
 
 - [DEV-028][-] **Prettier · Single Formatting Authority** — 관리 대상 JS·HTML(인라인 script/style 포함)·CSS·JSON·Markdown은 공통 Prettier 설정(120자·공백 4칸·세미콜론·작은따옴표·trailing comma all·중괄호 공백·화살표 인수 괄호·LF)으로 포맷팅하고, 스타일 검사 규칙을 ESLint에 중복 정의하지 않는다. 위반 판별: 대상 파일에 다른 포맷이 적용됐거나 서로 다른 포맷터가 충돌한다.
 
