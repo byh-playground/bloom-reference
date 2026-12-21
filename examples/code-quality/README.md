@@ -17,7 +17,7 @@
 - GLSL·WGSL·minified·자동 생성 소스는 제외하고, HTML/JS 내 셰이더는 가능한 좁은 구문에 `prettier-ignore`를 적용한다.
 - ESLint recommended의 error와 Prettier 불일치는 CI 실패, warning은 보고만 한다. CI는 포맷이나 코드를 자동 수정하지 않는다.
 - 기존 레거시는 수정한 **파일 전체**부터 점진 적용한다. 일괄 포맷은 별도 작업이다.
-- ESLint/Prettier는 devDependencies로 고정하고 게임의 HTML 원본 배포에는 빌드 단계를 추가하지 않는다.
+- ESLint/Prettier는 devDependencies로 고정한다. 신규 게임은 정적 검사와 함께 [PM-016](../../rules/project-management.md#browser-delivery)의 공통 빌드·로딩 및 산출물 검사를 PR과 게시 CI에 연결한다.
 
 ## CI 검증 사례
 

@@ -332,8 +332,8 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
         raise BuildError(f"정의에 없는 팩 생성물 잔존: {stale}")
 
     GENERATED_MD.clear()
-    GENERATED_MD.update(str(path) for path in generated)
-    sizes = {str(path): len(text.encode("utf-8")) for path, text in generated.items()}
+    GENERATED_MD.update(path.as_posix() for path in generated)
+    sizes = {path.as_posix(): len(text.encode("utf-8")) for path, text in generated.items()}
     for pid, preset in presets.items():
         sizes[f"preset:{pid}"] = sizes["AGENTS.md"] + sum(
             sizes[f"rules/packs/{p}.md"] for p in preset["packs"])
