@@ -5,14 +5,15 @@
 ## 적용
 
 1. 이 폴더 전체를 새 게임 저장소 루트에 복사한다(`.github/workflows/`의 pages·release-tags·bloom-game-manifest, `tools/` 포함). 태그 발행은 공통 워크플로를 불변 커밋으로 참조하고, `bloom-game.json`은 전시 스키마로 검증된다.
-2. `bloom-game.json`의 제목·설명·`showcase` 주소(실제 저장소 이름), `package.json`의 `name`을 게임에 맞게 바꾼다. 쇼케이스 주소는 `https://byh-playground.github.io/<저장소>/#/showcase` 형식이어야 한다.
-3. `src/main.js`의 TODO 자리에 본편을 구현한다. 쇼케이스(`#/showcase`) 분기는 시연 전용으로 유지하고 저장·매칭·본편 진행을 시작하지 않는다.
+2. placeholder identity를 전부 실제 정체성으로 바꾼다: `bloom-game.json`의 `id`·제목·설명·`showcase` 주소, `package.json`의 `name`(`bloom-<id>`), `community/hd.json`의 `id`·`name`, `index.html` 제목, `src/entry.js` 쇼케이스 제목·팁, `src/main.js` 표시 이름. 하나라도 placeholder가 남으면 검사가 실패한다. 쇼케이스 주소는 `https://byh-playground.github.io/bloom-<id>/#/showcase` 형식이어야 한다.
+3. `src/main.js`의 TODO 자리에 본편을 구현한다. 시연 분기(`?showcaseDemo=1`, `#/showcase`)는 시연 전용으로 유지하고 저장·매칭·본편 진행을 시작하지 않으며, 첫 실제 화면이 재생될 때 `data-showcase-ready="1"`을 세운다.
 4. 제품 버전을 올릴 때는 `package.json`, `src/version.js`, `index.html` 배지 세 곳을 함께 바꾼다. 하나라도 어긋나면 검사가 실패한다.
 5. 정적 검사는 [코드 포맷팅·정적 검사 템플릿](../code-quality/README.md)을 함께 적용한다.
 
 ## 구조적으로 강제하는 것
 
-- **공통 빌드·로더**: `pages.yml`이 GameKit `v0.69.13` 태그에서 `browser-build.mjs`·`browser-loader.js`를 받아 `_site`에 `stage` 후 `verify`한다. 해시·브랜치 고정과 배포 금지 버전 `v0.69.12`는 검사가 거부한다.
+- **공통 빌드·로더**: GameKit 버전의 단일 참조는 `gamekit.json` 하나다. `pages.yml`이 그 값을 읽어 해당 태그에서 `browser-build.mjs`·`browser-loader.js`를 받아 `_site`에 `stage` 후 `verify`한다. 워크플로·문서·테스트에 버전을 복제하거나 해시·브랜치로 고정하면 검사가 거부한다.
+- **커뮤니티 SDK 포함**: `src/community/`에 SDK 복사본(`bridge.js`·`community.generated.js`·`browser-loader.js`·`sdk.lock.json`)이 들어 있고 `browser.json`은 `{"community": true}`다. 진입 선언은 `src/entry.js`의 `bootCommunityGame` 하나이며 쇼케이스 `src`·`ready`는 SDK 기본값이라 선언하지 않는다. `actions` 단일 소스는 `src/community/actions.js`이고 `community/hd.json`과의 정합을 검사가 강제한다. SDK 갱신은 커뮤니티 저장소의 install-sdk로 하며 lock 해시와 `gamekit.json` 태그 일치를 검사가 확인한다. 건물·실내 아트(`community/building.json`·`interior.json`과 텍스처)는 커뮤니티 등록 전에 홀 아트 도구로 생성한다.
 - **원본 게시 폴백 금지**: 게시 대상은 검증된 `_site`뿐이고 `deploy` 잡은 `verify` 잡에 의존한다. `path: .`로 원본을 게시하면 검사가 실패한다. 빌드·검증이 실패하면 게시가 중단되며 원본으로 우회하지 않는다.
 - **PR 검증**: `pull_request`에서도 같은 stage·verify를 돌려 게시 전에 산출물을 검증한다.
 - **버전 상시 표시**: `index.html` 배지(`data-bloom-version`)가 항상 보이고 세 버전 원본이 일치해야 한다.
@@ -27,8 +28,8 @@ node tools/check-template.test.mjs       # 부정 테스트: 위반을 주입해
 node tools/check-template.mjs --staged _site   # 게시 폴더 검사 (stage 뒤)
 ```
 
-부정 테스트는 진입점 누락, GameKit 해시·브랜치·금지 버전 고정, 쇼케이스 누락, 버전 배지 누락·불일치, 원본 게시 폴백, verify 단계 누락, 게시 폴더의 로더·릴리스 메타 누락을 각각 주입해 검사가 실패하는지 확인한다. CI의 verify 잡이 이 테스트를 함께 돌리므로, 검사를 약화시키는 변경도 PR에서 드러난다.
+템플릿 원본은 placeholder identity라 소스 검사가 실패하는 것이 정상이다. 부정 테스트는 정체성을 채운 복사본을 통과 기준으로 삼고, placeholder 잔존, 진입점 누락, GameKit 해시·브랜치·금지 버전·워크플로 하드코딩, SDK 변조·누락, hd.json actions 드리프트, 쇼케이스 ready 재선언, 버전 배지 누락·불일치, 원본 게시 폴백, community 게시 복사 누락, verify 단계 누락, 게시 폴더의 로더·릴리스 메타·hd.json 누락을 각각 주입해 검사가 실패하는지 확인한다. CI의 verify 잡이 이 테스트를 함께 돌리므로, 검사를 약화시키는 변경도 PR에서 드러난다.
 
-## 커뮤니티 연동 시
+## 커뮤니티 등록 시
 
-커뮤니티 SDK를 붙이는 게임은 `browser.json`에 `{"community": true}`를 지정하고 GameKit boot 문서의 커뮤니티 진입점 선언(`data-community-entry`, 필요 시 `data-gamekit-source`)을 따른다. SDK 등록·쇼케이스 검사는 커뮤니티 쪽 검사가 맡으며, 이 템플릿의 쇼케이스 주소 검사는 그 전제 조건이다.
+SDK와 쇼케이스 선언은 이미 포함돼 있다. 등록에는 건물·실내 아트 생성과 광장 등록 데이터 추가가 남으며, 그 절차는 커뮤니티 저장소의 통합 문서를 따른다.

@@ -1,0 +1,34 @@
+{
+    "actions": [
+        {
+            "id": "showcase",
+            "name": "쇼케이스",
+            "surface": "panel"
+        },
+        {
+            "id": "play",
+            "name": "플레이",
+            "party": true,
+            "surface": "game"
+        }
+    ],
+    "building": "building.json",
+    "id": "new-game",
+    "interior": "interior.json",
+    "name": "새 게임",
+    "rooms": [
+        {
+            "actions": ["showcase", "play"],
+            "maxPlayers": 1,
+            "minPlayers": 1
+        },
+        {
+            "actions": ["showcase", "ready"],
+            "maxPlayers": 2,
+            "minPlayers": 2,
+            "startAction": "play"
+        }
+    ],
+    "sdk": 3,
+    "version": 3
+}

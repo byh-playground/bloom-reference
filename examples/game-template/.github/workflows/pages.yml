@@ -23,12 +23,15 @@ jobs:
         run: |
           node tools/check-template.mjs .
           node tools/check-template.test.mjs
-      # GameKit 공통 빌드·로더는 버전 태그로 고정한다(PM-015). 해시·브랜치·금지 버전(0.69.12) 사용 금지.
+      # GameKit 버전의 단일 참조는 gamekit.json이다(PM-015). 워크플로·문서·테스트에 버전을 복제하지 않는다.
+      - name: Read the pinned GameKit version
+        id: gamekit
+        run: echo "tag=v$(node -p "require('./gamekit.json').version")" >> "$GITHUB_OUTPUT"
       - name: Install GameKit browser release tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: byh-playground/bloom-gamekit
-          ref: v0.69.13
+          ref: ${{ steps.gamekit.outputs.tag }}
           persist-credentials: false
           path: .browser-kit
           sparse-checkout-cone-mode: false
@@ -41,8 +44,9 @@ jobs:
       - name: Stage and verify browser release
         run: |
           mkdir -p _site
-          cp index.html .nojekyll bloom-game.json browser.json _site/
-          cp -R src _site/
+          cp index.html .nojekyll bloom-game.json browser.json gamekit.json _site/
+          cp -R src community _site/
+          if [ -d assets ]; then cp -R assets _site/; fi
           node .browser-kit/browser-build.mjs stage _site browser.json
           node .browser-kit/browser-build.mjs verify _site browser.json
           node tools/check-template.mjs --staged _site
