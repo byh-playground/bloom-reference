@@ -98,6 +98,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [한 장면, 여섯 겹의 빛](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/hd2d-pipeline.html) | 도트 원화부터 최종 렌더까지 비교 | [소스·빌드](labs/hd2d-pipeline/README.md) |
 
 - [코드 포맷팅·정적 검사 템플릿](examples/code-quality/README.md): Prettier, ESLint, CI, VS Code 설정
+- [신규 게임 템플릿](examples/game-template/README.md): PM-016 공통 빌드·로더 배포 진입점, 버전 상시 표시, 쇼케이스, 부정 테스트
 - 파티클 실험 자료: [모듈 사용법·정본 선언](labs/particles/README.md) · [소스](labs/particles/) · [v3 원본 ZIP 아카이브](labs/particles/source-v3.zip?raw=true) · [출처](labs/particles/provenance.json)
 - 소비 게임 사례: [사례 색인](docs/consumer-cases.md) · [대표·근거 구분 기준](rules/project-management.md#consumer-cases)
 

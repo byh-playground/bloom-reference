@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <link rel="icon" href="data:," />
+        <title>새 게임 · New Game</title>
+        <style>
+            body {
+                margin: 0;
+                font-family: system-ui, sans-serif;
+                background: #101418;
+                color: #eef2f5;
+            }
+            #version {
+                position: fixed;
+                right: 8px;
+                bottom: 8px;
+                font-size: 12px;
+                opacity: 0.75;
+            }
+            #app {
+                display: grid;
+                place-items: center;
+                min-height: 100dvh;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="app">불러오는 중…</main>
+        <!-- 제품 버전은 항상 화면에 표시한다. package.json·src/version.js와 같은 값이어야 하며 검사가 강제한다. -->
+        <output id="version" data-bloom-version="0.1.0">v0.1.0</output>
+        <!-- 모듈 진입점. 게시본에서는 GameKit 공통 빌드가 이 진입점을 공통 로더 경유로 바꾼다(PM-016). -->
+        <script type="module" src="./src/main.js"></script>
+    </body>
+</html>

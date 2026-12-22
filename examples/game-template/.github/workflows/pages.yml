@@ -1,0 +1,67 @@
+name: Verify and deploy Pages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          check-latest: true
+      # PM-016 구조 검사: 진입점·버전 상시 표시·쇼케이스·고정 태그·원본 게시 폴백 금지
+      - name: Check template contract
+        run: |
+          node tools/check-template.mjs .
+          node tools/check-template.test.mjs
+      # GameKit 공통 빌드·로더는 버전 태그로 고정한다(PM-015). 해시·브랜치·금지 버전(0.69.12) 사용 금지.
+      - name: Install GameKit browser release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: byh-playground/bloom-gamekit
+          ref: v0.69.13
+          persist-credentials: false
+          path: .browser-kit
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /browser-build.mjs
+            /browser-loader.js
+      - name: Install the browser compiler
+        run: npm install --prefix .browser-kit --ignore-scripts --no-package-lock --no-save --no-audit --no-fund esbuild@0.28.2
+      # 원본을 그대로 게시하지 않는다. 별도 폴더에 복사해 공통 빌드로 묶고 검증한 산출물만 게시한다(PM-016).
+      - name: Stage and verify browser release
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll bloom-game.json browser.json _site/
+          cp -R src _site/
+          node .browser-kit/browser-build.mjs stage _site browser.json
+          node .browser-kit/browser-build.mjs verify _site browser.json
+          node tools/check-template.mjs --staged _site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Deploy verified browser release
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
