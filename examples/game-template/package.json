@@ -1,0 +1,10 @@
+{
+    "name": "bloom-new-game",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "scripts": {
+        "check": "node tools/check-template.mjs .",
+        "test": "node tools/check-template.test.mjs"
+    }
+}
