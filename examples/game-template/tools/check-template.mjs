@@ -1,11 +1,13 @@
 // PM-016 신규 게임 구조 검사. 문서 규칙을 사람이 지키는 데 맡기지 않고, 첫 배포 경로에서 기계로 강제한다.
 // 사용법: node tools/check-template.mjs [게임-루트] | node tools/check-template.mjs --staged [게시-폴더]
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
 const staged = args[0] === '--staged';
-const root = (staged ? args[1] : args[0]) ?? '.';
+const root = resolve((staged ? args[1] : args[0]) ?? '.');
 const errors = [];
 const fail = (message) => errors.push(message);
 const read = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
@@ -23,8 +25,30 @@ const readJson = (path) => {
     }
 };
 
+// Placeholder identity must never pass: a copied template is not a game
+// until every marker below is replaced with the real identity. The check
+// therefore fails on the template as shipped, by design.
+const PLACEHOLDERS = [
+    'new-game',
+    '새 게임',
+    'NEW GAME',
+    'New Game',
+    '신규 게임 설명을 적는다',
+    '핵심 재미를 적는다',
+    '두 번째 특징을 적는다',
+    '세 번째 특징을 적는다',
+    '핵심 조작을 적는다',
+];
+const checkPlaceholders = (path, text) => {
+    if (text === null) return;
+    for (const marker of PLACEHOLDERS) {
+        if (text.includes(marker)) fail(`${path}에 placeholder identity 잔존: ${marker} (실제 게임 정체성으로 교체)`);
+    }
+};
+
 const html = read('index.html');
 if (html === null) fail('index.html 누락 (필수 진입점)');
+checkPlaceholders('index.html', html);
 
 // 제품 버전 상시 표시: 배지가 있고 package.json·src/version.js와 같은 값이어야 한다.
 const badge = html?.match(/data-bloom-version="(\d+\.\d+\.\d+)"/)?.[1];
@@ -32,13 +56,27 @@ if (!badge) fail('index.html에 data-bloom-version 버전 배지 누락 (버전 
 else if (!html.includes(`>v${badge}<`)) fail('버전 배지의 보이는 텍스트가 data-bloom-version과 다름');
 
 const manifest = readJson('bloom-game.json');
+checkPlaceholders('bloom-game.json', read('bloom-game.json'));
 if (manifest) {
     if (!manifest.title || !manifest.en || !manifest.genre || !manifest.desc) fail('bloom-game.json 필수 필드 누락');
     if (!Array.isArray(manifest.points) || manifest.points.length === 0) fail('bloom-game.json points 누락');
+    if (!/^[a-z][a-z0-9-]{1,47}$/.test(manifest.id ?? '')) fail('bloom-game.json id 누락 또는 slug 형식이 아님');
     // 쇼케이스는 필수다. 커뮤니티 등록·전시가 이 주소를 쓴다.
     if (!/^https:\/\/[^/]+\/.+\/#\/showcase$/.test(manifest.showcase ?? '')) {
         fail('bloom-game.json showcase 누락 또는 #/showcase 형식이 아님 (쇼케이스 필수)');
+    } else if (manifest.id && !manifest.showcase.endsWith(`/bloom-${manifest.id}/#/showcase`)) {
+        fail('bloom-game.json showcase 주소가 id와 다름 (bloom-<id> 저장소 형식)');
     }
+}
+
+// GameKit 버전의 단일 참조는 gamekit.json이다. 워크플로·SDK lock은 이
+// 값을 참조하거나 일치해야 하며, 버전을 다른 곳에 복제하면 실패한다.
+const gamekit = readJson('gamekit.json');
+const gamekitVersion = gamekit?.version;
+if (!/^\d+\.\d+\.\d+$/.test(gamekitVersion ?? '')) {
+    fail('gamekit.json version 누락 또는 X.Y.Z 형식이 아님 (해시·브랜치 금지)');
+} else if (gamekitVersion === '0.69.12') {
+    fail('GameKit 0.69.12는 배포 금지 버전이다');
 }
 
 if (!staged) {
@@ -46,11 +84,34 @@ if (!staged) {
     const entry = html?.match(/<script type="module" src="\.\/(src\/[^"]+\.js)"><\/script>/)?.[1];
     if (!entry) fail('index.html에 모듈 진입점 script 누락 (공통 로더가 준비할 진입점 없음)');
     else if (!existsSync(join(root, entry))) fail(`모듈 진입점 파일 누락: ${entry}`);
-    const main = entry ? read(entry) : null;
-    if (main !== null && !main.includes('showcase')) fail('진입점에 쇼케이스 분기 누락');
+    const entryText = entry ? read(entry) : null;
+    checkPlaceholders(entry ?? 'src/entry.js', entryText);
+    if (entryText !== null) {
+        if (!entryText.includes('bootCommunityGame')) fail('진입점에 커뮤니티 SDK 선언(bootCommunityGame) 누락');
+        if (!entryText.includes('showcase')) fail('진입점에 쇼케이스 선언 누락');
+        // src/ready는 SDK 기본값이다. 게임이 다시 선언하면 규약이 갈라진다.
+        if (/\bready\s*:/.test(entryText)) fail('쇼케이스 ready 재선언 금지 (data-showcase-ready 플래그 규약)');
+        if (/\bsrc\s*:/.test(entryText)) fail('쇼케이스 src 재선언 금지 (SDK 기본값 ./?showcaseDemo=1)');
+    }
+    const main = read('src/main.js');
+    checkPlaceholders('src/main.js', main);
+    if (main === null) fail('src/main.js 누락 (커뮤니티 진입 모듈)');
+    else if (!main.includes('dataset.showcaseReady')) {
+        fail('시연 문서의 data-showcase-ready 플래그 설정 누락');
+    }
+    if (html !== null) {
+        if (!html.includes('data-gamekit-source')) fail('index.html에 커뮤니티 SDK 로더 선언 누락');
+        if (!/rel="modulepreload" data-community-entry href="\.\/src\/main\.js"/.test(html)) {
+            fail('index.html에 data-community-entry modulepreload 누락');
+        }
+    }
 
     const pkg = readJson('package.json');
+    checkPlaceholders('package.json', read('package.json'));
     if (pkg && badge && pkg.version !== badge) fail(`버전 불일치: package.json ${pkg.version} != 배지 ${badge}`);
+    if (pkg && manifest?.id && pkg.name !== `bloom-${manifest.id}`) {
+        fail(`package.json name이 id와 다름: ${pkg.name} != bloom-${manifest.id}`);
+    }
     const versionJs = read('src/version.js');
     const codeVersion = versionJs?.match(/VERSION = '(\d+\.\d+\.\d+)'/)?.[1];
     if (!codeVersion) fail('src/version.js VERSION 누락');
@@ -59,7 +120,60 @@ if (!staged) {
     const browser = readJson('browser.json');
     if (browser) {
         for (const key of Object.keys(browser)) {
-            if (!['entries', 'external', 'classic', 'community'].includes(key)) fail(`browser.json 알 수 없는 키: ${key}`);
+            if (!['entries', 'external', 'classic', 'community'].includes(key))
+                fail(`browser.json 알 수 없는 키: ${key}`);
+        }
+        if (browser.community !== true) fail('browser.json에 {"community": true} 누락 (커뮤니티 SDK 포함)');
+    }
+
+    // 커뮤니티 SDK 복사본과 lock 해시, GameKit 태그 일치를 강제한다.
+    const sdkLock = readJson('src/community/sdk.lock.json');
+    if (sdkLock) {
+        if (gamekitVersion && sdkLock.gamekit?.tag !== `v${gamekitVersion}`) {
+            fail(
+                `SDK lock GameKit 태그 불일치: ${sdkLock.gamekit?.tag} != v${gamekitVersion} (gamekit.json 단일 참조)`,
+            );
+        }
+        for (const file of ['bridge.js', 'community.generated.js', 'browser-loader.js']) {
+            const bytes = existsSync(join(root, 'src/community', file))
+                ? readFileSync(join(root, 'src/community', file))
+                : null;
+            if (bytes === null) fail(`커뮤니티 SDK 파일 누락: src/community/${file}`);
+            else if (createHash('sha256').update(bytes).digest('hex') !== sdkLock.files?.[file]) {
+                fail(`커뮤니티 SDK 해시 불일치: src/community/${file} (install-sdk로 갱신)`);
+            }
+        }
+    }
+
+    // actions 단일 소스(코드 선언)와 hd.json 정합 검사.
+    const hd = readJson('community/hd.json');
+    checkPlaceholders('community/hd.json', read('community/hd.json'));
+    if (hd && manifest?.id && hd.id !== manifest.id) fail(`community/hd.json id가 bloom-game.json id와 다름: ${hd.id}`);
+    if (hd) {
+        try {
+            const { actions } = await import(pathToFileURL(join(root, 'src/community/actions.js')).href);
+            const shape = ({ id, surface, party }) => ({
+                id,
+                surface,
+                party: party === true,
+            });
+            const expected = [{ id: 'showcase', surface: 'panel' }, ...actions].map(shape);
+            const declared = (hd.actions ?? []).map(shape);
+            if (JSON.stringify(declared) !== JSON.stringify(expected)) {
+                fail('community/hd.json actions가 진입 선언과 다름 (actions 단일 소스 정합)');
+            }
+            const ids = new Set(expected.map((action) => action.id));
+            for (const room of hd.rooms ?? []) {
+                for (const id of room.actions ?? []) {
+                    if (id !== 'ready' && !ids.has(id)) fail(`hd.json 방 동작이 선언에 없음: ${id}`);
+                }
+                if (room.startAction !== undefined) {
+                    const start = expected.find((action) => action.id === room.startAction);
+                    if (!start?.party) fail(`hd.json startAction이 party 동작이 아님: ${room.startAction}`);
+                }
+            }
+        } catch (error) {
+            fail(`src/community/actions.js를 읽을 수 없음: ${error.message}`);
         }
     }
 
@@ -76,11 +190,17 @@ if (!staged) {
         if (!pages.includes('pull_request:')) fail('pages.yml에 PR 검증 트리거 누락');
         if (!pages.includes('browser-build.mjs stage')) fail('pages.yml에 공통 빌드 stage 단계 누락');
         if (!pages.includes('browser-build.mjs verify')) fail('pages.yml에 산출물 verify 단계 누락');
-        // GameKit 고정은 v 없는 버전 태그가 아니라 워크플로 checkout ref의 vX.Y.Z 태그다(PM-015).
-        const ref = pages.match(/repository: byh-playground\/bloom-gamekit\s*\n\s*ref: (\S+)/)?.[1];
+        // GameKit ref는 gamekit.json에서 읽은 값만 쓴다. 하드코딩하면 단일 참조가 깨진다.
+        const ref = pages.match(/repository: byh-playground\/bloom-gamekit\s*\n\s*ref: (.+)/)?.[1]?.trim();
         if (!ref) fail('pages.yml에 GameKit checkout ref 누락');
-        else if (!/^v\d+\.\d+\.\d+$/.test(ref)) fail(`GameKit 고정이 버전 태그가 아님: ${ref} (해시·브랜치 금지)`);
-        else if (ref === 'v0.69.12') fail('GameKit v0.69.12는 배포 금지 버전이다');
+        else if (ref !== '${{ steps.gamekit.outputs.tag }}') {
+            fail(`pages.yml GameKit ref가 gamekit.json 단일 참조가 아님: ${ref} (해시·브랜치·하드코딩 금지)`);
+        }
+        if (!pages.includes("require('./gamekit.json').version")) {
+            fail('pages.yml이 gamekit.json에서 GameKit 버전을 읽지 않음');
+        }
+        if (!/cp -R src community/.test(pages))
+            fail('pages.yml 게시 복사에 community 폴더 누락 (조용한 게시 누락 금지)');
         // 검증한 _site만 게시한다. 원본 폴더를 게시하는 폴백을 금지한다.
         if (/path:\s*\.\s*$/m.test(pages)) fail('pages.yml이 원본 폴더(path: .)를 게시한다 (원본 게시 폴백 금지)');
         if (!/upload-pages-artifact[\s\S]*?path: _site/.test(pages)) fail('pages.yml 게시 대상이 검증된 _site가 아님');
@@ -88,9 +208,12 @@ if (!staged) {
     }
 } else {
     // 게시 폴더: 공통 빌드 산출물(로더·청크·릴리스 메타)이 실제로 들어 있어야 한다.
-    if (!existsSync(join(root, 'gamekit-release.json'))) fail('게시 폴더에 gamekit-release.json 누락 (공통 빌드 산출물 아님)');
+    if (!existsSync(join(root, 'gamekit-release.json')))
+        fail('게시 폴더에 gamekit-release.json 누락 (공통 빌드 산출물 아님)');
     const appDir = join(root, 'gamekit-app');
     if (!existsSync(appDir) || readdirSync(appDir).length === 0) fail('게시 폴더에 gamekit-app 청크 누락');
+    if (!existsSync(join(root, 'community/hd.json')))
+        fail('게시 폴더에 community/hd.json 누락 (커뮤니티 등록 파일 게시 누락)');
     if (html !== null && !html.includes('bloom-gamekit-release')) fail('게시 index.html에 공통 로더 릴리스 표시 누락');
     if (html !== null && !html.includes('gamekit-app')) fail('게시 index.html이 공통 로더/청크를 참조하지 않음');
 }

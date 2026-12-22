@@ -3,15 +3,10 @@
     "desc": "신규 게임 설명을 적는다.",
     "en": "NEW GAME",
     "genre": "action",
-    "points": [
-        "핵심 재미를 적는다",
-        "두 번째 특징을 적는다",
-        "세 번째 특징을 적는다"
-    ],
+    "id": "new-game",
+    "points": ["핵심 재미를 적는다", "두 번째 특징을 적는다", "세 번째 특징을 적는다"],
     "schemaVersion": 1,
     "showcase": "https://byh-playground.github.io/bloom-new-game/#/showcase",
-    "tags": [
-        "신규"
-    ],
+    "tags": ["신규"],
     "title": "새 게임"
 }
