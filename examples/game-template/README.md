@@ -18,6 +18,7 @@
 - **PR 검증**: `pull_request`에서도 같은 stage·verify를 돌려 게시 전에 산출물을 검증한다.
 - **버전 상시 표시**: `index.html` 배지(`data-bloom-version`)가 항상 보이고 세 버전 원본이 일치해야 한다.
 - **쇼케이스 필수**: `bloom-game.json`의 `showcase` 주소와 진입점의 쇼케이스 분기가 없으면 검사가 실패한다.
+- **시각 저점 기본 연동**: `src/main.js`는 선형 타깃에 장면을 그리고 GameKit `resolvePostProcessPreset`의 med 프리셋(HDR+블룸+filmic+비네팅, DPR 상한 2, HDR 미지원 기기는 low 폴백)으로 resolve하는 상태로 시작한다. `@gamekit/rendering` importmap은 `gamekit.json`과 같은 버전 태그여야 하며, 프리셋 연동을 지우면 검사가 실패한다. 장면 색은 선형 값으로 고른다(sRGB 감각으로 고르면 물이 빠진다). 탭하면 색수차가 잠깐 오르는 피격 파라미터 예시가 들어 있다.
 - **게시 산출물 검사**: stage 뒤 `check-template.mjs --staged _site`가 `gamekit-release.json`, `gamekit-app/` 청크, 로더 릴리스 표시를 확인한다.
 
 ## 검사 실행

@@ -134,6 +134,15 @@ case_(
     false,
 );
 case_('태그 발행 워크플로 누락', (d) => rmSync(join(d, '.github/workflows/release-tags.yml')), false);
+case_('importmap GameKit 버전 불일치', (d) => edit(d, 'index.html', 'bloom-gamekit@', 'bloom-gamekit@v'), false);
+case_(
+    '시각 저점 프리셋 연동 제거',
+    (d) => {
+        const file = join(d, 'src/main.js');
+        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('resolvePostProcessPreset', 'resolvePresetRemoved'));
+    },
+    false,
+);
 case_('정상 게시 폴더', () => {}, true, true);
 case_('게시 폴더 로더 릴리스 표시 누락', (d) => edit(d, 'index.html', 'bloom-gamekit-release', 'removed'), false, true);
 case_('게시 폴더 gamekit-release.json 누락', (d) => rmSync(join(d, 'gamekit-release.json')), false, true);
