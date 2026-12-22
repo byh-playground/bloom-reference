@@ -99,6 +99,17 @@ if (!staged) {
     else if (!main.includes('dataset.showcaseReady')) {
         fail('시연 문서의 data-showcase-ready 플래그 설정 누락');
     }
+    // 시각 저점: 새 게임은 후처리 프리셋이 켜진 상태로 시작한다. 프리셋 연동을
+    // 지우거나 importmap 버전이 gamekit.json과 갈라지면 실패한다.
+    if (main !== null && (!main.includes('resolvePostProcessPreset') || !main.includes('PostProcess2D'))) {
+        fail('시각 저점 프리셋 연동 누락 (resolvePostProcessPreset + PostProcess2D)');
+    }
+    if (html !== null && gamekitVersion) {
+        const expected = `https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@${gamekitVersion}/rendering.js`;
+        if (!html.includes(`"@gamekit/rendering": "${expected}"`)) {
+            fail(`index.html importmap @gamekit/rendering이 gamekit.json 버전과 다름 (기대: ${expected})`);
+        }
+    }
     if (html !== null) {
         if (!html.includes('data-gamekit-source')) fail('index.html에 커뮤니티 SDK 로더 선언 누락');
         if (!/rel="modulepreload" data-community-entry href="\.\/src\/main\.js"/.test(html)) {

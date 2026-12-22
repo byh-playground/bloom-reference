@@ -5,6 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="icon" href="data:," />
         <title>새 게임 · New Game</title>
+        <!-- GameKit 모듈은 버전 태그로 고정한다. gamekit.json과 같은 값이어야 하며 검사가 강제한다. -->
+        <script type="importmap">
+            {
+                "imports": {
+                    "@gamekit/rendering": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.69.18/rendering.js"
+                }
+            }
+        </script>
         <script data-gamekit-source src="./src/community/browser-loader.js"></script>
         <link rel="modulepreload" data-community-entry href="./src/main.js" />
         <style>
@@ -22,9 +30,22 @@
                 opacity: 0.75;
             }
             #app {
-                display: grid;
-                place-items: center;
+                position: relative;
                 min-height: 100dvh;
+            }
+            #game-canvas {
+                display: block;
+                width: 100%;
+                height: 100dvh;
+                touch-action: none;
+            }
+            #game-label {
+                position: fixed;
+                left: 12px;
+                top: 12px;
+                font-size: 14px;
+                text-shadow: 0 1px 4px rgb(0 0 0 / 60%);
+                pointer-events: none;
             }
         </style>
     </head>
