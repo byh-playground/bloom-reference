@@ -1,0 +1,53 @@
+{
+  "merge_gate": false,
+  "metrics": {
+    "degenerate_strategy_win_rate_ratio": {
+      "max": 0.8,
+      "note": "퇴화 봇 승률 / 정상 봇 승률"
+    },
+    "difficulty_spike_ratio": {
+      "max": 2.0,
+      "note": "구간 실패율 / 인접 구간 평균 실패율"
+    },
+    "meaningful_decision_interval_sec": {
+      "max": 7,
+      "min": 3,
+      "unit": "sec"
+    },
+    "novelty_interval_sec": {
+      "early_max": 300,
+      "jam_max": 90,
+      "late_max": 600,
+      "unit": "sec"
+    },
+    "recovery_time_sec": {
+      "max": 5,
+      "note": "실수 후 다음 의미 있는 결정까지",
+      "unit": "sec"
+    },
+    "skill_gap": {
+      "note": "같은 시드에서 단계마다 뚜렷한 성과 차이",
+      "order": [
+        "random",
+        "reasonable",
+        "lookahead"
+      ]
+    },
+    "time_to_first_reward_sec": {
+      "ideal_max": 30,
+      "max": 60,
+      "unit": "sec"
+    },
+    "unavoidable_damage_ratio": {
+      "max": 0.05,
+      "note": "예고 없는 확정 피해 비율"
+    }
+  },
+  "note": "시작 가설이다. 게임별 오버라이드는 게임 레포 spec에 기록하고, 밴드를 푸는 변경은 이유를 남긴 결정이 필요하다(QLT-004 래칫). G2 봇 지표는 PR 머지 게이트가 아니라 별도 명령·마일스톤 게이트로 실행한다(QLT-002, PM-014).",
+  "schema_version": 1,
+  "simulation": {
+    "seeds": 200,
+    "significance": "변화는 표준오차 2배 이상이고 2%p 이상일 때만 유의미한 변화로 본다"
+  },
+  "status": "starting_hypothesis"
+}

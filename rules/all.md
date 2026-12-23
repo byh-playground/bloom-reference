@@ -1,9 +1,9 @@
 ---
 title: BLOOM 전체 규칙 목록
 kicker: All Rules
-subtitle: 공통 규칙 83개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
+subtitle: 공통 규칙 95개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 83개*, 코어 17개, 팩 10개
+badges: 전체 95개*, 코어 17개, 팩 13개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -22,6 +22,9 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [검증 정책 (verify)](#검증-정책-verify-pack-verify)
 - [문서·버전·릴리스 (docs-release)](#문서버전릴리스-docs-release-pack-docs-release)
 - [포맷·정적 검사 (tooling)](#포맷정적-검사-tooling-pack-tooling)
+- [퀄리티·시각 (quality-visual)](#퀄리티시각-quality-visual-pack-quality-visual)
+- [퀄리티·재미 (quality-fun)](#퀄리티재미-quality-fun-pack-quality-fun)
+- [퀄리티·확장 (quality-expansion)](#퀄리티확장-quality-expansion-pack-quality-expansion)
 <!-- bloom-toc:end -->
 
 > [!NOTE] **전체 규칙 목록**
@@ -186,3 +189,36 @@ Prettier·ESLint·생성물 제외 규약. 코드 파일을 만들거나 고치�
 - [DEV-029][-] **ESLint Recommended · Inline Script Coverage** — 브라우저 ESM에 ESLint recommended를 적용하고 HTML 안의 일반 JavaScript script도 실제로 검사하며, Node 도구 스코프와 브라우저 전역을 구별한다. 저장 시 가능한 ESLint fix를 적용한다. 위반 판별: HTML 내부 JS의 미정의 변수가 검출되지 않거나 브라우저·Node 전역이 무분별하게 섞인다. [상세](development.md#code-formatting)
 - [DEV-030][-] **Incremental Formatting · Changed Files** — 기존 저장소는 수정한 파일부터 해당 파일 전체를 포맷팅하고, PR CI는 변경된 관리 대상 파일의 Prettier 위반과 ESLint error에서 실패한다. warning은 보고만 하고 CI는 소스를 자동 수정하지 않는다. 공통 BLOOM 린트는 소스의 인라인 ESLint 설정으로 우회하지 않고 사유가 명시된 좁은 공용 설정 예외만 검토한다. 위반 판별: 변경하지 않은 기존 파일 때문에 PR을 차단하거나 CI가 임의 커밋을 만들거나 공통 린트를 소스 주석으로 끈다. [상세](development.md#code-formatting)
 - [DEV-031][-] **Generated Artifact Exclusion · Tooling Isolation** — GLSL·WGSL·자동 생성 파일·외부 소스는 포맷터·린터에서 제외하고, HTML/JS 안의 셰이더 영역은 국소 ignore로 보존한다. 검사 도구는 프로젝트별 devDependencies와 lockfile로 고정하고 게임 실행·배포에 빌드를 추가하지 않는다. 위반 판별: 생성 자산이 재포맷되거나 검사 도구가 게임 런타임에 포함된다. [상세](development.md#code-formatting)
+
+<a name="pack-quality-visual"></a><!-- bloom-anchor -->
+
+## 퀄리티·시각 (`quality-visual`) {#pack-quality-visual}
+
+톤 통일·시안 선행·모바일 터치 실측·골든셋. 아트 방향·캐릭터·연출 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+
+- [QLT-006][P1] **Tone Match · 기존 요소 옆에서 판정** — 새 리소스와 캐릭터는 단독 캡처가 아니라 기존 캐릭터·요소 옆에 놓고 표정·비율·실루엣·팔레트 톤이 통일되는지 판정한다. 보스도 예외가 아니며, 보스라는 이유로 표정 톤만 어둡게 바꾸지 않는다. 위반 판별: 기존 요소와 나란히 놓은 캡처 없이 톤 일치를 보고했거나, 카툰풍이라는 이유만으로 채택했다. [상세](quality.md#visual)
+- [QLT-007][P1] **Concept First · 시안 선행** — 캐릭터는 시안 이미지 → 모델링·스프라이트 제작 → 프리뷰를 시안과 비교 → 인게임 순서로 만든다. 시안 없이 코드 프리미티브(구·원통 조합)로 캐릭터 형태를 때우지 않으며, 이미지는 뽑을 때부터 인게임에 쓸 수 있는 형태(캐릭터 시안·파츠 아틀라스)로 뽑는다. 위반 판별: 시안이나 시안 대비 프리뷰 비교 없이 캐릭터를 인게임에 넣었다. [상세](quality.md#visual)
+- [QLT-008][P1] **Mobile Touch Evidence · 터치 실측** — 모바일 검수는 해상도 캡처만으로 하지 않는다. 실제 터치 탭과 멀티터치로 버튼 경로까지 눌러 확인하고, 헤드리스 검증과 실기기 체감·프레임 확인을 구분해 보고한다. PC 게임이어도 모바일 버튼·터치 조작을 처음부터 넣는다. 위반 판별: 캡처·데스크톱 클릭만으로 모바일 검수 완료라고 보고했다. [상세](quality.md#visual)
+- [QLT-009][P1] **Golden Set · 캡처 상한** — 취향 판정은 추상 설명이 아니라 [quality/golden/manifest.json](../quality/golden/manifest.json)의 통과·탈락 캡처 쌍으로 고정하고, 새 결과물은 골든 항목과 쌍대 비교한다. 골든 항목은 최대 50개, 항목당 통과 1장과 탈락 1장까지만 두며, 캡처는 장변 1280px 이하·파일당 300KB 이하·전체 30MB 이하로 유지한다. 없는 캡처를 있는 것처럼 기록하지 않고 capture_status로 정직하게 표시한다. 위반 판별: 골든 비교 없이 취향 일치를 주장했거나, 상한을 넘는 캡처를 쌓았다. [상세](quality.md#visual)
+
+<a name="pack-quality-fun"></a><!-- bloom-anchor -->
+
+## 퀄리티·재미 (`quality-fun`) {#pack-quality-fun}
+
+적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치 작업에서 읽는다.
+
+- [QLT-001][P1] **Applicability Grade · 적용 등급 선언** — 퀄리티 팩을 여는 작업은 시작 전에 적용 등급(미적용·가벼움·표준·출시)을 선언한다. 미적용은 버그 수정·리팩터링·문서·도구·CI·멀티 인프라로 퀄리티 팩을 읽지 않고, 가벼움은 작은 렌더·UI 변경과 수치 미세 조정으로 트리거된 팩 1개의 규칙 줄과 전후 캡처·톤 확인만 하며, 표준은 새 기능·콘텐츠·시스템과 새 게임 토이로 관련 팩과 루브릭 자가 점검을 하고, 출시·명시 루프는 릴리스와 건틀렛·검수 명시로 게이트 전체를 적용한다. 등급을 낮출 때는 이유를 보고에 남기고, 출시 등급 하향은 사용자 허용이 필요하며, 사용자가 보고 판단할 결과물은 최소 표준으로 본다. 위반 판별: 등급 선언 없이 퀄리티 게이트를 적용하거나 생략했거나, 출시 등급을 임의로 낮췄다. [상세](quality.md#grades)
+- [QLT-002][P1] **Gate Stack · 머지 게이트와 분리** — 퀄리티 검사는 G0 기본값(템플릿·린트·핀), G1 실행(부팅·모바일 터치·프레임), G2 봇 지표 밴드, G3 시각 루브릭·골든 비교, G4 사용자 취향 판정의 게이트 스택으로 나눈다. G2와 G3은 [PM-014](project-management.md#verification-policy)에 따라 PR 머지 게이트에 넣지 않고 별도 명령·마일스톤 게이트로 실행하며, 영구 회귀는 [PM-009](project-management.md#verification-policy)의 고정 시나리오 E2E와 180초 상한을 따른다. 전제 조건 위반은 런타임 no-op·경고로 완화하지 말고 린트·CI에서 먼저 잡는다. 위반 판별: 봇 밴드나 시각 루브릭 결과로 머지를 막았거나, 전제 위반을 런타임에서 조용히 넘겼다. [상세](quality.md#grades)
+- [QLT-003][P1] **Fun Gate First · 재미 게이트 사전 동결** — 새 게임과 새 시스템은 구조·콘텐츠를 굳히기 전에 그레이박스 토이로 핵심 재미를 먼저 검증하고, 빌드 전에 재미 게이트(첫 보상·첫 전투까지 시간, 의미 있는 결정 간격, 실패 후 복귀)를 수치로 동결한다. 첫 재미까지의 시간은 신규 유저 기준으로 재며, 기준을 만든 뒤 결과물에 맞춰 게이트를 옮기지 않는다. 위반 판별: 재미 검증 없이 콘텐츠·구조부터 만들었거나, 동결한 게이트를 결과에 맞춰 바꿨다. [상세](quality.md#fun)
+- [QLT-004][P1] **Degenerate Strategy · 봇 밴드** — 밸런스는 퇴화 전략 봇(한 가지만 반복)과 실력 단계 봇(random·reasonable·lookahead)을 같은 시드로 돌려 지배 전략과 죽은 선택지를 찾고, 지표는 [quality/bands.json](../quality/bands.json)의 밴드와 비교한다. 밴드 수치는 시작 가설이며 게임별 오버라이드는 게임 레포 스펙에 기록하고, 밴드를 푸는 변경은 이유를 남긴 결정이 필요하다(래칫). 위반 판별: 지배 전략 검사 없이 밸런스를 확정했거나, 밴드를 조용히 풀었다. [상세](quality.md#fun)
+- [QLT-005][P1] **Feedback Conversion · 피드백 환류** — 사용자 피드백은 일회성 수정으로 끝내지 않고 [quality/feedback-inbox.md](../quality/feedback-inbox.md)에 기록한 뒤 분류해 규칙·린트·밴드·골든 항목·체크리스트·접은 방향 중 하나로 변환하고, 변환처 ID를 남긴다. 승인을 물을 때는 이름만 던지지 말고 실제로 적용될 문구·조건·판정 예시를 먼저 보인다. 위반 판별: 같은 피드백이 변환 기록 없이 반복되거나, 문구·예시 없이 승인만 물었다. [상세](quality.md#fun)
+
+<a name="pack-quality-expansion"></a><!-- bloom-anchor -->
+
+## 퀄리티·확장 (`quality-expansion`) {#pack-quality-expansion}
+
+시각적 확장·확장 사다리·캡처 정렬. 콘텐츠 확장·새 지역·해금 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+
+- [QLT-010][P1] **Visual Expansion · 세계의 재해석** — 콘텐츠 확장의 핵심은 숫자 상승이 아니라 이전과 대비해 세계가 넓어진 체감이다. 확장은 공간·규칙(동사)·실루엣/종·빛과 색·밀도와 생활 다섯 축 중 최소 두 축이 동시에 바뀌어야 하며, 팔레트 스왑만, 크기만 큰 같은 적, UI 해금만, 숫자만 오르는 것은 확장으로 치지 않는다. 위반 판별: 두 축 변화 없이 콘텐츠 확장을 완료로 보고했다. [상세](quality.md#expansion)
+- [QLT-011][P1] **Expansion Ladder · 확장 사다리 사전 표** — 콘텐츠 확장은 코딩 전에 [확장 사다리 양식](../quality/templates/expansion-ladder.md)으로 단계마다 예고(teaser), 해금 동사, 시각 델타, 새 결정, 옛 공간 재해석, 전후 캡처 구도를 적는다. 모든 해금에는 해금 전에 보이는 예고가 있어야 하고, 돌아오는 길에 얻는 것이 있어야 하며, 새 메커닉은 안전하게 소개 → 전개 → 비틀기 → 숙련 시험 순서로 가르친다. 위반 판별: 확장 사다리 표 없이 콘텐츠 확장을 구현했거나, 예고 없는 해금을 넣었다. [상세](quality.md#expansion)
+- [QLT-012][P1] **Capture Ordering · 캡처 정렬 테스트** — 표준·출시 등급의 콘텐츠 확장은 진행도 0/25/50/75/100% 캡처를 섞어 진행 순서대로 정렬할 수 있는지 검사한다. 정렬이 안 되는 구간은 세계가 넓어지지 않는 구간으로 보고하고 고치며, 전후 캡처를 3초 안에 "세계가 넓어졌다"고 읽을 수 없으면 확장으로 치지 않는다. 위반 판별: 정렬 테스트 없이 시각적 확장을 완료로 보고했다. [상세](quality.md#expansion)

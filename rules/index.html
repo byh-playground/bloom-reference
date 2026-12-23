@@ -101,6 +101,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li><a href="step-back-loop.html">스텝백 루프 · 의도와 전체 방향 재검토</a></li>
       <li><a href="development.html">공통 개발 규칙</a></li>
       <li><a href="project-management.html">공통 프로젝트 관리 규칙</a></li>
+      <li><a href="quality.html">퀄리티 검증 규칙 · 기본값과 게이트</a></li>
       <li><a href="readme-writing.html">README 작성 가이드</a></li>
       <li><a href="pixel-art.html">도트 개발규칙</a></li>
     </ul>
@@ -118,10 +119,10 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <header class="doc-header">
         <div class="kicker">Agent Entry Document</div>
         <h1>BLOOM 에이전트 작업 규칙</h1>
-        <p class="subtitle">코어 17개와 팩 라우터 (전체 83개).</p>
-        <div class="meta"><span class="badge core">AGENTS.md</span><span class="badge">코어 17개</span><span class="badge">팩 10개</span></div>
+        <p class="subtitle">코어 17개와 팩 라우터 (전체 95개).</p>
+        <div class="meta"><span class="badge core">AGENTS.md</span><span class="badge">코어 17개</span><span class="badge">팩 13개</span></div>
       </header>
-<div class="notice"><strong>이 문서 사용법</strong><br>BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 모두 추가하고, 그래도 특정할 수 없으면 <a href="all.html">전체 목록</a>을 읽는다. 규칙은 1줄이며 상세는 [상세] 링크에 있다. 적용·위반은 ID로 보고한다. 생성물이므로 규칙 문장은 상세 원본, 배치는 <code>tools/rule-packs.md.in</code>에서 고쳐 재생성한다. <code>P0/P1/P2</code>는 수정 비용 순서다.</div>
+<div class="notice"><strong>이 문서 사용법</strong><br>BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 추가하고, 특정할 수 없으면 <a href="all.html">전체 목록</a>을 읽는다. 상세는 [상세] 링크, 적용·위반은 ID로 보고한다. 생성물이다. 규칙 문장은 상세 원본, 배치는 <code>tools/rule-packs.md.in</code>에서 고친다. <code>P0/P1/P2</code>는 수정 비용 순서다.</div>
 <section class="section" id="contents" data-search>
 <h2><span class="anchor-no">1.</span>목차</h2>
 <ul>
@@ -153,7 +154,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </section>
 <section class="section" id="router" data-search>
 <h2><span class="anchor-no">3.</span>작업 유형 라우터</h2>
-<p>프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 새 표면은 그때 추가, 완료 전 diff 대조. 루프 명시 시 <a href="all.html#pack-loops">loops</a>와 상세 전체를 먼저 읽는다.</p>
+<p>프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 완료 전 diff 대조. 루프 명시 시 <a href="all.html#pack-loops">loops</a>와 상세 전체를 먼저 읽는다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -218,6 +219,11 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <td><a href="all.html#pack-loops">loops</a> · <a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-verify">verify</a></td>
 <td>건틀렛/스텝백/검수 명시. 작업 프리셋 병행, 상세 전체 읽기</td>
 </tr>
+<tr>
+<td>퀄리티 검수·콘텐츠 확장</td>
+<td><a href="all.html#pack-quality-visual">quality-visual</a> · <a href="all.html#pack-quality-fun">quality-fun</a> · <a href="all.html#pack-quality-expansion">quality-expansion</a></td>
+<td>표준·출시 등급. 작업 프리셋 병행</td>
+</tr>
 </tbody>
 </table></div>
 </section>
@@ -272,12 +278,24 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <td>테스트·CI·전달·파일 수정</td>
 <td><a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 </tr>
+<tr>
+<td>콘텐츠 확장·새 지역·해금</td>
+<td><a href="all.html#pack-quality-expansion">quality-expansion</a></td>
+</tr>
+<tr>
+<td>새 메커닉·밸런스 수치</td>
+<td><a href="all.html#pack-quality-fun">quality-fun</a></td>
+</tr>
+<tr>
+<td>아트 방향·캐릭터·연출</td>
+<td><a href="all.html#pack-quality-visual">quality-visual</a></td>
+</tr>
 </tbody>
 </table></div>
 </section>
 <section class="section" id="refs" data-search>
 <h2><span class="anchor-no">5.</span>상황별 레퍼런스</h2>
-<p>해당 작업에서만.</p>
+<p>해당 작업만.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -300,38 +318,30 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>공개 IO 방 재연결</td>
-<td><a href="visual-ux.html#io-room-recovery">공개 IO 방 계약</a> · <a href="project-management.html#online-relay-pages">릴레이 검증</a></td>
+<td><a href="visual-ux.html#io-room-recovery">공개 IO 방 계약</a> · <a href="project-management.html#online-relay-pages">릴레이</a></td>
 </tr>
 <tr>
-<td>파츠 그래픽</td>
-<td><a href="graphics-production.html">그래픽 가이드</a></td>
+<td>파츠·도트 그래픽</td>
+<td><a href="graphics-production.html">그래픽 가이드</a> · <a href="pixel-art.html">도트 개발규칙</a></td>
 </tr>
 <tr>
-<td>도트·픽셀아트</td>
-<td><a href="pixel-art.html">도트 개발규칙</a></td>
-</tr>
-<tr>
-<td>게임 규칙·재미·수치 기획</td>
-<td><a href="game-design.html">게임 기획 가이드</a></td>
+<td>게임 기획·스탯</td>
+<td><a href="game-design.html">게임 기획 가이드</a> · <a href="stats.html">STAT 사전</a></td>
 </tr>
 <tr>
 <td>전투·공격·피격·타격감</td>
 <td><a href="impact-feel.html#impact-control">타격감 종합 가이드</a></td>
 </tr>
 <tr>
-<td>스탯·단위</td>
-<td><a href="stats.html">STAT 사전</a></td>
-</tr>
-<tr>
-<td>예약 버그 탐지</td>
+<td>예약 버그</td>
 <td><a href="scheduled-bug-qa.html">예약 버그 QA</a></td>
 </tr>
 <tr>
-<td>기능 신규 제작 전</td>
+<td>기능 제작 전</td>
 <td><a href="https://github.com/byh-playground/bloom-gamekit#readme">GameKit 모듈 표</a></td>
 </tr>
 <tr>
-<td>알고리즘 선택·비용</td>
+<td>알고리즘 선택</td>
 <td><a href="../algorithms/index.html">알고리즘 레퍼런스</a></td>
 </tr>
 <tr>

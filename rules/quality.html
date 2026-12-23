@@ -1,0 +1,223 @@
+<!doctype html>
+<!-- 생성물: tools/build-rules.py가 rules/quality.md에서 만든 파일입니다. 직접 수정하지 말고 원본 Markdown을 고치세요. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>퀄리티 검증 규칙 · 기본값과 게이트</title>
+<style>
+:root{
+  --bg:#f5f6f7; --panel:#fff; --panel-2:#f8f9fa; --text:#202122; --muted:#72777d;
+  --line:#d9dde1; --line-strong:#b9bec4; --accent:#00a495; --accent-2:#007c70;
+  --link:#0275d8; --danger:#d33; --warn:#b26a00; --ok:#14866d; --code:#eef1f3;
+  --shadow:0 2px 10px rgba(0,0,0,.08); --header-h:56px; --sidebar-w:285px;
+}
+[data-theme="dark"]{
+  --bg:#181a1b; --panel:#222426; --panel-2:#292c2f; --text:#e8eaed; --muted:#a9b0b6;
+  --line:#3b4045; --line-strong:#555c62; --accent:#28c6b6; --accent-2:#50ddce;
+  --link:#7ab8ff; --danger:#ff6b6b; --warn:#f0b45d; --ok:#57d2b1; --code:#303438;
+  --shadow:0 2px 14px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Roboto,Arial,sans-serif;line-height:1.72}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:1000;height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.brand{font-weight:800;white-space:nowrap;letter-spacing:-.02em}.brand small{font-weight:600;color:var(--muted);margin-left:6px}
+.spacer{flex:1}.toolbar{display:flex;align-items:center;gap:8px}
+.icon-btn{border:1px solid var(--line-strong);background:var(--panel-2);color:var(--text);border-radius:6px;min-width:40px;height:38px;padding:0 11px;cursor:pointer;font-weight:800}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-2)}
+.menu-btn{display:none;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.menu-btn:hover{color:#fff;background:var(--accent-2)}
+.search-wrap{position:relative;max-width:520px;flex:1}.search-wrap input{width:100%;height:38px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);border-radius:6px;padding:0 36px 0 12px;outline:none}.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.search-count{position:absolute;right:9px;top:8px;color:var(--muted);font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);max-width:1480px;margin:0 auto}
+.sidebar{position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow:auto;padding:20px 14px 32px;border-right:1px solid var(--line);background:var(--panel)}
+.toc-title{font-size:13px;color:var(--muted);font-weight:800;margin:0 8px 10px;text-transform:uppercase;letter-spacing:.08em}
+.toc{list-style:none;padding:0;margin:0}.toc li{margin:2px 0}.toc a{display:block;padding:7px 9px;border-radius:5px;color:var(--text);font-size:14px;line-height:1.4}.toc a:hover{background:var(--panel-2);text-decoration:none}.toc a.active{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent-2);font-weight:800}.toc .sub a{padding-left:24px;font-size:13px;color:var(--muted)}
+.main{min-width:0;padding:28px 34px 80px}.doc{max-width:1040px;margin:0 auto;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:34px 42px 58px}
+.doc-header{border-bottom:2px solid var(--line-strong);padding-bottom:20px;margin-bottom:28px}.doc-header h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.04em}.subtitle{color:var(--muted);margin:0 0 16px}.meta{display:flex;gap:7px;flex-wrap:wrap}.badge{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--muted)}.badge.core{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent-2);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.notice{margin:18px 0;padding:14px 16px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-radius:0 6px 6px 0}.notice strong{color:var(--accent-2)}
+.section{margin-top:42px}.section.filtered-out{display:none}.section h2{font-size:25px;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);letter-spacing:-.025em}.section h3{font-size:19px;margin:28px 0 10px;letter-spacing:-.02em}.anchor-no{color:var(--muted);font-weight:500;margin-right:8px}
+p{margin:10px 0} ul,ol{padding-left:25px} li{margin:4px 0}.tight li{margin:2px 0}
+.rule{border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:15px 17px;margin:14px 0}.rule-title{font-weight:900;margin-bottom:5px}.rule.core{border-left:4px solid var(--accent)}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--line-strong);background:var(--panel-2);color:var(--text)}
+code,kbd{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.92em}pre{overflow:auto;background:var(--code);border:1px solid var(--line);padding:14px;border-radius:6px;line-height:1.5}
+.table-wrap{overflow:auto;margin:14px 0 20px;border:1px solid var(--line);border-radius:6px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}th{background:var(--panel-2);font-weight:800}td:first-child{font-weight:700}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:14px 0}.flow span{border:1px solid var(--line);background:var(--panel-2);padding:6px 10px;border-radius:5px;font-weight:700}.flow b{color:var(--muted)}
+.kicker{font-size:12px;font-weight:900;color:var(--accent-2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}.muted{color:var(--muted)}.danger{color:var(--danger);font-weight:800}.ok{color:var(--ok);font-weight:800}
+mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
+.backtop{position:fixed;right:20px;bottom:20px;z-index:800;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);width:42px;height:42px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;font-weight:900}
+.overlay{display:none}
+.no-results{display:none;padding:24px;border:1px dashed var(--line-strong);border-radius:7px;text-align:center;color:var(--muted);margin-top:20px}
+.no-results.show{display:block}
+.footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:900px){
+  :root{--header-h:58px}.topbar{padding:0 10px}.brand small{display:none}.search-wrap{max-width:none}.menu-btn{display:inline-flex;align-items:center;justify-content:center;min-width:52px;color:#fff !important;background:var(--accent) !important;border-color:var(--accent) !important}
+  .layout{display:block}.sidebar{position:fixed;left:0;top:var(--header-h);z-index:1200;width:min(86vw,320px);height:calc(100vh - var(--header-h));transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--shadow);border-right:1px solid var(--line)}
+  .sidebar.open{transform:translateX(0)}.overlay{position:fixed;display:block;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.45);z-index:1100;opacity:0;pointer-events:none;transition:opacity .2s}.overlay.open{opacity:1;pointer-events:auto}
+  .main{padding:14px}.doc{padding:25px 18px 45px}.doc-header h1{font-size:28px}.section h2{font-size:22px}.section h3{font-size:18px}.toolbar .theme-label{display:none}
+}
+@media(max-width:560px){.brand{font-size:14px}.search-wrap input{padding-left:9px}.search-count{display:none}.icon-btn{min-width:38px;padding:0 8px}.menu-btn{min-width:48px}.doc{border-left:0;border-right:0}.main{padding:10px 0}.doc-header h1{font-size:25px}}
+@media print{.topbar,.sidebar,.backtop,.overlay{display:none!important}.layout{display:block}.main{padding:0}.doc{border:0;box-shadow:none;max-width:none;padding:0}.section{break-inside:avoid-page}a{color:inherit;text-decoration:none}}
+
+/* --- build-rules.py 추가 스타일 --- */
+pre code{display:block;border:0;padding:0;background:transparent;font-size:.92em}
+.pages-title{font-size:13px;color:var(--muted);font-weight:800;margin:0 8px 8px;text-transform:uppercase;letter-spacing:.08em}
+.pages{list-style:none;padding:0;margin:0 0 18px}.pages li{margin:2px 0}.pages a{display:block;padding:7px 9px;border-radius:5px;color:var(--text);font-size:14px}.pages a:hover{background:var(--panel-2);text-decoration:none}.pages a.current{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent-2);font-weight:800}
+.section h4{font-size:16px;margin:22px 0 8px}
+li.rule-line{list-style:none;margin:10px 0 10px -25px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel-2);border-radius:6px}
+li.rule-line .rule-id{display:inline-block;font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;font-weight:800;color:var(--accent-2);margin-right:8px}
+li.rule-line .rule-priority{display:inline-block;font-size:11px;font-weight:800;border:1px solid var(--line-strong);border-radius:999px;padding:0 7px;margin-right:8px;color:var(--muted)}
+li.rule-line[data-priority="P0"] .rule-priority{border-color:var(--danger);color:var(--danger)}
+li.rule-line[data-priority="P1"] .rule-priority{border-color:var(--warn);color:var(--warn)}
+li.rule-line .needs-criteria{color:var(--warn);font-weight:800;font-size:12px;margin-left:6px}
+li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
+.example{border:1px solid var(--line);border-radius:7px;margin:14px 0;overflow:hidden}.example-title{font-weight:900;padding:7px 12px;font-size:13px}.example pre{margin:0;border:0;border-radius:0}
+.example.bad{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}.example.bad .example-title{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.example.good{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.example.good .example-title{color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.meta-line{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.toc .sub2 a{padding-left:38px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="목차 열기">목차</button>
+  <div class="brand">퀄리티 검증 규칙 · 기본값과 게이트 <small>퀄리티 규칙</small></div>
+  <div class="spacer"></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="검색 (예: 적용 등급, 골든셋, 확장 사다리, 밴드)" autocomplete="off"/><span id="searchCount" class="search-count"></span></div>
+  <div class="toolbar"><button class="icon-btn" id="themeBtn" title="다크모드 전환"><span class="theme-label">테마</span> ◐</button></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="pages-title">문서</div>
+    <ul class="pages">
+      <li><a href="index.html">BLOOM 에이전트 작업 규칙</a></li>
+      <li><a href="all.html">BLOOM 전체 규칙 목록</a></li>
+      <li><a href="ai-development.html">AI 개발 규칙</a></li>
+      <li><a href="gauntlet-loop.html">건틀렛 루프 · 독립 평가 기반 반복 개선</a></li>
+      <li><a href="step-back-loop.html">스텝백 루프 · 의도와 전체 방향 재검토</a></li>
+      <li><a href="development.html">공통 개발 규칙</a></li>
+      <li><a href="project-management.html">공통 프로젝트 관리 규칙</a></li>
+      <li><a class="current" href="quality.html">퀄리티 검증 규칙 · 기본값과 게이트</a></li>
+      <li><a href="readme-writing.html">README 작성 가이드</a></li>
+      <li><a href="pixel-art.html">도트 개발규칙</a></li>
+    </ul>
+    <div class="toc-title">목차</div>
+    <ul class="toc" id="toc">
+      <li><a href="#grades">1. 적용 등급과 게이트</a></li>
+      <li><a href="#fun">2. 재미와 밸런스</a></li>
+      <li><a href="#visual">3. 시각과 톤</a></li>
+      <li><a href="#expansion">4. 시각적 확장</a></li>
+    </ul>
+  </aside>
+  <main class="main">
+    <article class="doc" id="doc">
+      <header class="doc-header">
+        <div class="kicker">Quality Verification Rules</div>
+        <h1>퀄리티 검증 규칙 · 기본값과 게이트</h1>
+        <p class="subtitle">재미·시각·확장 퀄리티를 프롬프팅이 아니라 기본값, 게이트, 골든셋, 봇 밴드로 고정하는 규칙.</p>
+        <div class="meta"><span class="badge core">적용 등급</span><span class="badge">게이트 스택</span><span class="badge">골든셋</span><span class="badge">봇 밴드</span></div>
+      </header>
+<div class="rule core"><div class="rule-title">항상 적용하지 않는다</div>퀄리티 팩은 표면 트리거와 명시 프리셋으로만 연다. 버그 수정·리팩터링·문서·도구·CI·멀티 인프라 작업은 미적용 등급으로 퀄리티 팩을 읽지 않는다. 자산 인덱스와 소유는 <a href="../quality/README.md">quality/README.md</a>, 채택 결정은 <a href="../quality/decisions/0001-quality-ssot.md">ADR-0001</a>에 있다.</div>
+<section class="section" id="grades" data-search>
+<h2><span class="anchor-no">1.</span>적용 등급과 게이트</h2>
+<ul>
+<li class="rule-line" id="QLT-001" data-priority="P1"><span class="rule-id">QLT-001</span><span class="rule-priority">P1</span><strong>Applicability Grade · 적용 등급 선언</strong> — 퀄리티 팩을 여는 작업은 시작 전에 적용 등급(미적용·가벼움·표준·출시)을 선언한다. 미적용은 버그 수정·리팩터링·문서·도구·CI·멀티 인프라로 퀄리티 팩을 읽지 않고, 가벼움은 작은 렌더·UI 변경과 수치 미세 조정으로 트리거된 팩 1개의 규칙 줄과 전후 캡처·톤 확인만 하며, 표준은 새 기능·콘텐츠·시스템과 새 게임 토이로 관련 팩과 루브릭 자가 점검을 하고, 출시·명시 루프는 릴리스와 건틀렛·검수 명시로 게이트 전체를 적용한다. 등급을 낮출 때는 이유를 보고에 남기고, 출시 등급 하향은 사용자 허용이 필요하며, 사용자가 보고 판단할 결과물은 최소 표준으로 본다. 위반 판별: 등급 선언 없이 퀄리티 게이트를 적용하거나 생략했거나, 출시 등급을 임의로 낮췄다.</li>
+<li class="rule-line" id="QLT-002" data-priority="P1"><span class="rule-id">QLT-002</span><span class="rule-priority">P1</span><strong>Gate Stack · 머지 게이트와 분리</strong> — 퀄리티 검사는 G0 기본값(템플릿·린트·핀), G1 실행(부팅·모바일 터치·프레임), G2 봇 지표 밴드, G3 시각 루브릭·골든 비교, G4 사용자 취향 판정의 게이트 스택으로 나눈다. G2와 G3은 <a href="project-management.html#verification-policy">PM-014</a>에 따라 PR 머지 게이트에 넣지 않고 별도 명령·마일스톤 게이트로 실행하며, 영구 회귀는 <a href="project-management.html#verification-policy">PM-009</a>의 고정 시나리오 E2E와 180초 상한을 따른다. 전제 조건 위반은 런타임 no-op·경고로 완화하지 말고 린트·CI에서 먼저 잡는다. 위반 판별: 봇 밴드나 시각 루브릭 결과로 머지를 막았거나, 전제 위반을 런타임에서 조용히 넘겼다.</li>
+</ul>
+<p>게이트 결과는 통과·실패·미실행을 구분해 보고한다. 봇 통과는 "재미있다"가 아니라 "수치상 깨진 곳이 없다"는 뜻이며, 사용자 판정(G4)은 골든셋과 밴드로 환류한다(QLT-005).</p>
+</section>
+<section class="section" id="fun" data-search>
+<h2><span class="anchor-no">2.</span>재미와 밸런스</h2>
+<ul>
+<li class="rule-line" id="QLT-003" data-priority="P1"><span class="rule-id">QLT-003</span><span class="rule-priority">P1</span><strong>Fun Gate First · 재미 게이트 사전 동결</strong> — 새 게임과 새 시스템은 구조·콘텐츠를 굳히기 전에 그레이박스 토이로 핵심 재미를 먼저 검증하고, 빌드 전에 재미 게이트(첫 보상·첫 전투까지 시간, 의미 있는 결정 간격, 실패 후 복귀)를 수치로 동결한다. 첫 재미까지의 시간은 신규 유저 기준으로 재며, 기준을 만든 뒤 결과물에 맞춰 게이트를 옮기지 않는다. 위반 판별: 재미 검증 없이 콘텐츠·구조부터 만들었거나, 동결한 게이트를 결과에 맞춰 바꿨다.</li>
+<li class="rule-line" id="QLT-004" data-priority="P1"><span class="rule-id">QLT-004</span><span class="rule-priority">P1</span><strong>Degenerate Strategy · 봇 밴드</strong> — 밸런스는 퇴화 전략 봇(한 가지만 반복)과 실력 단계 봇(random·reasonable·lookahead)을 같은 시드로 돌려 지배 전략과 죽은 선택지를 찾고, 지표는 <a href="../quality/bands.json">quality/bands.json</a>의 밴드와 비교한다. 밴드 수치는 시작 가설이며 게임별 오버라이드는 게임 레포 스펙에 기록하고, 밴드를 푸는 변경은 이유를 남긴 결정이 필요하다(래칫). 위반 판별: 지배 전략 검사 없이 밸런스를 확정했거나, 밴드를 조용히 풀었다.</li>
+</ul>
+<p>밴드 지표와 기본값은 bands.json이 원본이다. 문서에 수치를 손으로 복제하지 않는다. 봇 하네스 코드는 GameKit 모듈이 소유하고(Phase 2), 하네스는 bands.json을 입력으로 받는다.</p>
+<ul>
+<li class="rule-line" id="QLT-005" data-priority="P1"><span class="rule-id">QLT-005</span><span class="rule-priority">P1</span><strong>Feedback Conversion · 피드백 환류</strong> — 사용자 피드백은 일회성 수정으로 끝내지 않고 <a href="../quality/feedback-inbox.md">quality/feedback-inbox.md</a>에 기록한 뒤 분류해 규칙·린트·밴드·골든 항목·체크리스트·접은 방향 중 하나로 변환하고, 변환처 ID를 남긴다. 승인을 물을 때는 이름만 던지지 말고 실제로 적용될 문구·조건·판정 예시를 먼저 보인다. 위반 판별: 같은 피드백이 변환 기록 없이 반복되거나, 문구·예시 없이 승인만 물었다.</li>
+</ul>
+</section>
+<section class="section" id="visual" data-search>
+<h2><span class="anchor-no">3.</span>시각과 톤</h2>
+<ul>
+<li class="rule-line" id="QLT-006" data-priority="P1"><span class="rule-id">QLT-006</span><span class="rule-priority">P1</span><strong>Tone Match · 기존 요소 옆에서 판정</strong> — 새 리소스와 캐릭터는 단독 캡처가 아니라 기존 캐릭터·요소 옆에 놓고 표정·비율·실루엣·팔레트 톤이 통일되는지 판정한다. 보스도 예외가 아니며, 보스라는 이유로 표정 톤만 어둡게 바꾸지 않는다. 위반 판별: 기존 요소와 나란히 놓은 캡처 없이 톤 일치를 보고했거나, 카툰풍이라는 이유만으로 채택했다.</li>
+<li class="rule-line" id="QLT-007" data-priority="P1"><span class="rule-id">QLT-007</span><span class="rule-priority">P1</span><strong>Concept First · 시안 선행</strong> — 캐릭터는 시안 이미지 → 모델링·스프라이트 제작 → 프리뷰를 시안과 비교 → 인게임 순서로 만든다. 시안 없이 코드 프리미티브(구·원통 조합)로 캐릭터 형태를 때우지 않으며, 이미지는 뽑을 때부터 인게임에 쓸 수 있는 형태(캐릭터 시안·파츠 아틀라스)로 뽑는다. 위반 판별: 시안이나 시안 대비 프리뷰 비교 없이 캐릭터를 인게임에 넣었다.</li>
+<li class="rule-line" id="QLT-008" data-priority="P1"><span class="rule-id">QLT-008</span><span class="rule-priority">P1</span><strong>Mobile Touch Evidence · 터치 실측</strong> — 모바일 검수는 해상도 캡처만으로 하지 않는다. 실제 터치 탭과 멀티터치로 버튼 경로까지 눌러 확인하고, 헤드리스 검증과 실기기 체감·프레임 확인을 구분해 보고한다. PC 게임이어도 모바일 버튼·터치 조작을 처음부터 넣는다. 위반 판별: 캡처·데스크톱 클릭만으로 모바일 검수 완료라고 보고했다.</li>
+<li class="rule-line" id="QLT-009" data-priority="P1"><span class="rule-id">QLT-009</span><span class="rule-priority">P1</span><strong>Golden Set · 캡처 상한</strong> — 취향 판정은 추상 설명이 아니라 <a href="../quality/golden/manifest.json">quality/golden/manifest.json</a>의 통과·탈락 캡처 쌍으로 고정하고, 새 결과물은 골든 항목과 쌍대 비교한다. 골든 항목은 최대 50개, 항목당 통과 1장과 탈락 1장까지만 두며, 캡처는 장변 1280px 이하·파일당 300KB 이하·전체 30MB 이하로 유지한다. 없는 캡처를 있는 것처럼 기록하지 않고 capture_status로 정직하게 표시한다. 위반 판별: 골든 비교 없이 취향 일치를 주장했거나, 상한을 넘는 캡처를 쌓았다.</li>
+</ul>
+</section>
+<section class="section" id="expansion" data-search>
+<h2><span class="anchor-no">4.</span>시각적 확장</h2>
+<ul>
+<li class="rule-line" id="QLT-010" data-priority="P1"><span class="rule-id">QLT-010</span><span class="rule-priority">P1</span><strong>Visual Expansion · 세계의 재해석</strong> — 콘텐츠 확장의 핵심은 숫자 상승이 아니라 이전과 대비해 세계가 넓어진 체감이다. 확장은 공간·규칙(동사)·실루엣/종·빛과 색·밀도와 생활 다섯 축 중 최소 두 축이 동시에 바뀌어야 하며, 팔레트 스왑만, 크기만 큰 같은 적, UI 해금만, 숫자만 오르는 것은 확장으로 치지 않는다. 위반 판별: 두 축 변화 없이 콘텐츠 확장을 완료로 보고했다.</li>
+<li class="rule-line" id="QLT-011" data-priority="P1"><span class="rule-id">QLT-011</span><span class="rule-priority">P1</span><strong>Expansion Ladder · 확장 사다리 사전 표</strong> — 콘텐츠 확장은 코딩 전에 <a href="../quality/templates/expansion-ladder.md">확장 사다리 양식</a>으로 단계마다 예고(teaser), 해금 동사, 시각 델타, 새 결정, 옛 공간 재해석, 전후 캡처 구도를 적는다. 모든 해금에는 해금 전에 보이는 예고가 있어야 하고, 돌아오는 길에 얻는 것이 있어야 하며, 새 메커닉은 안전하게 소개 → 전개 → 비틀기 → 숙련 시험 순서로 가르친다. 위반 판별: 확장 사다리 표 없이 콘텐츠 확장을 구현했거나, 예고 없는 해금을 넣었다.</li>
+<li class="rule-line" id="QLT-012" data-priority="P1"><span class="rule-id">QLT-012</span><span class="rule-priority">P1</span><strong>Capture Ordering · 캡처 정렬 테스트</strong> — 표준·출시 등급의 콘텐츠 확장은 진행도 0/25/50/75/100% 캡처를 섞어 진행 순서대로 정렬할 수 있는지 검사한다. 정렬이 안 되는 구간은 세계가 넓어지지 않는 구간으로 보고하고 고치며, 전후 캡처를 3초 안에 "세계가 넓어졌다"고 읽을 수 없으면 확장으로 치지 않는다. 위반 판별: 정렬 테스트 없이 시각적 확장을 완료로 보고했다.</li>
+</ul>
+<p>루브릭 원본은 <a href="../quality/rubric/visual.md">quality/rubric/</a>에 버전과 함께 둔다. 루브릭을 바꾸면 버전을 올리고, 판정 결과에는 루브릭 버전을 함께 기록한다.</p></section>
+
+      <div id="noResults" class="no-results">검색어와 일치하는 절이 없습니다.</div>
+      <footer class="footer">BLOOM Reference · 퀄리티 검증 규칙 · Markdown SSOT · <a href="https://github.com/byh-playground/bloom-reference/blob/main/rules/quality.md">원본 Markdown</a></footer>
+    </article>
+  </main>
+</div>
+<button class="backtop" id="backtop" title="맨 위로">↑</button>
+<script>
+(() => {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  const saved = localStorage.getItem('bloomRulesTheme');
+  if (saved) root.dataset.theme = saved;
+  else if (matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('bloomRulesTheme', next);
+  });
+
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const closeMenu = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+  menuBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+  overlay.addEventListener('click', closeMenu);
+  document.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', closeMenu));
+
+  document.getElementById('backtop').addEventListener('click', () => scrollTo({top:0,behavior:'smooth'}));
+
+  const links = [...document.querySelectorAll('.toc a')];
+  const anchorId = a => decodeURIComponent(new URL(a.href, location.href).hash.slice(1));
+  const targets = links.map(a => document.getElementById(anchorId(a))).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+    if (!visible) return;
+    links.forEach(a => a.classList.toggle('active', anchorId(a) === visible.target.id));
+  }, {rootMargin:'-70px 0px -72% 0px',threshold:[0,1]});
+  targets.forEach(t => observer.observe(t));
+
+  const search = document.getElementById('search');
+  const count = document.getElementById('searchCount');
+  const sections = [...document.querySelectorAll('[data-search]')];
+  const noResults = document.getElementById('noResults');
+  const normalize = s => s.toLowerCase().replace(/\s+/g,' ').trim();
+  const runSearch = () => {
+    const q = normalize(search.value);
+    let shown = 0;
+    sections.forEach(sec => {
+      const hit = !q || normalize(sec.textContent).includes(q);
+      sec.classList.toggle('filtered-out', !hit);
+      if (hit) shown++;
+    });
+    count.textContent = q ? `${shown}/${sections.length}` : '';
+    noResults.classList.toggle('show', !!q && shown === 0);
+  };
+  search.addEventListener('input', runSearch);
+  search.addEventListener('keydown', e => { if (e.key === 'Escape') { search.value=''; runSearch(); search.blur(); } });
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') { e.preventDefault(); search.focus(); search.select(); } });
+})();
+</script>
+</body>
+</html>
