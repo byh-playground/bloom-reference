@@ -8,8 +8,18 @@
   },
   "items": [
     {
-      "capture_status": "missing",
-      "captures": [],
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-001-starweave-reject.jpg",
+          "procedure": "PLAY 탭 후 7.5초 대기, 인게임 캡처",
+          "role": "reject",
+          "seed": 42,
+          "source": "~/workspace/projects/starweave/index.html",
+          "viewport": "390x844@2x"
+        }
+      ],
       "id": "golden-001",
       "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 재제안 금지 방향",
       "rule_ids": [
@@ -20,8 +30,18 @@
       "verdict": "reject"
     },
     {
-      "capture_status": "missing",
-      "captures": [],
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-002-shadow-garden-reject.jpg",
+          "procedure": "Defend the Garden 탭 후 7.5초 대기, 인게임 캡처",
+          "role": "reject",
+          "seed": 42,
+          "source": "~/workspace/projects/shadow-garden/index.html",
+          "viewport": "390x844@2x"
+        }
+      ],
       "id": "golden-002",
       "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 재제안 금지 방향",
       "rule_ids": [
@@ -32,8 +52,18 @@
       "verdict": "reject"
     },
     {
-      "capture_status": "missing",
-      "captures": [],
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-003-motebound-reject.jpg",
+          "procedure": "PLAY 탭 후 7.5초 대기, 인게임 캡처",
+          "role": "reject",
+          "seed": 42,
+          "source": "~/workspace/projects/motebound/index.html",
+          "viewport": "390x844@2x"
+        }
+      ],
       "id": "golden-003",
       "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 모바일 합성 불가도 실기기에서 발견됨",
       "rule_ids": [
@@ -44,8 +74,27 @@
       "verdict": "reject"
     },
     {
-      "capture_status": "missing",
-      "captures": [],
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-004-pickaxe-crown-reject.jpg",
+          "procedure": "혼자 연습하기 탭 후 6초 대기, 중앙 보스 캡처",
+          "role": "reject",
+          "seed": 42,
+          "source": "byh-playground/bloom-pickaxe@6c9855f",
+          "viewport": "390x844@2x"
+        },
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-004-pickaxe-crown-pass.jpg",
+          "procedure": "혼자 연습하기 탭 후 6초 대기, 왕관 제거 후 같은 장면",
+          "role": "pass",
+          "seed": 42,
+          "source": "byh-playground/bloom-pickaxe@382cee8",
+          "viewport": "390x844@2x"
+        }
+      ],
       "id": "golden-004",
       "reason": "기존 요소와 톤이 어긋나는 뜬금없는 장식으로 지적돼 제거됨",
       "rule_ids": [
@@ -55,8 +104,17 @@
       "verdict": "reject"
     },
     {
-      "capture_status": "missing",
-      "captures": [],
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-005-tiger-parts-reject.jpg",
+          "procedure": "당시 산출물 원본을 상한 안으로 리사이즈",
+          "role": "reject",
+          "source": "~/workspace/proactivity/janggimori-tiger-parts/tiger-contact.jpg",
+          "viewport": "원본 파츠시트(1280px로 축소)"
+        }
+      ],
       "id": "golden-005",
       "reason": "카툰풍이어도 기존 캐릭터의 표정·비율·감성과 안 맞아 못 쓴다고 판정",
       "rule_ids": [
@@ -70,6 +128,7 @@
       "capture_status": "missing",
       "captures": [],
       "id": "golden-006",
+      "missing_reason": "과정 탈락이라 장면 캡처로 재현 불가. 터치 핸들러 결함은 캡처에 드러나지 않음",
       "reason": "터치 핸들러가 클릭 생성을 막는 결함을 캡처·데스크톱 검수가 놓침. 실제 터치 실측 필요",
       "rule_ids": [
         "QLT-008"
