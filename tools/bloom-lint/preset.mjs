@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { dirname, posix, relative, resolve, sep } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import sonarjs from 'eslint-plugin-sonarjs';
 
 const rule = (description, messages, create) => ({
@@ -381,6 +382,52 @@ const requireGlyphAtlas = rule(
     },
 );
 
+// QLT-011: 콘텐츠 확장은 코딩 전에 spec/expansion-ladder.md 표가 있어야 한다.
+// "콘텐츠 확장 작업"은 정적으로 확정할 수 없어, 린트 대상(기본은 변경 파일)에
+// 콘텐츠 정의 경로의 파일이 들어온 경우로 판정한다. 판정 기준은 경로뿐이다:
+// content·levels·stages·world·regions·maps·chapters·zones·areas 디렉터리 아래,
+// 또는 content·level(s)·stage(s)·region(s)·chapter(s)·zone(s)로 시작하는 파일명.
+// 기존 게임에 즉시 오류를 내지 않도록 경고로 시작한다. 사다리 표의 내용
+// (예고·시각 델타 등)은 검사하지 않으며 루브릭·리뷰가 본다.
+const contentDirectories = new Set([
+    'content',
+    'contents',
+    'levels',
+    'stages',
+    'world',
+    'regions',
+    'maps',
+    'chapters',
+    'zones',
+    'areas',
+]);
+const contentBasename = /^(?:content|levels?|stages?|regions?|chapters?|zones?)(?:[-_.]|$)/u;
+const ladderExistsCache = new Map();
+
+const requireExpansionLadder = rule(
+    '콘텐츠 확장 전에 확장 사다리 표를 둡니다',
+    {
+        missing:
+            '콘텐츠 정의 파일인데 spec/expansion-ladder.md가 없습니다. 의도: 콘텐츠 확장은 코딩 전에 단계마다 예고·해금 동사·시각 델타·새 결정·옛 공간 재해석을 표로 적어야 합니다(QLT-011). 해결: bloom-reference quality/templates/expansion-ladder.md 양식을 spec/expansion-ladder.md로 복사해 채우세요. 콘텐츠 확장이 아닌 작업이면 이 경고는 무시해도 됩니다.',
+    },
+    (context) => ({
+        Program(node) {
+            const path = normalizedPath(relative(context.cwd, context.filename));
+            const segments = path.split('/');
+            const isContent =
+                segments.slice(0, -1).some((segment) => contentDirectories.has(segment)) ||
+                contentBasename.test(segments.at(-1));
+            if (!isContent) return;
+            if (!ladderExistsCache.has(context.cwd))
+                ladderExistsCache.set(
+                    context.cwd,
+                    existsSync(join(context.cwd, 'spec', 'expansion-ladder.md')),
+                );
+            if (!ladderExistsCache.get(context.cwd)) context.report({ node, messageId: 'missing' });
+        },
+    }),
+);
+
 function ownedPublicApi(legacy) {
     return rule(
         '공개 도메인 동작에 소유자를 드러냅니다',
@@ -644,6 +691,7 @@ export function bloomLint({
             'no-silent-catch': noSilentCatch,
             'no-hash-pin': noHashPin,
             'require-glyph-atlas': requireGlyphAtlas,
+            'require-expansion-ladder': requireExpansionLadder,
             'no-ambient-time': noAmbientTime,
             'no-direct-preload': noDirectPreload(preload?.allow ?? {}),
             'no-unregistered-presentation': noUnregisteredPresentation(presentation?.legacy ?? {}),
@@ -678,6 +726,8 @@ export function bloomLint({
                 'bloom/no-silent-catch': 'error',
                 'bloom/no-hash-pin': 'error',
                 'bloom/require-glyph-atlas': 'error',
+                // 콘텐츠 확장 판정이 경로 기반 추정이라 경고로 시작한다(QLT-011).
+                'bloom/require-expansion-ladder': 'warn',
                 'sonarjs/cognitive-complexity': ['error', 15],
             },
         },

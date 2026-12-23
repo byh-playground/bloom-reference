@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { ESLint } from 'eslint';
 import { bloomLint, explainLint } from './preset.mjs';
@@ -342,7 +344,9 @@ test('the policy coverage table lists each enabled preset rule exactly once', ()
     const enabled = new Set(
         configs.flatMap((config) =>
             Object.entries(config.rules ?? {})
-                .filter(([, setting]) => (Array.isArray(setting) ? setting[0] : setting) === 'error')
+                .filter(([, setting]) =>
+                    ['error', 'warn'].includes(Array.isArray(setting) ? setting[0] : setting),
+                )
                 .map(([id]) => id),
         ),
     );
@@ -350,4 +354,34 @@ test('the policy coverage table lists each enabled preset rule exactly once', ()
     const documented = [...readme.matchAll(/^\| `([^`]+)` \| /gmu)].map((match) => match[1]);
     assert.equal(documented.length, new Set(documented).size, 'duplicate documented lint rule');
     assert.deepEqual(documented.sort(), [...enabled].sort());
+});
+
+test('content files warn without an expansion ladder; ladder or non-content passes', async () => {
+    const id = 'bloom/require-expansion-ladder';
+    const without = mkdtempSync(join(tmpdir(), 'bloom-lint-no-ladder-'));
+    const withLadder = mkdtempSync(join(tmpdir(), 'bloom-lint-ladder-'));
+    try {
+        mkdirSync(join(withLadder, 'spec'));
+        writeFileSync(join(withLadder, 'spec', 'expansion-ladder.md'), '# 확장 사다리\n');
+        const make = (cwd) =>
+            new ESLint({
+                cwd,
+                overrideConfigFile: true,
+                overrideConfig: bloomLint({ files: ['src/**/*.js'] }),
+            });
+        const check = async (engine, filePath) =>
+            (await engine.lintText('export const value = 1;', { filePath }))[0].messages.filter(
+                (message) => message.ruleId === id,
+            );
+        const warned = await check(make(without), 'src/content/levels.js');
+        assert.equal(warned.length, 1);
+        assert.equal(warned[0].severity, 1, '경고로 시작해 기존 게임을 막지 않는다');
+        assert.ok(warned[0].message.includes('의도:') && warned[0].message.includes('해결:'));
+        assert.equal((await check(make(without), 'src/stage-data.js')).length, 1);
+        assert.deepEqual(await check(make(without), 'src/ui/hud.js'), []);
+        assert.deepEqual(await check(make(withLadder), 'src/content/levels.js'), []);
+    } finally {
+        rmSync(without, { recursive: true, force: true });
+        rmSync(withLadder, { recursive: true, force: true });
+    }
 });

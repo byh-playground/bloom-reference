@@ -129,6 +129,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="QLT-002" data-priority="P1"><span class="rule-id">QLT-002</span><span class="rule-priority">P1</span><strong>Gate Stack · 머지 게이트와 분리</strong> — 퀄리티 검사는 G0 기본값(템플릿·린트·핀), G1 실행(부팅·모바일 터치·프레임), G2 봇 지표 밴드, G3 시각 루브릭·골든 비교, G4 사용자 취향 판정의 게이트 스택으로 나눈다. G2와 G3은 <a href="project-management.html#verification-policy">PM-014</a>에 따라 PR 머지 게이트에 넣지 않고 별도 명령·마일스톤 게이트로 실행하며, 영구 회귀는 <a href="project-management.html#verification-policy">PM-009</a>의 고정 시나리오 E2E와 180초 상한을 따른다. 전제 조건 위반은 런타임 no-op·경고로 완화하지 말고 린트·CI에서 먼저 잡는다. 위반 판별: 봇 밴드나 시각 루브릭 결과로 머지를 막았거나, 전제 위반을 런타임에서 조용히 넘겼다.</li>
 </ul>
 <p>게이트 결과는 통과·실패·미실행을 구분해 보고한다. 봇 통과는 "재미있다"가 아니라 "수치상 깨진 곳이 없다"는 뜻이며, 사용자 판정(G4)은 골든셋과 밴드로 환류한다(QLT-005).</p>
+<p>자산 자체의 정합(bands 스키마·밴드 범위, golden manifest와 캡처 상한, QLT ID 참조, 루브릭 버전, 인박스 변환처)은 <code>node tools/quality-check.mjs</code>로 확인한다. 이 명령은 G2·G3 판정이 아니고 머지 게이트도 아니며, 자산을 고친 작업에서 별도 명령으로 실행해 결과를 보고한다.</p>
 </section>
 <section class="section" id="fun" data-search>
 <h2><span class="anchor-no">2.</span>재미와 밸런스</h2>
@@ -157,7 +158,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="QLT-011" data-priority="P1"><span class="rule-id">QLT-011</span><span class="rule-priority">P1</span><strong>Expansion Ladder · 확장 사다리 사전 표</strong> — 콘텐츠 확장은 코딩 전에 <a href="../quality/templates/expansion-ladder.md">확장 사다리 양식</a>으로 단계마다 예고(teaser), 해금 동사, 시각 델타, 새 결정, 옛 공간 재해석, 전후 캡처 구도를 적는다. 모든 해금에는 해금 전에 보이는 예고가 있어야 하고, 돌아오는 길에 얻는 것이 있어야 하며, 새 메커닉은 안전하게 소개 → 전개 → 비틀기 → 숙련 시험 순서로 가르친다. 위반 판별: 확장 사다리 표 없이 콘텐츠 확장을 구현했거나, 예고 없는 해금을 넣었다.</li>
 <li class="rule-line" id="QLT-012" data-priority="P1"><span class="rule-id">QLT-012</span><span class="rule-priority">P1</span><strong>Capture Ordering · 캡처 정렬 테스트</strong> — 표준·출시 등급의 콘텐츠 확장은 진행도 0/25/50/75/100% 캡처를 섞어 진행 순서대로 정렬할 수 있는지 검사한다. 정렬이 안 되는 구간은 세계가 넓어지지 않는 구간으로 보고하고 고치며, 전후 캡처를 3초 안에 "세계가 넓어졌다"고 읽을 수 없으면 확장으로 치지 않는다. 위반 판별: 정렬 테스트 없이 시각적 확장을 완료로 보고했다.</li>
 </ul>
-<p>루브릭 원본은 <a href="../quality/rubric/visual.md">quality/rubric/</a>에 버전과 함께 둔다. 루브릭을 바꾸면 버전을 올리고, 판정 결과에는 루브릭 버전을 함께 기록한다.</p></section>
+<p>루브릭 원본은 <a href="../quality/rubric/visual.md">quality/rubric/</a>에 버전과 함께 둔다. 루브릭을 바꾸면 버전을 올리고, 판정 결과에는 루브릭 버전을 함께 기록한다.</p>
+<p>확장 사다리 표의 존재는 공통 린트 <code>bloom/require-expansion-ladder</code>가 경고로 확인한다. 콘텐츠 확장 판정은 경로 기반 추정(콘텐츠 정의 경로 파일이 린트 대상에 들어온 경우)이라 오류가 아니라 경고로 시작하며, 표 내용은 루브릭과 리뷰가 본다.</p></section>
 
       <div id="noResults" class="no-results">검색어와 일치하는 절이 없습니다.</div>
       <footer class="footer">BLOOM Reference · 퀄리티 검증 규칙 · Markdown SSOT · <a href="https://github.com/byh-playground/bloom-reference/blob/main/rules/quality.md">원본 Markdown</a></footer>
