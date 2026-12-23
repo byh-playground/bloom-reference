@@ -94,6 +94,22 @@ test('expired exception and broken rule ref are drift', () => {
     assert.match(broken.output, /broken-rule-ref/u);
 });
 
+test('active exception is visible drift, not a silent pass', () => {
+    const { status, output } = run((files) =>
+        editStamp(files, (d) =>
+            d.exceptions.push({
+                rule_id: 'QLT-002',
+                reason: '확장 사다리 없음',
+                approved_at: '2026-12-23',
+                expires_at: '2027-01-23',
+            }),
+        ),
+    );
+    assert.equal(status, 1);
+    assert.match(output, /exception-active/u);
+    assert.match(output, /확장 사다리 없음/u);
+});
+
 test('bands schema mismatch and stale inbox are drift', () => {
     const mismatch = run((files) => editStamp(files, (d) => (d.bands_schema_version = 2)));
     assert.equal(mismatch.status, 1);

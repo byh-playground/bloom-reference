@@ -110,10 +110,18 @@ function checkStamp(path, options, context, findings) {
         if (typeof id === 'string' && !context.ruleIds.has(id))
             add('broken-rule-ref', `규칙 ID ${id}가 레퍼런스 규칙에 없습니다. 지워졌거나 잘못 적었습니다.`);
 
+    // 활성 예외도 드리프트다. 부채를 예외로 기록해 두고 리포트에서
+    // 안 보이면, 걸려야 할 게임이 통과한 것처럼 보인다.
     if (Array.isArray(stamp.exceptions))
-        for (const exception of stamp.exceptions)
+        for (const exception of stamp.exceptions) {
             if (exception?.expires_at && exception.expires_at < options.today)
                 add('exception-expired', `예외 ${exception.rule_id}가 ${exception.expires_at}에 만료됐습니다. 재허용받거나 예외를 제거하세요.`);
+            else
+                add(
+                    'exception-active',
+                    `예외 ${exception?.rule_id} 활성: ${exception?.reason ?? ''} (만료 ${exception?.expires_at ?? exception?.review_condition ?? '미정'})`,
+                );
+        }
 }
 
 function checkInbox(options, findings) {
