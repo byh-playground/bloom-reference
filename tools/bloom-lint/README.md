@@ -24,6 +24,7 @@
 | `bloom/no-inline-config` | [DEV-030](../../rules/development.md#code-formatting) | `files` | 인라인 ESLint 설정/disable 주석. 코드 수정 또는 사유를 명시한 좁은 공용 설정 예외를 리뷰한다. 설정 자체가 올바른지는 별도 확인한다. |
 | `bloom/no-silent-catch` | [DEV-027](../../rules/development.md#exception) | `files` | 이유 주석도 없는 빈 catch. 내용이 있거나 주석만 있어도 통과하므로 실제 복구·원본 예외 보존은 리뷰가 필요하다. |
 | `bloom/no-hash-pin` | [PM-015](../../rules/project-management.md#gamekit-pin) | `files` + runner의 index.html, gamekit.lock.json, gamekit.json | JS 문자열과 지정 파일에서 7~40자 16진수 해시 고정 패턴. jsDelivr GitHub URL 전체에도 패턴이 적용된다. 태그 존재·내용 및 모든 잘못된 형식을 검증하지는 않는다. |
+| `bloom/require-glyph-atlas` | [DEV-032](../../rules/development.md#preload) | `files` | 같은 파일에서 `glyphAtlas` 없이 만든 `VectorContext`/`VectorRenderer` 인스턴스(별칭·`this.x` 대입·`.vector` 포함)에 대한 `fillText`/`strokeText`/`measureText` 호출. Canvas2D 텍스트와 출처를 알 수 없는 수신자는 검사하지 않으며, 다른 파일에서 만든 인스턴스나 비동기 폰트 로더 준비 여부는 런타임 throw가 최후 방어선이다. |
 | `bloom/browser-boundary` | [DEV-006](../../rules/development.md#dependency) | `browser` (simulation 제외) | 서버 구현 직접 참조 및 계산형 import. |
 | `bloom/core-boundary` | [DEV-006](../../rules/development.md#dependency) | `simulation` | UI·서버 및 지정 금지 경로 직접 참조, 계산형 import. 간접 의존성이나 실제 워커 격리는 증명하지 않는다. |
 | `bloom/no-ambient-time` | [AI-017](../../rules/ai-development.md#verification) | `simulation` | 환경 시계·난수 직접 참조. 틱 시간과 시드 RNG를 사용한다. 간접 호출·결정론 전체는 검증하지 않는다. |
@@ -36,7 +37,7 @@
 
 ### 적용과 검증의 경계
 
-- 기본 검사 6개는 `files`로 지정한 대상에 적용한다(줄 수 2개는 data 제외). 나머지 6개는 적용 대상 프로필을 소비 게임이 지정해야 켜진다. 프로필 누락은 통과가 아니라 미검사다. 기본 runner의 JS 후보는 src/server 아래 .js 파일이므로 다른 위치·확장자까지 검사하려면 소비 설정 및 실행 경로를 확인한다.
+- 기본 검사 7개는 `files`로 지정한 대상에 적용한다(줄 수 2개는 data 제외). 나머지 6개는 적용 대상 프로필을 소비 게임이 지정해야 켜진다. 프로필 누락은 통과가 아니라 미검사다. 기본 runner의 JS 후보는 src/server 아래 .js 파일이므로 다른 위치·확장자까지 검사하려면 소비 설정 및 실행 경로를 확인한다.
 - 이 프리셋 자체는 Prettier나 ESLint recommended·HTML 인라인 JS 검사를 대체하지 않는다. [공통 포맷팅·정적 검사 규약](../../rules/development.md#code-formatting)의 별도 검사와 병행한다.
 - SSOT, 상태 전이, SRP, 실제 렌더/시뮬레이션 분리, 첫 사용 렉 등 의미·실행 계약은 코드 리뷰나 해당 기능 검수로 확인한다. 린트 통과만으로 이 규칙을 만족했다고 보고하지 않는다.
 - 반복되는 위반을 정적으로 판별할 수 있으면 공통 프리셋에 자산화하고 정상·위반 fixture를 함께 갱신한다. 상위 규칙과 검사 ID의 연결은 이 표에 한 번만 기록한다. 규칙 ID/절 링크는 문서 생성기, 프리셋 검사 ID의 누락·중복은 fixture가 검증한다.
