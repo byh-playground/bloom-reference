@@ -88,15 +88,16 @@
         {
           "captured_at": "2026-12-23",
           "file": "captures/golden-004-pickaxe-crown-pass.jpg",
+          "note": "왕관 제거 후 같은 장면. 개선 전후 비교 자료일 뿐 통과 골든이 아니다. 파일명의 pass는 수집 당시 표기이며 role이 기준이다",
           "procedure": "혼자 연습하기 탭 후 6초 대기, 왕관 제거 후 같은 장면",
-          "role": "pass",
+          "role": "improved-below-bar",
           "seed": 42,
           "source": "byh-playground/bloom-pickaxe@382cee8",
           "viewport": "390x844@2x"
         }
       ],
       "id": "golden-004",
-      "reason": "기존 요소와 톤이 어긋나는 뜬금없는 장식으로 지적돼 제거됨",
+      "reason": "기존 요소와 톤이 어긋나는 뜬금없는 장식으로 지적돼 제거됨. 제거 후 화면도 렌더 퀄리티 기준 통과는 아니며, 개선됐을 뿐 기준 미달이라고 사용자가 정정함(2026-12-23)",
       "rule_ids": [
         "QLT-006"
       ],
@@ -137,6 +138,6 @@
       "verdict": "reject"
     }
   ],
-  "note": "캡처 상한은 QLT-009가 원본이다. capture_status가 missing인 항목은 판정 기록만 있고 캡처 파일이 아직 없다는 뜻이다. 없는 캡처를 있는 것처럼 기록하지 않는다.",
+  "note": "캡처 상한은 QLT-009가 원본이다. capture_status가 missing인 항목은 판정 기록만 있고 캡처 파일이 아직 없다는 뜻이다. 없는 캡처를 있는 것처럼 기록하지 않는다. 통과 골든은 사용자가 렌더 퀄리티 기준 이상으로 판정한 사례만 들어가며, 개선 전후 쌍의 후(後)는 자동으로 통과가 아니다.",
   "schema_version": 1
 }
