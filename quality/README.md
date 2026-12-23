@@ -21,6 +21,7 @@
 | 원칙 규칙 | `rules/quality.md` (QLT ID) | 퀄리티 팩 3개, 표면 트리거·명시 프리셋으로만 로딩 |
 | 밴드 수치 | `quality/bands.json` | 봇 하네스가 입력으로 읽음. 문서에 수치 복제 금지 |
 | 판정 루브릭 | `quality/rubric/` | 버전 지정해 게이트에서 사용 |
+| 재미 용어 사전 | [quality/fun-terms.md](fun-terms.md) | 재미·확장 판정 용어 원본. 우선순위 순, 자기검사·안티패턴 포함. 퀄리티 팩이 참조 |
 | 동작 증거 | [동작 루브릭](rubric/motion.md) · [동작 골든 목록](golden/motion.json) | G1 실제 관측과 G3 실제 입력·동영상을 같은 실행으로 묶는다. 런타임 판정기는 GameKit 소유 |
 | 골든셋 | `quality/golden/manifest.json` | 쌍대 비교 기준. 캡처 상한은 QLT-009 |
 | 양식 | `quality/templates/` | 게임 레포 `spec/`으로 복사해 채움 |

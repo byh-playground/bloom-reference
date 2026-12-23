@@ -81,7 +81,7 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 | 구 구조 이관·삭제·Mixin | [refactor-mixin](rules/packs/refactor-mixin.md) |
 | 테스트·CI·전달·파일 수정 | [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) |
 | 콘텐츠 확장·새 지역·해금 | [quality-expansion](rules/packs/quality-expansion.md) |
-| 새 메커닉·밸런스 수치 | [quality-fun](rules/packs/quality-fun.md) |
+| 새 메커닉·재미 판정 | [quality-fun](rules/packs/quality-fun.md) |
 | 아트 방향·캐릭터·연출 | [quality-visual](rules/packs/quality-visual.md) |
 
 <a name="refs"></a><!-- bloom-anchor -->
