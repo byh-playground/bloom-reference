@@ -127,6 +127,27 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE DEV-030}}
 {{RULE DEV-031}}
 
+## pack: quality-visual | 퀄리티·시각 | 톤 통일·시안 선행·모바일 터치 실측·골든셋. 아트 방향·캐릭터·연출 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+
+{{RULE QLT-006}}
+{{RULE QLT-007}}
+{{RULE QLT-008}}
+{{RULE QLT-009}}
+
+## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치 작업에서 읽는다.
+
+{{RULE QLT-001}}
+{{RULE QLT-002}}
+{{RULE QLT-003}}
+{{RULE QLT-004}}
+{{RULE QLT-005}}
+
+## pack: quality-expansion | 퀄리티·확장 | 시각적 확장·확장 사다리·캡처 정렬. 콘텐츠 확장·새 지역·해금 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+
+{{RULE QLT-010}}
+{{RULE QLT-011}}
+{{RULE QLT-012}}
+
 ## preset: design | 기획·설계 | work-design, structure | 새 기능·시스템 방향·구조 결정
 
 ## preset: gameplay | 게임플레이·시뮬레이션 | work-design, structure, sim-combat, verify, tooling | 게임 로직·전투·틱 구현/수정
@@ -149,6 +170,8 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 ## preset: explicit-loop | 명시 호출 루프 | loops, work-design, verify | 건틀렛/스텝백/검수 명시. 작업 프리셋 병행, 상세 전체 읽기
 
+## preset: quality | 퀄리티 검수·콘텐츠 확장 | quality-visual, quality-fun, quality-expansion | 표준·출시 등급. 작업 프리셋 병행
+
 ## trigger: 새 API·상태·네이밍·소유권 | structure
 ## trigger: 전투·쿨다운·틱·시간·캡처 | sim-combat
 ## trigger: 시뮬레이션 실행 장소·Worker·어댑터·inline 강등 | structure, sim-combat
@@ -159,6 +182,9 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## trigger: 공통 모듈·수치·정책·위임·병렬 | work-design
 ## trigger: 구 구조 이관·삭제·Mixin | refactor-mixin
 ## trigger: 테스트·CI·전달·파일 수정 | verify, tooling
+## trigger: 콘텐츠 확장·새 지역·해금 | quality-expansion
+## trigger: 새 메커닉·밸런스 수치 | quality-fun
+## trigger: 아트 방향·캐릭터·연출 | quality-visual
 
 ## gold: design | 새 전투 시스템 기획 | AI-001, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018
 
@@ -181,3 +207,5 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## gold: tooling-ci | 공통 린트 규칙 추가 | AI-003, DEV-001, DEV-022, DEV-028, DEV-029, DEV-030, DEV-031, PM-009
 
 ## gold: explicit-loop | 스텝백 루프 조사 | AI-024, AI-026, AI-027, AI-028, AI-016, PM-003, PM-006, PM-009
+
+## gold: quality | 콘텐츠 확장 퀄리티 검수 | QLT-001, QLT-003, QLT-006, QLT-009, QLT-010, QLT-012

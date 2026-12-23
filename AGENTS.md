@@ -1,15 +1,15 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 17개와 팩 라우터 (전체 83개).
+subtitle: 코어 17개와 팩 라우터 (전체 95개).
 brand_small: 진입 문서
-badges: AGENTS.md*, 코어 17개, 팩 10개
+badges: AGENTS.md*, 코어 17개, 팩 13개
 search_placeholder: 코어 검색 (전체는 전체 목록)
 footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
 
 > [!NOTE] **이 문서 사용법**
-> BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 모두 추가하고, 그래도 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 규칙은 1줄이며 상세는 [상세] 링크에 있다. 적용·위반은 ID로 보고한다. 생성물이므로 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고쳐 재생성한다. `P0/P1/P2`는 수정 비용 순서다.
+> BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 추가하고, 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 상세는 [상세] 링크, 적용·위반은 ID로 보고한다. 생성물이다. 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고친다. `P0/P1/P2`는 수정 비용 순서다.
 
 <a name="contents"></a><!-- bloom-anchor -->
 
@@ -45,7 +45,7 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 
 ## 작업 유형 라우터 {#router}
 
-프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 새 표면은 그때 추가, 완료 전 diff 대조. 루프 명시 시 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
+프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 완료 전 diff 대조. 루프 명시 시 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
 | 작업 유형 | 추가로 읽을 팩 | 적용 조건 |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 | 릴리스·배포 | [verify](rules/packs/verify.md) · [docs-release](rules/packs/docs-release.md) · [tooling](rules/packs/tooling.md) | 버전·태그·배포·전달 |
 | 도구·린트·CI | [work-design](rules/packs/work-design.md) · [structure](rules/packs/structure.md) · [refactor-mixin](rules/packs/refactor-mixin.md) · [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) | 생성기·린트·CI 도구 |
 | 명시 호출 루프 | [loops](rules/packs/loops.md) · [work-design](rules/packs/work-design.md) · [verify](rules/packs/verify.md) | 건틀렛/스텝백/검수 명시. 작업 프리셋 병행, 상세 전체 읽기 |
+| 퀄리티 검수·콘텐츠 확장 | [quality-visual](rules/packs/quality-visual.md) · [quality-fun](rules/packs/quality-fun.md) · [quality-expansion](rules/packs/quality-expansion.md) | 표준·출시 등급. 작업 프리셋 병행 |
 
 <a name="surface-triggers"></a><!-- bloom-anchor -->
 
@@ -79,25 +80,26 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 | 공통 모듈·수치·정책·위임·병렬 | [work-design](rules/packs/work-design.md) |
 | 구 구조 이관·삭제·Mixin | [refactor-mixin](rules/packs/refactor-mixin.md) |
 | 테스트·CI·전달·파일 수정 | [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) |
+| 콘텐츠 확장·새 지역·해금 | [quality-expansion](rules/packs/quality-expansion.md) |
+| 새 메커닉·밸런스 수치 | [quality-fun](rules/packs/quality-fun.md) |
+| 아트 방향·캐릭터·연출 | [quality-visual](rules/packs/quality-visual.md) |
 
 <a name="refs"></a><!-- bloom-anchor -->
 
 ## 상황별 레퍼런스 {#refs}
 
-해당 작업에서만.
+해당 작업만.
 
 | 언제 | 문서 |
 | --- | --- |
 | README·플레이 GIF | [README 작성 가이드](rules/readme-writing.md) |
 | 플레이어 UI·HUD | [행동 중심 UX](rules/visual-ux.html#player-action-ux) · [공통 UI/UX](rules/visual-ux.html) |
 | 1대1 온라인 대전 | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) |
-| 공개 IO 방 재연결 | [공개 IO 방 계약](rules/visual-ux.html#io-room-recovery) · [릴레이 검증](rules/project-management.md#online-relay-pages) |
-| 파츠 그래픽 | [그래픽 가이드](rules/graphics-production.html) |
-| 도트·픽셀아트 | [도트 개발규칙](rules/pixel-art.md) |
-| 게임 규칙·재미·수치 기획 | [게임 기획 가이드](rules/game-design.html) |
+| 공개 IO 방 재연결 | [공개 IO 방 계약](rules/visual-ux.html#io-room-recovery) · [릴레이](rules/project-management.md#online-relay-pages) |
+| 파츠·도트 그래픽 | [그래픽 가이드](rules/graphics-production.html) · [도트 개발규칙](rules/pixel-art.md) |
+| 게임 기획·스탯 | [게임 기획 가이드](rules/game-design.html) · [STAT 사전](rules/stats.html) |
 | 전투·공격·피격·타격감 | [타격감 종합 가이드](rules/impact-feel.html#impact-control) |
-| 스탯·단위 | [STAT 사전](rules/stats.html) |
-| 예약 버그 탐지 | [예약 버그 QA](rules/scheduled-bug-qa.html) |
-| 기능 신규 제작 전 | [GameKit 모듈 표](https://github.com/byh-playground/bloom-gamekit#readme) |
-| 알고리즘 선택·비용 | [알고리즘 레퍼런스](algorithms/index.html) |
+| 예약 버그 | [예약 버그 QA](rules/scheduled-bug-qa.html) |
+| 기능 제작 전 | [GameKit 모듈 표](https://github.com/byh-playground/bloom-gamekit#readme) |
+| 알고리즘 선택 | [알고리즘 레퍼런스](algorithms/index.html) |
 | 픽셀 이펙트 | [pixelfx](https://github.com/patch-gg/pixelfx) · [파티클 연구소](labs/particles.html) |

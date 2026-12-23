@@ -65,6 +65,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [스텝백 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/step-back-loop.html) | 의도 복원·외부 조사·목표 재검토·실증·개선 제안 | [원본](rules/step-back-loop.md) |
 | [인텐트 인터뷰](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#intent-interview) | 맥락·판단 기준의 대화형 정합 | [원본](rules/ai-development.md#intent-interview) |
 | [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |
+| [퀄리티 검증 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/quality.html) | 적용 등급·게이트·골든셋·봇 밴드·시각적 확장 | [원본](rules/quality.md) · [자산 인덱스](quality/README.md) |
 | [프로젝트 관리 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/project-management.html) | 버전·Git·배포·문서·검증 | [원본](rules/project-management.md) |
 | [README 작성 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/readme-writing.html) | 공통 작성법·도구/게임/레퍼런스·플레이 GIF | [원본](rules/readme-writing.md) |
 

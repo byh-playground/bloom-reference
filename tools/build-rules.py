@@ -58,6 +58,7 @@ PAGES = [
     ("rules/step-back-loop.md", "rules/step-back-loop.html", True),
     ("rules/development.md", "rules/development.html", True),
     ("rules/project-management.md", "rules/project-management.html", True),
+    ("rules/quality.md", "rules/quality.html", True),
     ("rules/readme-writing.md", "rules/readme-writing.html", False),
     ("rules/pixel-art.md", "rules/pixel-art.html", False),
 ]

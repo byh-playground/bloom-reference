@@ -1,0 +1,83 @@
+{
+  "cap": {
+    "max_captures_per_item": 2,
+    "max_file_kb": 300,
+    "max_items": 50,
+    "max_long_edge_px": 1280,
+    "max_total_mb": 30
+  },
+  "items": [
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-001",
+      "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 재제안 금지 방향",
+      "rule_ids": [
+        "QLT-003",
+        "QLT-005"
+      ],
+      "subject": "STARWEAVE 자율 잼 후보",
+      "verdict": "reject"
+    },
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-002",
+      "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 재제안 금지 방향",
+      "rule_ids": [
+        "QLT-003",
+        "QLT-005"
+      ],
+      "subject": "SHADOW GARDEN 자율 잼 후보",
+      "verdict": "reject"
+    },
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-003",
+      "reason": "사용자가 자율 후보 중 쓸 게 없다고 판정(2026-12-17). 모바일 합성 불가도 실기기에서 발견됨",
+      "rule_ids": [
+        "QLT-003",
+        "QLT-008"
+      ],
+      "subject": "MOTEBOUND 자율 잼 후보",
+      "verdict": "reject"
+    },
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-004",
+      "reason": "기존 요소와 톤이 어긋나는 뜬금없는 장식으로 지적돼 제거됨",
+      "rule_ids": [
+        "QLT-006"
+      ],
+      "subject": "곡갱이.io 중앙 보스 뿔 같은 결정 왕관 장식",
+      "verdict": "reject"
+    },
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-005",
+      "reason": "카툰풍이어도 기존 캐릭터의 표정·비율·감성과 안 맞아 못 쓴다고 판정",
+      "rule_ids": [
+        "QLT-006",
+        "QLT-007"
+      ],
+      "subject": "장기모리 산군 호랑이 스프라이트 파츠시트",
+      "verdict": "reject"
+    },
+    {
+      "capture_status": "missing",
+      "captures": [],
+      "id": "golden-006",
+      "reason": "터치 핸들러가 클릭 생성을 막는 결함을 캡처·데스크톱 검수가 놓침. 실제 터치 실측 필요",
+      "rule_ids": [
+        "QLT-008"
+      ],
+      "subject": "해상도 캡처만으로 한 모바일 검수",
+      "verdict": "reject"
+    }
+  ],
+  "note": "캡처 상한은 QLT-009가 원본이다. capture_status가 missing인 항목은 판정 기록만 있고 캡처 파일이 아직 없다는 뜻이다. 없는 캡처를 있는 것처럼 기록하지 않는다.",
+  "schema_version": 1
+}
