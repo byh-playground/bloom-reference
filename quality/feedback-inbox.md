@@ -7,7 +7,12 @@
 
 | 날짜 | 피드백 원문 요지 | 대상 | 분류 후보 |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 2026-12-23 | 현상: decision interval 밴드에 장르별 측정 정의가 없어 액션 게임에서 대리 지표가 목표 전환 churn을 셈; 근거: 곡갱이.io 검수에서 0.34초로 측정됨 | `quality/bands.json` meaningful_decision_interval_sec | 변환 후보(예정): 밴드에 장르별 측정 방법 정의 추가 |
+| 2026-12-23 | 현상: novelty early 간격이 이벤트 1개뿐인 붕괴 런에서 0으로 계산돼 오히려 좋아 보임; 근거: 곡갱이.io 검수의 붕괴 런 | `quality/bands.json` novelty_interval_sec | 변환 후보(예정): 최소 이벤트 수 조건을 두고 미달 시 측정 불가 또는 붕괴로 표기 |
+| 2026-12-23 | 현상: reference-stale이 문서 PR만으로도 모든 게임에 항상 떠서 소음이 됨; 근거: 곡갱이.io 검수에서 확인 | drift-report reference-stale | 변환 후보(예정): 규칙 변경과 자산 변경의 심각도 구분 |
+| 2026-12-23 | 현상: 시각 루브릭에 월드가 화면을 채우는가/레터박스 기준이 없어 최대 시각 문제를 눈으로 잡음; 근거: 곡갱이.io 검수에서 루브릭 밖에서 발견 | `quality/rubric/visual.md` | 변환 후보(예정): 월드 화면 채움/레터박스 항목 추가 |
+| 2026-12-23 | 현상: 봇 길찾기 부재로 측정이 오염됨; 근거: 곡갱이.io 검수에서 합리 봇이 지형에 끼어 멈춤 | 봇 하네스 | 변환 후보(예정): 봇 하네스 끼임 감지·탈출 추가 |
+| 2026-12-23 | 현상: unavoidable_damage·difficulty_spike는 계측 필드와 실패 정의가 없어 구조적으로 미측정임; 근거: 밴드만 있고 측정 계약이 없음 | `quality/bands.json` unavoidable_damage_ratio, difficulty_spike_ratio | 변환 후보(예정): 계측 필드와 실패 정의를 포함한 측정 계약 추가 |
 
 ## 변환 기록
 
