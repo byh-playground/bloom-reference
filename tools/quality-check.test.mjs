@@ -49,6 +49,17 @@ function validFixture() {
             exceptions: [],
             updated_at: '2026-12-23',
         }),
+        'examples/game-template/quality-stamp.json': JSON.stringify({
+            schema_version: 1,
+            game: 'bloom-new-game',
+            reference_commit: 'd6fadbc',
+            template_reference_commit: 'd6fadbc',
+            bands_schema_version: 1,
+            default_grade: 'standard',
+            rule_refs: ['QLT-001'],
+            exceptions: [],
+            updated_at: '2026-12-23',
+        }),
         'quality/feedback-inbox.md':
             '# 인박스\n\n## 미변환\n\n| 날짜 | 피드백 원문 요지 | 대상 | 분류 후보 |\n| --- | --- | --- | --- |\n|  |  |  |  |\n\n## 변환 기록\n\n| 날짜 | 피드백 요지 | 변환처 ID |\n| --- | --- | --- |\n| 2026-12-23 | 요지 | QLT-001, golden-001 |\n',
     };
@@ -155,6 +166,14 @@ test('missing asset file is an execution error, not a validation failure', () =>
     const { status, output } = run((files) => delete files['quality/bands.json']);
     assert.equal(status, 2);
     assert.match(output, /실행 오류/u);
+});
+
+test('game template stamp: broken schema fails', () => {
+    const broken = run((files) =>
+        editJson(files, 'examples/game-template/quality-stamp.json', (d) => (d.default_grade = 'whenever')),
+    );
+    assert.equal(broken.status, 1);
+    assert.match(broken.output, /examples\/game-template\/quality-stamp\.json/u);
 });
 
 test('stamp template: duplicated gamekit version and expiry-less exception fail', () => {

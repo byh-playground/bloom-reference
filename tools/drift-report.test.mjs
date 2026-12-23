@@ -68,6 +68,19 @@ test('stale gamekit pin is drift', () => {
     assert.match(output, /gamekit-pin-stale/u);
 });
 
+test('vendor lock pin is read when gamekit.json is absent', () => {
+    const stale = run((files) => {
+        delete files['game-a/gamekit.json'];
+        files['game-a/gamekit.lock.json'] = JSON.stringify({ version: 'v0.69.3' });
+    });
+    assert.equal(stale.status, 1);
+    assert.match(stale.output, /gamekit-pin-stale/u);
+    assert.match(stale.output, /v0\.69\.3\(gamekit\.lock\.json\)/u);
+    const missing = run((files) => delete files['game-a/gamekit.json']);
+    assert.equal(missing.status, 1);
+    assert.match(missing.output, /gamekit-pin-missing/u);
+});
+
 test('expired exception and broken rule ref are drift', () => {
     const expired = run((files) =>
         editStamp(files, (d) =>

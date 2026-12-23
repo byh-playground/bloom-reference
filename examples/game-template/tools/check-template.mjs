@@ -160,6 +160,35 @@ if (!staged) {
     if (!codeVersion) fail('src/version.js VERSION 누락');
     else if (badge && codeVersion !== badge) fail(`버전 불일치: src/version.js ${codeVersion} != 배지 ${badge}`);
 
+    // 퀄리티 스탬프: 새 게임은 태어날 때부터 어느 규칙·템플릿 기준으로
+    // 시작했는지 기록한다. 스탬프가 없으면 드리프트를 잴 수 없다(QLT-001).
+    // 검사 코드는 게임 레포로 복사되므로 레퍼런스 도구를 import하지 않고
+    // 스키마 핵심만 여기서 다시 확인한다. 원본 규약은 bloom-reference
+    // quality/templates/quality-stamp.md다.
+    const stamp = readJson('quality-stamp.json');
+    checkPlaceholders('quality-stamp.json', read('quality-stamp.json'));
+    if (stamp) {
+        if (stamp.schema_version !== 1) fail('quality-stamp.json schema_version은 1이어야 함');
+        if (!stamp.game) fail('quality-stamp.json game 누락');
+        else if (manifest?.id && stamp.game !== `bloom-${manifest.id}`)
+            fail(`quality-stamp.json game이 id와 다름: ${stamp.game} != bloom-${manifest.id}`);
+        if (!/^[0-9a-f]{7,40}$/.test(stamp.reference_commit ?? ''))
+            fail('quality-stamp.json reference_commit은 bloom-reference 커밋 해시여야 함');
+        if (!Number.isInteger(stamp.bands_schema_version) || stamp.bands_schema_version <= 0)
+            fail('quality-stamp.json bands_schema_version은 양의 정수여야 함');
+        if (!['not-applicable', 'light', 'standard', 'release'].includes(stamp.default_grade))
+            fail('quality-stamp.json default_grade가 적용 등급이 아님');
+        if (!Array.isArray(stamp.exceptions)) fail('quality-stamp.json exceptions 배열 누락');
+        else
+            stamp.exceptions.forEach((exception, index) => {
+                if (!exception?.expires_at && !exception?.review_condition)
+                    fail(`quality-stamp.json exceptions[${index}]에 만료일이나 재검토 조건이 없음 (영구 opt-out 금지)`);
+            });
+        // GameKit 버전 단일 참조는 gamekit.json이다. 스탬프 복제 금지(PM-015).
+        if ('gamekit_tag' in stamp || 'gamekit_version' in stamp)
+            fail('quality-stamp.json에 GameKit 버전을 복제하지 말 것 (단일 참조는 gamekit.json)');
+    }
+
     const browser = readJson('browser.json');
     if (browser) {
         for (const key of Object.keys(browser)) {
