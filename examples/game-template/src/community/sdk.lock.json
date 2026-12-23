@@ -1,8 +1,8 @@
 {
     "sdk": 3,
     "gamekit": {
-        "tag": "v0.70.0",
-        "distCommit": "69935c8634e44eeeebd92c9e7c1cd6f54aa7a8b5",
+        "tag": "v0.70.2",
+        "distCommit": "bfc52fd7b1f49b0e0ba26e937eb1edc0f9f14068",
         "module": "community.js"
     },
     "files": {

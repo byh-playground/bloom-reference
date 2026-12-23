@@ -222,6 +222,165 @@ const noHashPin = rule(
     },
 );
 
+// VectorContext/VectorRenderer의 텍스트 API는 생성자에 glyphAtlas를 넘겨야 동작한다.
+// 아틀라스 없이 만든 인스턴스에 fillText 등을 부르면 런타임에 throw하므로 린트에서 먼저 잡는다.
+// Canvas2D ctx.fillText와 출처를 알 수 없는 수신자는 건드리지 않는다(오탐 방지).
+// 다른 파일에서 만든 인스턴스를 넘겨받는 경우와 비동기 폰트 로더 준비 여부는 정적으로
+// 증명할 수 없어 런타임 throw가 최후 방어선으로 남는다.
+const textMethods = new Set(['fillText', 'strokeText', 'measureText']);
+const vectorConstructors = new Set(['VectorContext', 'VectorRenderer']);
+const requireGlyphAtlas = rule(
+    '벡터 텍스트 API는 글리프 아틀라스를 설정한 인스턴스에서만 사용합니다',
+    {
+        missing:
+            '{{api}} 사용 전에 글리프 아틀라스가 필요합니다. 의도: 아틀라스 없는 VectorContext/VectorRenderer의 텍스트 호출은 런타임에 throw해 프레임을 죽입니다. 해결: new VectorContext(device, { glyphAtlas })처럼 생성자에 glyphAtlas를 넘기세요. FontAssetLoader로 만든 아틀라스도 됩니다. 설정 방법은 GameKit rendering README의 GlyphAtlas 절을 보세요.',
+    },
+    (context) => {
+        const source = context.sourceCode;
+        const imported = new Map(); // local name -> imported name ('*' for namespace)
+        const variableStates = new Map(); // scope variable -> Set<'missing'|'present'|'unknown'>
+        const memberStates = new Map(); // 'this.ctx' style chain -> Set of states
+        const calls = [];
+
+        const resolveVariable = (node) => {
+            for (let scope = source.getScope(node); scope; scope = scope.upper) {
+                const variable = scope.set.get(node.name);
+                if (variable) return variable;
+            }
+            return null;
+        };
+        const addState = (map, key, state) => {
+            if (!map.has(key)) map.set(key, new Set());
+            map.get(key).add(state);
+        };
+        const isMissingOnly = (states) => states?.size === 1 && states.has('missing');
+
+        function constructorState(node) {
+            // Returns 'missing' | 'present' | 'unknown' for a vector construction, else null.
+            if (node?.type !== 'NewExpression') return null;
+            const callee = node.callee;
+            let api = null;
+            if (callee.type === 'Identifier') {
+                const variable = resolveVariable(callee);
+                const def = variable?.defs[0];
+                if (
+                    def?.type === 'ImportBinding' &&
+                    vectorConstructors.has(exportedName(def.node.imported))
+                )
+                    api = exportedName(def.node.imported);
+                else if (!variable && vectorConstructors.has(callee.name)) api = null;
+            } else if (
+                callee.type === 'MemberExpression' &&
+                callee.object.type === 'Identifier' &&
+                imported.get(callee.object.name) === '*' &&
+                vectorConstructors.has(property(callee))
+            ) {
+                api = property(callee);
+            }
+            if (!api) return null;
+            const options = node.arguments[1];
+            if (!options) return 'missing';
+            if (options.type !== 'ObjectExpression') return 'unknown';
+            let state = 'missing';
+            for (const part of options.properties) {
+                if (part.type === 'SpreadElement') return 'unknown';
+                const key = part.computed ? part.key.value : exportedName(part.key);
+                if (key !== 'glyphAtlas') continue;
+                const value = part.value;
+                const empty =
+                    (value.type === 'Literal' && value.value === null) ||
+                    (value.type === 'Identifier' && value.name === 'undefined');
+                state = empty ? 'missing' : 'present';
+            }
+            return state;
+        }
+
+        function memberKey(node) {
+            // Textual chain for this.ctx / game.ctx style receivers; null when not traceable.
+            const parts = [];
+            for (let current = node; current; current = current.object) {
+                if (current.type === 'ThisExpression') {
+                    parts.unshift('this');
+                    return parts.join('.');
+                }
+                if (current.type === 'Identifier') {
+                    parts.unshift(current.name);
+                    return parts.join('.');
+                }
+                if (current.type !== 'MemberExpression' || current.computed) return null;
+                parts.unshift(current.property.name);
+            }
+            return null;
+        }
+
+        function receiverState(node) {
+            const direct = constructorState(node);
+            if (direct) return direct;
+            if (node.type === 'Identifier') {
+                const variable = resolveVariable(node);
+                const states = variable && variableStates.get(variable);
+                return isMissingOnly(states) ? 'missing' : null;
+            }
+            if (node.type === 'MemberExpression') {
+                const key = memberKey(node);
+                if (key && isMissingOnly(memberStates.get(key))) return 'missing';
+                // context.vector is the VectorRenderer sharing the context's atlas.
+                if (property(node) === 'vector') return receiverState(node.object);
+            }
+            return null;
+        }
+
+        function bind(target, value) {
+            const state = constructorState(value);
+            if (state) {
+                if (target.type === 'Identifier') {
+                    const variable = resolveVariable(target);
+                    if (variable) addState(variableStates, variable, state);
+                } else if (target.type === 'MemberExpression') {
+                    const key = memberKey(target);
+                    if (key) addState(memberStates, key, state);
+                }
+                return;
+            }
+            // Alias of a traced variable/member inherits its states.
+            if (value?.type === 'Identifier' && target.type === 'Identifier') {
+                const from = resolveVariable(value);
+                const to = resolveVariable(target);
+                const states = from && variableStates.get(from);
+                if (to && states) for (const state of states) addState(variableStates, to, state);
+            }
+        }
+
+        return {
+            ImportDeclaration(node) {
+                for (const specifier of node.specifiers) {
+                    if (specifier.type === 'ImportNamespaceSpecifier')
+                        imported.set(specifier.local.name, '*');
+                    else if (specifier.type === 'ImportSpecifier')
+                        imported.set(specifier.local.name, exportedName(specifier.imported));
+                }
+            },
+            VariableDeclarator(node) {
+                if (node.id.type === 'Identifier' && node.init) bind(node.id, node.init);
+            },
+            AssignmentExpression(node) {
+                bind(node.left, node.right);
+            },
+            CallExpression(node) {
+                const callee = node.callee;
+                if (callee.type !== 'MemberExpression') return;
+                const api = property(callee);
+                if (textMethods.has(api)) calls.push({ node, receiver: callee.object, api });
+            },
+            'Program:exit'() {
+                for (const { node, receiver, api } of calls)
+                    if (receiverState(receiver) === 'missing')
+                        context.report({ node, messageId: 'missing', data: { api } });
+            },
+        };
+    },
+);
+
 function ownedPublicApi(legacy) {
     return rule(
         '공개 도메인 동작에 소유자를 드러냅니다',
@@ -484,6 +643,7 @@ export function bloomLint({
             'no-inline-config': noInline,
             'no-silent-catch': noSilentCatch,
             'no-hash-pin': noHashPin,
+            'require-glyph-atlas': requireGlyphAtlas,
             'no-ambient-time': noAmbientTime,
             'no-direct-preload': noDirectPreload(preload?.allow ?? {}),
             'no-unregistered-presentation': noUnregisteredPresentation(presentation?.legacy ?? {}),
@@ -517,6 +677,7 @@ export function bloomLint({
                 'bloom/no-inline-config': 'error',
                 'bloom/no-silent-catch': 'error',
                 'bloom/no-hash-pin': 'error',
+                'bloom/require-glyph-atlas': 'error',
                 'sonarjs/cognitive-complexity': ['error', 15],
             },
         },

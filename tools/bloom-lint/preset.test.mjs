@@ -68,6 +68,34 @@ test('GameKit hash pins are errors; version tag pins pass', async () => {
         "const url = 'https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.69.2/simloop.js';";
     assert.deepEqual((await inspect(tag, ui)).messages, []);
 });
+test('vector text without a glyph atlas is an error; canvas text passes', async () => {
+    const id = 'bloom/require-glyph-atlas';
+    const missing =
+        "import { VectorContext } from '@gamekit/rendering'; const ctx = new VectorContext(device); ctx.fillText('점수', 0, 0); ctx.measureText('점수');";
+    const { messages, lines } = await inspect(missing, ui);
+    assert.equal(count(messages, id), 2);
+    assert.ok(lines.every((line) => line.includes('의도:') && line.includes('해결:')));
+    const aliased =
+        "import { VectorRenderer as Renderer } from '@gamekit/rendering'; class Hud { constructor(device) { this.vector = new Renderer(device, { initialVertices: 16 }); } draw() { this.vector.strokeText('체력', 0, 0); } }";
+    assert.equal(count((await inspect(aliased, ui)).messages, id), 1);
+    const viaVector =
+        "import { VectorContext } from '@gamekit/rendering'; const ctx = new VectorContext(device, { glyphAtlas: null }); const alias = ctx; alias.vector.fillText('점수', 0, 0);";
+    assert.equal(count((await inspect(viaVector, ui)).messages, id), 1);
+    const withAtlas =
+        "import { VectorContext } from '@gamekit/rendering'; const ctx = new VectorContext(device, { glyphAtlas: atlas }); ctx.fillText('점수', 0, 0);";
+    assert.deepEqual((await inspect(withAtlas, ui)).messages, []);
+    const unknownOptions =
+        "import { VectorContext } from '@gamekit/rendering'; const ctx = new VectorContext(device, options); ctx.fillText('점수', 0, 0);";
+    assert.deepEqual((await inspect(unknownOptions, ui)).messages, []);
+    const canvasOnly =
+        "const ctx = canvas.getContext('2d'); ctx.fillText('점수', 0, 0); ctx.measureText('점수');";
+    assert.deepEqual((await inspect(canvasOnly, ui)).messages, []);
+    const mixed =
+        "import { VectorContext } from '@gamekit/rendering'; const vector = new VectorContext(device); const ctx = canvas.getContext('2d'); ctx.fillText('점수', 0, 0); vector.fillRect(0, 0, 1, 1);";
+    assert.deepEqual((await inspect(mixed, ui)).messages, []);
+    const passedIn = 'function draw(ctx) { ctx.fillText("점수", 0, 0); }';
+    assert.deepEqual((await inspect(passedIn, ui)).messages, []);
+});
 test('owned public API checks declarations, local export aliases and default functions', async () => {
     const snippets = [
         'export function stray() {}',
