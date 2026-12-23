@@ -136,6 +136,160 @@
       ],
       "subject": "해상도 캡처만으로 한 모바일 검수",
       "verdict": "reject"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-007-pinmori-title-showcase-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "접속 → 시작 버튼 히트테스트 가능해질 때까지 대기 → 5초 대기 → 캡처. 배경은 실제 렌더되는 쇼케이스 전투 장면",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/pinmori/ (배포본 v0.64.14)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-007",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "핀모리 타이틀 쇼케이스 전투",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-008-pinmori-village-ingame-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "타이틀에서 '새 원정 시작' 탭 → 마을 화면 진입 확인 → 6초 대기 → 캡처. 튜토리얼 가이드(1/6) 포함",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/pinmori/ (배포본 v0.64.14)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-008",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "핀모리 마을 인게임",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-009-janggimori-title-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "접속 → 25초 대기 → 캡처. 중앙 보드 미니 전투가 함께 렌더됨",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/bloom-janggimori/ (배포본 v0.31.16)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-009",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "장기모리 타이틀",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-010-janggimori-board-boss-prep-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "'게임 시작' 탭 → 'AI 대전' 탭 → 8초 대기(첫 증강 모달) → 증강 1개 선택 → 3초 대기 → 캡처. 상점 구성은 실행마다 다름",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/bloom-janggimori/ (배포본 v0.31.16)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-010",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "장기모리 1라운드 보스전 준비 보드",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-011-ssalkongpang-title-showcase-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "접속 → 캠페인 버튼 히트테스트 가능해질 때까지 대기 → 6초 대기 → 캡처. 배경은 실제 렌더되는 쇼케이스 전투 장면",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/rally-frontier/ (배포본 v0.203.12)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-011",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "쌀콩팡 타이틀 쇼케이스 전투",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-012-ssalkongpang-campaign-battle-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "'캠페인 시작' → '캠페인으로' → '1막 · 출현과 대응' → '출격 준비' → '출격' → 15초 대기 → 캡처. 초반 FTUE 단계 장면",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/rally-frontier/ (배포본 v0.203.12)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-012",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "쌀콩팡 캠페인 1막 1판 전투 인게임",
+      "verdict": "pass"
+    },
+    {
+      "capture_status": "present",
+      "captures": [
+        {
+          "captured_at": "2026-12-23",
+          "file": "captures/golden-013-soulmori-title-boss-arena-pass.jpg",
+          "note": "헤드리스 Chromium(SwiftShader 소프트웨어 렌더링) 캡처라 실기기 색·선명도와 다를 수 있다. 시드 파라미터가 없어 시드 고정은 못 했고 장면 구성은 실행마다 달라질 수 있다",
+          "procedure": "접속 → '게임 시작' 버튼 표시 대기 → 5초 대기 → 캡처. 이끼발 바위곰 보스와 아레나가 실제 렌더 장면",
+          "role": "pass",
+          "source": "https://byh-playground.github.io/bloom-soulmori/ (배포본 v0.28.15)",
+          "viewport": "390x844@2x (저장본 591x1280으로 리사이즈)"
+        }
+      ],
+      "id": "golden-013",
+      "pass_basis": "사용자가 2026-12-23 19:54 KST에 통과 후보 캡처 7장을 직접 보고 전부 '다 통과'라고 판정함. 렌더 퀄리티 기준 이상 사례로 등록",
+      "reason": "렌더 퀄리티 기준 이상으로 사용자가 판정한 통과 사례. 새 결과물의 쌍대 비교 기준",
+      "rule_ids": [
+        "QLT-009"
+      ],
+      "subject": "소울모리 타이틀 보스 아레나",
+      "verdict": "pass"
     }
   ],
   "note": "캡처 상한은 QLT-009가 원본이다. capture_status가 missing인 항목은 판정 기록만 있고 캡처 파일이 아직 없다는 뜻이다. 없는 캡처를 있는 것처럼 기록하지 않는다. 통과 골든은 사용자가 렌더 퀄리티 기준 이상으로 판정한 사례만 들어가며, 개선 전후 쌍의 후(後)는 자동으로 통과가 아니다.",
