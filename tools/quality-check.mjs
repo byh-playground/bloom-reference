@@ -1,0 +1,306 @@
+// 퀄리티 SSOT 자산 정합 검사. 의존성 없이 Node로 실행한다.
+//
+//   node tools/quality-check.mjs [--root <레포 루트>]
+//
+// 검사 대상: quality/bands.json, quality/golden/manifest.json(+캡처 실물),
+// quality/rubric 3종, quality/feedback-inbox.md, quality 자산 안의 QLT ID 참조.
+// 규칙 원본은 rules/quality.md(QLT-001~012)다.
+//
+// 이 검사는 자산 자체의 스키마·상한·참조 정합만 본다. 봇 밴드(G2)·시각
+// 루브릭(G3) 판정은 PM-014에 따라 PR 머지 게이트가 아니며, 이 명령도
+// 별도 명령으로 실행한다. 종료 코드: 0 통과, 1 검증 실패, 2 사용법·입출력 오류.
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SUPPORTED_SCHEMA = 1;
+// QLT-009 캡처 상한. manifest의 cap이 이 값을 넘으면 규칙 위반이다.
+const GOLDEN_CAP = { max_items: 50, max_captures_per_item: 2, max_long_edge_px: 1280, max_file_kb: 300, max_total_mb: 30 };
+const RUBRICS = ['visual.md', 'fun.md', 'expansion.md'];
+const CAPTURE_STATUSES = ['missing', 'present'];
+const VERDICTS = ['pass', 'reject'];
+
+const failures = [];
+const fail = (file, item, reason) => failures.push({ file, item, reason });
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+
+function parseArgs(argv) {
+    let root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    for (let i = 0; i < argv.length; i += 1) {
+        if (argv[i] === '--root' && argv[i + 1]) root = resolve(argv[(i += 1)]);
+        else throw new Error(`알 수 없는 인자: ${argv[i]} (사용법: node tools/quality-check.mjs [--root <경로>])`);
+    }
+    return root;
+}
+
+function readJson(root, relPath) {
+    const abs = join(root, relPath);
+    if (!existsSync(abs)) throw new Error(`${relPath} 파일이 없습니다.`);
+    try {
+        return JSON.parse(readFileSync(abs, 'utf8'));
+    } catch (error) {
+        throw new Error(`${relPath} JSON 파싱 실패: ${error.message}`);
+    }
+}
+
+function readText(root, relPath) {
+    const abs = join(root, relPath);
+    if (!existsSync(abs)) throw new Error(`${relPath} 파일이 없습니다.`);
+    return readFileSync(abs, 'utf8');
+}
+
+function checkSchemaVersion(file, data) {
+    if (data.schema_version !== SUPPORTED_SCHEMA)
+        fail(file, 'schema_version', `지원 버전 ${SUPPORTED_SCHEMA}이어야 합니다(현재 ${JSON.stringify(data.schema_version)}). 스키마를 올리면 이 검사도 함께 갱신하세요.`);
+}
+
+function checkBands(root) {
+    const file = 'quality/bands.json';
+    const bands = readJson(root, file);
+    if (!isObject(bands)) return fail(file, '(루트)', '객체여야 합니다.');
+    checkSchemaVersion(file, bands);
+    // PM-014: 밴드는 머지 게이트가 아니다. true로 바뀌면 게이트 분리가 깨진다.
+    if (bands.merge_gate !== false)
+        fail(file, 'merge_gate', 'false여야 합니다. 봇 밴드(G2)는 PR 머지 게이트가 아니라 별도 명령·마일스톤 게이트입니다(QLT-002, PM-014).');
+    if (typeof bands.status !== 'string' || !bands.status.trim())
+        fail(file, 'status', '밴드 상태(예: starting_hypothesis)를 적어야 합니다.');
+    if (!isObject(bands.metrics) || !Object.keys(bands.metrics).length)
+        return fail(file, 'metrics', '지표가 하나 이상 있는 객체여야 합니다.');
+    for (const [name, metric] of Object.entries(bands.metrics)) {
+        if (!isObject(metric)) {
+            fail(file, `metrics.${name}`, '객체여야 합니다.');
+            continue;
+        }
+        const bounds = ['min', 'max', 'ideal_max', 'jam_max', 'early_max', 'late_max'].filter((key) => key in metric);
+        for (const key of bounds)
+            if (!isNumber(metric[key]) || metric[key] < 0)
+                fail(file, `metrics.${name}.${key}`, `0 이상의 숫자여야 합니다(현재 ${JSON.stringify(metric[key])}).`);
+        const ordered = [
+            ['min', 'max'],
+            ['ideal_max', 'max'],
+            ['jam_max', 'early_max'],
+            ['early_max', 'late_max'],
+        ];
+        for (const [lower, upper] of ordered)
+            if (isNumber(metric[lower]) && isNumber(metric[upper]) && metric[lower] > metric[upper])
+                fail(file, `metrics.${name}`, `${lower}(${metric[lower]})가 ${upper}(${metric[upper]})보다 큽니다. 밴드 범위가 뒤집혔습니다.`);
+        if ('order' in metric) {
+            const order = metric.order;
+            if (!Array.isArray(order) || order.length < 2 || order.some((step) => typeof step !== 'string' || !step.trim()))
+                fail(file, `metrics.${name}.order`, '단계 이름이 2개 이상인 배열이어야 합니다.');
+            else if (new Set(order).size !== order.length)
+                fail(file, `metrics.${name}.order`, '단계 이름이 중복됐습니다.');
+        }
+        if (!bounds.length && !('order' in metric))
+            fail(file, `metrics.${name}`, '수치 경계(min/max 등)나 order 중 하나는 있어야 판정할 수 있습니다.');
+    }
+    const seeds = bands.simulation?.seeds;
+    if (!Number.isInteger(seeds) || seeds <= 0)
+        fail(file, 'simulation.seeds', `양의 정수여야 합니다(현재 ${JSON.stringify(seeds)}).`);
+}
+
+// PNG IHDR와 JPEG SOF에서 장변을 읽는다. 그 외 형식은 상한을 검증할 수 없어 실패로 본다.
+function imageLongEdge(buffer) {
+    if (buffer.length >= 24 && buffer.readUInt32BE(0) === 0x89504e47)
+        return Math.max(buffer.readUInt32BE(16), buffer.readUInt32BE(20));
+    if (buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xd8) {
+        let offset = 2;
+        while (offset + 9 < buffer.length) {
+            if (buffer[offset] !== 0xff) return null;
+            const marker = buffer[offset + 1];
+            const length = buffer.readUInt16BE(offset + 2);
+            if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc)
+                return Math.max(buffer.readUInt16BE(offset + 5), buffer.readUInt16BE(offset + 7));
+            offset += 2 + length;
+        }
+    }
+    return null;
+}
+
+function checkGolden(root, definedRuleIds) {
+    const file = 'quality/golden/manifest.json';
+    const manifest = readJson(root, file);
+    if (!isObject(manifest)) return fail(file, '(루트)', '객체여야 합니다.');
+    checkSchemaVersion(file, manifest);
+    const cap = isObject(manifest.cap) ? manifest.cap : {};
+    for (const [key, limit] of Object.entries(GOLDEN_CAP)) {
+        if (!isNumber(cap[key]) || cap[key] <= 0)
+            fail(file, `cap.${key}`, `양의 숫자여야 합니다(현재 ${JSON.stringify(cap[key])}).`);
+        else if (cap[key] > limit)
+            fail(file, `cap.${key}`, `QLT-009 상한 ${limit}을 넘습니다(현재 ${cap[key]}). 상한을 올리려면 규칙 변경이 먼저입니다.`);
+    }
+    if (!Array.isArray(manifest.items)) return fail(file, 'items', '배열이어야 합니다.');
+    if (isNumber(cap.max_items) && manifest.items.length > cap.max_items)
+        fail(file, 'items', `항목 ${manifest.items.length}개가 상한 ${cap.max_items}개를 넘습니다. 새 항목 전에 판별력이 낮은 항목을 빼세요(QLT-009).`);
+
+    const ids = new Set();
+    let totalBytes = 0;
+    for (const item of manifest.items) {
+        const label = isObject(item) && typeof item.id === 'string' ? item.id : '(id 없음)';
+        if (!isObject(item)) {
+            fail(file, label, '항목은 객체여야 합니다.');
+            continue;
+        }
+        if (!/^golden-\d{3}$/u.test(item.id ?? '')) fail(file, label, 'id는 golden-001 형식이어야 합니다.');
+        else if (ids.has(item.id)) fail(file, label, 'id가 중복됐습니다.');
+        ids.add(item.id);
+        for (const key of ['subject', 'reason'])
+            if (typeof item[key] !== 'string' || !item[key].trim())
+                fail(file, label, `${key}를 적어야 합니다. 판정 근거 없는 골든 항목은 쓸 수 없습니다.`);
+        if (!VERDICTS.includes(item.verdict))
+            fail(file, label, `verdict는 ${VERDICTS.join('|')} 중 하나여야 합니다(현재 ${JSON.stringify(item.verdict)}).`);
+        if (!Array.isArray(item.rule_ids) || !item.rule_ids.length)
+            fail(file, label, 'rule_ids가 하나 이상 있어야 합니다.');
+        else
+            for (const ruleId of item.rule_ids)
+                if (!definedRuleIds.has(ruleId))
+                    fail(file, label, `rule_ids의 ${JSON.stringify(ruleId)}가 rules/quality.md에 없습니다.`);
+        if (!CAPTURE_STATUSES.includes(item.capture_status))
+            fail(file, label, `capture_status는 ${CAPTURE_STATUSES.join('|')} 중 하나여야 합니다(현재 ${JSON.stringify(item.capture_status)}).`);
+        const captures = Array.isArray(item.captures) ? item.captures : null;
+        if (!captures) {
+            fail(file, label, 'captures 배열이 있어야 합니다(캡처가 없으면 빈 배열).');
+            continue;
+        }
+        if (isNumber(cap.max_captures_per_item) && captures.length > cap.max_captures_per_item)
+            fail(file, label, `캡처 ${captures.length}장이 항목당 상한 ${cap.max_captures_per_item}장(통과 1·탈락 1)을 넘습니다.`);
+        if (item.capture_status === 'missing' && captures.length)
+            fail(file, label, 'capture_status가 missing인데 captures가 비어 있지 않습니다. 없는 캡처를 있는 것처럼 기록하지 마세요(QLT-009).');
+        if (item.capture_status === 'present' && !captures.length)
+            fail(file, label, 'capture_status가 present인데 captures가 비었습니다.');
+        for (const capture of captures) {
+            const captureFile = typeof capture === 'string' ? capture : capture?.file;
+            if (typeof captureFile !== 'string' || !captureFile.trim()) {
+                fail(file, label, '캡처 항목은 파일 경로 문자열이거나 file 칸이 있는 객체여야 합니다.');
+                continue;
+            }
+            const abs = resolve(root, 'quality/golden', captureFile);
+            if (!abs.startsWith(join(root, 'quality', 'golden') + sep)) {
+                fail(file, label, `캡처 경로 ${captureFile}가 quality/golden 밖에 있습니다.`);
+                continue;
+            }
+            if (!existsSync(abs)) {
+                fail(file, label, `캡처 파일 ${captureFile}가 없습니다. 실물이 없으면 capture_status를 missing으로 두세요.`);
+                continue;
+            }
+            const size = statSync(abs).size;
+            totalBytes += size;
+            if (isNumber(cap.max_file_kb) && size > cap.max_file_kb * 1024)
+                fail(file, label, `캡처 ${captureFile}가 ${(size / 1024).toFixed(0)}KB로 파일당 상한 ${cap.max_file_kb}KB를 넘습니다.`);
+            const longEdge = imageLongEdge(readFileSync(abs));
+            if (longEdge === null)
+                fail(file, label, `캡처 ${captureFile}의 크기를 읽을 수 없습니다(PNG·JPEG만 허용). 장변 상한을 검증할 수 없는 파일은 넣지 마세요.`);
+            else if (isNumber(cap.max_long_edge_px) && longEdge > cap.max_long_edge_px)
+                fail(file, label, `캡처 ${captureFile} 장변 ${longEdge}px가 상한 ${cap.max_long_edge_px}px를 넘습니다.`);
+        }
+    }
+    if (isNumber(cap.max_total_mb) && totalBytes > cap.max_total_mb * 1024 * 1024)
+        fail(file, 'items', `캡처 전체 ${(totalBytes / 1024 / 1024).toFixed(1)}MB가 상한 ${cap.max_total_mb}MB를 넘습니다.`);
+    return ids;
+}
+
+function definedQltIds(root) {
+    const text = readText(root, 'rules/quality.md');
+    const ids = new Set([...text.matchAll(/^- \[(QLT-\d{3})\]/gmu)].map((match) => match[1]));
+    if (!ids.size) throw new Error('rules/quality.md에서 QLT 규칙 줄을 찾지 못했습니다.');
+    return ids;
+}
+
+function* qualityFiles(root, dir = join(root, 'quality')) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const abs = join(dir, entry.name);
+        if (entry.isDirectory()) yield* qualityFiles(root, abs);
+        else if (/\.(?:md|json)$/u.test(entry.name)) yield abs;
+    }
+}
+
+function checkQltReferences(root, definedRuleIds) {
+    for (const abs of qualityFiles(root)) {
+        const rel = relative(root, abs).split(sep).join('/');
+        const text = readFileSync(abs, 'utf8');
+        for (const match of text.matchAll(/\bQLT-\d{3}\b/gu))
+            if (!definedRuleIds.has(match[0]))
+                fail(rel, match[0], 'rules/quality.md에 없는 QLT ID를 참조합니다. 규칙을 지웠거나 ID를 잘못 적었습니다.');
+    }
+}
+
+function checkRubrics(root) {
+    for (const name of RUBRICS) {
+        const file = `quality/rubric/${name}`;
+        const text = readText(root, file);
+        if (!/^버전: \d+ \(\d{4}-\d{2}-\d{2}\)$/mu.test(text))
+            fail(file, '버전 표기', '"버전: N (YYYY-MM-DD)" 줄이 있어야 합니다. 루브릭을 바꾸면 버전을 올리고 판정 결과에 기록합니다.');
+    }
+}
+
+function tableRows(text, heading) {
+    const section = text.split(new RegExp(`^## ${heading}$`, 'mu'))[1];
+    if (section === undefined) return null;
+    return section
+        .split(/^## /mu)[0]
+        .split('\n')
+        .filter((line) => line.startsWith('|'))
+        .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
+        .filter((cells) => cells.length && !cells.every((cell) => /^-*$/u.test(cell)));
+}
+
+function checkFeedbackInbox(root, definedRuleIds, goldenIds) {
+    const file = 'quality/feedback-inbox.md';
+    const text = readText(root, file);
+    const pending = tableRows(text, '미변환');
+    const converted = tableRows(text, '변환 기록');
+    if (!pending) fail(file, '미변환', '"## 미변환" 절이 있어야 합니다.');
+    if (!converted) return fail(file, '변환 기록', '"## 변환 기록" 절이 있어야 합니다.');
+    const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/u.test(value);
+    for (const cells of (pending ?? []).slice(1)) {
+        if (cells.every((cell) => !cell)) continue;
+        if (!isDate(cells[0]) || !cells[1])
+            fail(file, '미변환', `날짜(YYYY-MM-DD)와 피드백 요지가 필요합니다: | ${cells.join(' | ')} |`);
+    }
+    for (const cells of converted.slice(1)) {
+        if (cells.every((cell) => !cell)) continue;
+        const [date, summary, targets] = cells;
+        if (!isDate(date ?? '') || !summary)
+            fail(file, '변환 기록', `날짜(YYYY-MM-DD)와 피드백 요지가 필요합니다: | ${cells.join(' | ')} |`);
+        if (!targets) {
+            fail(file, '변환 기록', `변환처 ID 칸이 비었습니다(QLT-005): | ${cells.join(' | ')} |`);
+            continue;
+        }
+        for (const target of targets.split(',').map((token) => token.trim()).filter(Boolean)) {
+            if (/^QLT-\d{3}$/u.test(target)) {
+                if (!definedRuleIds.has(target)) fail(file, '변환 기록', `변환처 ${target}가 rules/quality.md에 없습니다.`);
+            } else if (/^golden-\d{3}$/u.test(target)) {
+                if (!goldenIds.has(target)) fail(file, '변환 기록', `변환처 ${target}가 golden manifest에 없습니다.`);
+            } else if (!/^[A-Z]+-\d+$/u.test(target)) {
+                fail(file, '변환 기록', `변환처 "${target}" 형식이 ID가 아닙니다(QLT-001, golden-001 같은 ID를 적으세요).`);
+            }
+        }
+    }
+}
+
+function main() {
+    let root;
+    try {
+        root = parseArgs(process.argv.slice(2));
+        const definedRuleIds = definedQltIds(root);
+        checkBands(root);
+        const goldenIds = checkGolden(root, definedRuleIds) ?? new Set();
+        checkQltReferences(root, definedRuleIds);
+        checkRubrics(root);
+        checkFeedbackInbox(root, definedRuleIds, goldenIds);
+    } catch (error) {
+        console.error(`quality-check 실행 오류: ${error.message}`);
+        process.exitCode = 2;
+        return;
+    }
+    if (failures.length) {
+        for (const { file, item, reason } of failures) console.error(`${file} [${item}] ${reason}`);
+        console.error(`quality-check 실패: ${failures.length}건. 자산 정합을 고친 뒤 다시 실행하세요.`);
+        process.exitCode = 1;
+        return;
+    }
+    console.log('quality-check 통과: bands·golden manifest·rubric·feedback-inbox·QLT 참조 정합 (별도 명령, 머지 게이트 아님)');
+}
+
+main();
