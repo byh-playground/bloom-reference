@@ -12,7 +12,7 @@
 - [소유](#소유)
 <!-- bloom-toc:end -->
 
-퀄리티 자산의 집과 소유, 변경 등급을 정한다. 규칙 원본은 [rules/quality.md](../rules/quality.md)이며, 이 디렉토리는 수치·루브릭·골든셋·양식·결정·인박스를 둔다.
+퀄리티 자산의 집과 소유, 변경 등급을 정한다. 모든 퀄리티의 근간은 [QLT-010 세계관의 확장](../rules/quality.md#expansion)이다. 규칙 원본은 [rules/quality.md](../rules/quality.md)이며, 이 디렉토리는 수치·루브릭·골든셋·양식·결정·인박스를 둔다.
 
 ## 하이브리드 배치
 
