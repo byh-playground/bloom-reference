@@ -1,15 +1,20 @@
-import { PostProcess2D, VectorContext, WebGLDevice, resolvePostProcessPreset } from '@gamekit/rendering';
+import { bindShowcasePause } from '@gamekit/community';
+import { JuiceActor } from '@gamekit/juice';
+import { VectorContext, WebGLDevice } from '@gamekit/rendering';
 import { VERSION } from './version.js';
+import { createVisualFloor } from './visual-floor.js';
 
 // The community entry module. It is evaluated only when the hall activates
 // a game action, when the showcase demo document loads, or standalone.
 // The demo (?showcaseDemo=1, also #/showcase for the catalog address) is an
 // isolated scene: it never opens saves, matchmaking or the main session.
 //
-// Visual floor: the scene renders into a linear target and PostProcess2D
-// resolves it with the med quality preset (HDR + bloom + filmic + vignette,
-// DPR capped at 2; low fallback on devices without HDR targets). Scene
-// colors below are linear values, not sRGB picks — the resolve encodes to
+// Visual floor: the scene below is the replaceable part. The wiring in
+// visual-floor.js (med preset post-processing, particles, blob shadow,
+// display-only camera feel) and the per-actor JuiceActor here are the
+// defaults a new game starts with: landing squash and dust, tap hitstop,
+// flash, sparks, shake and zoom punch are on before any game code exists.
+// Scene colors are linear values, not sRGB picks — the resolve encodes to
 // sRGB, so a saturated look needs darker linear numbers than intuition says.
 export async function startGame(connection) {
     const demo = new URLSearchParams(location.search).get('showcaseDemo') === '1' || location.hash === '#/showcase';
@@ -25,46 +30,59 @@ export async function startGame(connection) {
 
     const device = new WebGLDevice(canvas, { alpha: false, antialias: false, depth: false, stencil: false });
     const context = new VectorContext(device);
-    let preset = null;
-    let post = null;
-    let width = 0;
-    let height = 0;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const floor = createVisualFloor(device, { tier: 'med', reducedMotion });
     function resize() {
         const cssWidth = Math.max(1, Math.floor(app.clientWidth));
         const cssHeight = Math.max(1, Math.floor(app.clientHeight));
-        preset = resolvePostProcessPreset(device, {
-            tier: 'med',
-            width: cssWidth,
-            height: cssHeight,
-            devicePixelRatio: window.devicePixelRatio || 1,
-        });
-        width = Math.round(cssWidth * preset.dpr);
-        height = Math.round(cssHeight * preset.dpr);
-        if (canvas.width === width && canvas.height === height && post) return;
-        canvas.width = width;
-        canvas.height = height;
-        post?.dispose();
-        post = new PostProcess2D(device, { width, height, hdr: preset.hdr, bloomScale: preset.bloomScale });
+        const { width, height } = floor.resize(cssWidth, cssHeight, window.devicePixelRatio || 1);
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
     }
     resize();
     addEventListener('resize', resize);
 
-    // Tapping or clicking briefly raises chromatic aberration, the same
-    // per-hit parameter a real game drives from its hit feedback.
+    // The bouncing box is the template actor: it owns its JuiceActor, so
+    // landing squash and tap hitstop freeze only this object.
+    const boxJuice = new JuiceActor({ breathing: 0.02 });
+    const boxPose = { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, phase: 0 };
+    const boxOut = {};
     let hit = 0;
+    let boxCenterX = 0;
+    let boxCenterY = 0;
+    // Tapping or clicking is the template hit: object-local hitstop and
+    // flash, sparks inside the linear target (so they bloom), display-only
+    // shake and zoom punch, and a brief chromatic aberration raise.
     canvas.addEventListener('pointerdown', () => {
         hit = 1;
+        boxJuice.triggerHit({ hitstopMs: 90, flashMs: 120, squash: 0.3 });
+        floor.particles.spawn('hitSpark', boxCenterX, boxCenterY, {
+            size: [2.5 * floor.preset.dpr, 4 * floor.preset.dpr],
+        });
+        floor.feel.addTrauma(0.45);
+        floor.feel.punch(0.05);
     });
 
-    const started = performance.now();
+    let elapsedMs = 0;
+    let last = performance.now();
+    let bounceCycle = 0;
     let firstFrame = true;
+    let paused = false;
+    let raf = 0;
     function frame(now) {
-        requestAnimationFrame(frame);
-        if (!post || device.state !== 'ready') return;
-        const t = (now - started) / 1000;
+        if (paused) return;
+        raf = requestAnimationFrame(frame);
+        const dtMs = Math.max(0, Math.min(50, now - last));
+        last = now;
+        elapsedMs += dtMs;
+        if (device.state !== 'ready') return;
+        const { width, height } = floor;
+        const t = elapsedMs / 1000;
         if (!context.beginFrame({ width, height, clearColor: [0, 0, 0, 1] })) return;
-        device.bindRenderTarget(post.target);
-        device.clear({ color: [0.08, 0.18, 0.35, 1] });
+        const transform = floor.beginScene(dtMs, [0.08, 0.18, 0.35, 1]);
+        context.setTransform(...transform);
         const groundY = height * 0.68;
         context.fillStyle = [0.05, 0.25, 0.08, 1];
         context.fillRect(0, groundY, width, height - groundY);
@@ -78,13 +96,46 @@ export async function startGame(connection) {
             Math.PI * 2,
         );
         context.fill();
-        context.fillStyle = [0.5, 0.08, 0.08, 1];
-        const box = Math.min(width, height) * 0.16;
-        context.fillRect(width * 0.18, groundY - box - Math.abs(Math.sin(t * 2.2)) * height * 0.06, box, box);
         context.flush('scene');
-        device.unbindRenderTarget(post.target);
-        hit = Math.max(0, hit - 0.06);
-        post.resolve({ ...preset, chromaticAberration: hit * 8 });
+
+        const box = Math.min(width, height) * 0.16;
+        const bounce = Math.abs(Math.sin(t * 2.2)) * height * 0.06;
+        boxCenterX = width * 0.18 + box / 2;
+        boxCenterY = groundY - bounce - box / 2;
+        // Landing: the bounce cycle rolls over at ground contact. Squash
+        // and dust fire once per landing, not per frame.
+        const cycle = Math.floor((t * 2.2) / Math.PI);
+        if (cycle !== bounceCycle) {
+            bounceCycle = cycle;
+            boxJuice.triggerSquash(0.35);
+            floor.particles.spawn('landingDust', boxCenterX, groundY, {
+                size: [7 * floor.preset.dpr, 14 * floor.preset.dpr],
+                sizeEnd: [16 * floor.preset.dpr, 26 * floor.preset.dpr],
+            });
+        }
+        // Contact shadow in the floor pass: ground first, shadow, then actor.
+        floor.shadows.begin();
+        floor.shadows.addActor({ x: boxCenterX, y: groundY, height: bounce, radius: box * 0.55 });
+        floor.drawShadows();
+
+        boxPose.x = boxCenterX;
+        boxPose.y = groundY - bounce;
+        boxPose.phase = t;
+        boxJuice.update(dtMs, boxPose, boxOut);
+        context.save();
+        context.translate(boxOut.x, boxOut.y);
+        context.rotate(boxOut.rotation);
+        context.scale(boxOut.scaleX, boxOut.scaleY);
+        context.whiteFlash = boxJuice.whiteFlash;
+        context.fillStyle = [0.5, 0.08, 0.08, 1];
+        context.fillRect(-box / 2, -box, box, box);
+        context.restore();
+        context.flush('scene');
+        context.resetTransform();
+
+        floor.drawParticles();
+        hit = Math.max(0, hit - dtMs / 280);
+        floor.endScene({ chromaticAberration: hit * 8 });
         context.endFrame();
         if (firstFrame) {
             firstFrame = false;
@@ -95,7 +146,22 @@ export async function startGame(connection) {
             }
         }
     }
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
+    // A preloaded showcase demo behind a closed panel must not keep
+    // rendering. The host signals pause/resume; outside a showcase the
+    // flag is never set, so binding is harmless on a direct visit.
+    bindShowcasePause({
+        pause() {
+            paused = true;
+            cancelAnimationFrame(raf);
+        },
+        resume() {
+            if (!paused) return;
+            paused = false;
+            last = performance.now();
+            raf = requestAnimationFrame(frame);
+        },
+    });
     if (!demo) {
         // TODO(신규 게임): 본편 시작은 이 지점부터 한다. 준비 단계에서 저장·매칭을 시작하지 않는다.
         connection?.ready();

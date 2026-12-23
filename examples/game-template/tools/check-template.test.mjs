@@ -138,11 +138,38 @@ case_('importmap GameKit 버전 불일치', (d) => edit(d, 'index.html', 'bloom-
 case_(
     '시각 저점 프리셋 연동 제거',
     (d) => {
-        const file = join(d, 'src/main.js');
-        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('resolvePostProcessPreset', 'resolvePresetRemoved'));
+        const file = join(d, 'src/visual-floor.js');
+        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('resolveVisualFloorPreset', 'resolvePresetRemoved'));
     },
     false,
 );
+case_('시각 저점 연동 파일 누락', (d) => rmSync(join(d, 'src/visual-floor.js')), false);
+case_(
+    '파티클 연동 제거',
+    (d) => {
+        const file = join(d, 'src/visual-floor.js');
+        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('ParticleSystem', 'RemovedSystem'));
+    },
+    false,
+);
+case_(
+    '착지 스쿼시 연동 제거',
+    (d) => {
+        const file = join(d, 'src/main.js');
+        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('triggerSquash', 'removedSquash'));
+    },
+    false,
+);
+case_(
+    '쇼케이스 일시정지 연동 제거',
+    (d) => {
+        const file = join(d, 'src/main.js');
+        writeFileSync(file, readFileSync(file, 'utf8').replaceAll('bindShowcasePause', 'removedPause'));
+    },
+    false,
+);
+case_('importmap 모듈 누락(juice)', (d) => edit(d, 'index.html', '/juice.js"', '/juice-removed.js"'), false);
+case_('시각 저점 기본 티어 변경', (d) => edit(d, 'src/main.js', "tier: 'med'", "tier: 'low'"), false);
 case_('정상 게시 폴더', () => {}, true, true);
 case_('게시 폴더 로더 릴리스 표시 누락', (d) => edit(d, 'index.html', 'bloom-gamekit-release', 'removed'), false, true);
 case_('게시 폴더 gamekit-release.json 누락', (d) => rmSync(join(d, 'gamekit-release.json')), false, true);

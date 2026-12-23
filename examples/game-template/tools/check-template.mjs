@@ -99,15 +99,47 @@ if (!staged) {
     else if (!main.includes('dataset.showcaseReady')) {
         fail('시연 문서의 data-showcase-ready 플래그 설정 누락');
     }
-    // 시각 저점: 새 게임은 후처리 프리셋이 켜진 상태로 시작한다. 프리셋 연동을
-    // 지우거나 importmap 버전이 gamekit.json과 갈라지면 실패한다.
-    if (main !== null && (!main.includes('resolvePostProcessPreset') || !main.includes('PostProcess2D'))) {
-        fail('시각 저점 프리셋 연동 누락 (resolvePostProcessPreset + PostProcess2D)');
+    // 시각 저점: 새 게임은 후처리 med 프리셋·juice·particles·camera-feel·
+    // blob shadow가 켜진 상태로 시작한다. 연동 원본은 src/visual-floor.js이며
+    // 장면(main.js)을 교체해도 연동은 남아야 한다. 연동 코드를 지우거나
+    // importmap 모듈 버전이 gamekit.json과 갈라지면 실패한다.
+    const visualFloor = read('src/visual-floor.js');
+    checkPlaceholders('src/visual-floor.js', visualFloor);
+    if (visualFloor === null) fail('src/visual-floor.js 누락 (시각 저점 연동 원본)');
+    else {
+        for (const token of [
+            'resolveVisualFloorPreset',
+            'PostProcess2D',
+            'ParticleSystem',
+            'BlobShadowBatch',
+            'CameraFeel',
+            'displayTransformInto',
+            'displayScreenViewInto',
+        ]) {
+            if (!visualFloor.includes(token)) fail(`시각 저점 연동 누락: visual-floor.js에 ${token} 없음`);
+        }
+    }
+    if (main !== null) {
+        for (const token of [
+            'createVisualFloor',
+            'JuiceActor',
+            'triggerHit',
+            'triggerSquash',
+            'landingDust',
+            'hitSpark',
+            'addTrauma',
+            'bindShowcasePause',
+        ]) {
+            if (!main.includes(token)) fail(`시각 저점 연동 누락: main.js에 ${token} 없음`);
+        }
+        if (!/tier:\s*'med'/.test(main)) fail("시각 저점 기본 티어가 med가 아님 (tier: 'med')");
     }
     if (html !== null && gamekitVersion) {
-        const expected = `https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@${gamekitVersion}/rendering.js`;
-        if (!html.includes(`"@gamekit/rendering": "${expected}"`)) {
-            fail(`index.html importmap @gamekit/rendering이 gamekit.json 버전과 다름 (기대: ${expected})`);
+        for (const moduleName of ['blob-shadow', 'camera-feel', 'community', 'juice', 'particles', 'rendering']) {
+            const expected = `https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@${gamekitVersion}/${moduleName}.js`;
+            if (!html.includes(`"@gamekit/${moduleName}": "${expected}"`)) {
+                fail(`index.html importmap @gamekit/${moduleName}이 gamekit.json 버전과 다름 (기대: ${expected})`);
+            }
         }
     }
     if (html !== null) {

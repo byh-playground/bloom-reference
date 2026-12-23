@@ -6,7 +6,7 @@
 
 1. 이 폴더 전체를 새 게임 저장소 루트에 복사한다(`.github/workflows/`의 pages·release-tags·bloom-game-manifest, `tools/` 포함). 태그 발행은 공통 워크플로를 불변 커밋으로 참조하고, `bloom-game.json`은 전시 스키마로 검증된다.
 2. placeholder identity를 전부 실제 정체성으로 바꾼다: `bloom-game.json`의 `id`·제목·설명·`showcase` 주소, `package.json`의 `name`(`bloom-<id>`), `community/hd.json`의 `id`·`name`, `index.html` 제목, `src/entry.js` 쇼케이스 제목·팁, `src/main.js` 표시 이름. 하나라도 placeholder가 남으면 검사가 실패한다. 쇼케이스 주소는 `https://byh-playground.github.io/bloom-<id>/#/showcase` 형식이어야 한다.
-3. `src/main.js`의 TODO 자리에 본편을 구현한다. 시연 분기(`?showcaseDemo=1`, `#/showcase`)는 시연 전용으로 유지하고 저장·매칭·본편 진행을 시작하지 않으며, 첫 실제 화면이 재생될 때 `data-showcase-ready="1"`을 세운다.
+3. `src/main.js`의 TODO 자리에 본편을 구현한다. 장면은 교체하되 `src/visual-floor.js` 연동은 그대로 둔다. 시연 분기(`?showcaseDemo=1`, `#/showcase`)는 시연 전용으로 유지하고 저장·매칭·본편 진행을 시작하지 않으며, 첫 실제 화면이 재생될 때 `data-showcase-ready="1"`을 세운다.
 4. 제품 버전을 올릴 때는 `package.json`, `src/version.js`, `index.html` 배지 세 곳을 함께 바꾼다. 하나라도 어긋나면 검사가 실패한다.
 5. 정적 검사는 [코드 포맷팅·정적 검사 템플릿](../code-quality/README.md)을 함께 적용한다.
 
@@ -18,7 +18,7 @@
 - **PR 검증**: `pull_request`에서도 같은 stage·verify를 돌려 게시 전에 산출물을 검증한다.
 - **버전 상시 표시**: `index.html` 배지(`data-bloom-version`)가 항상 보이고 세 버전 원본이 일치해야 한다.
 - **쇼케이스 필수**: `bloom-game.json`의 `showcase` 주소와 진입점의 쇼케이스 분기가 없으면 검사가 실패한다.
-- **시각 저점 기본 연동**: `src/main.js`는 선형 타깃에 장면을 그리고 GameKit `resolvePostProcessPreset`의 med 프리셋(HDR+블룸+filmic+비네팅, DPR 상한 2, HDR 미지원 기기는 low 폴백)으로 resolve하는 상태로 시작한다. `@gamekit/rendering` importmap은 `gamekit.json`과 같은 버전 태그여야 하며, 프리셋 연동을 지우면 검사가 실패한다. 장면 색은 선형 값으로 고른다(sRGB 감각으로 고르면 물이 빠진다). 탭하면 색수차가 잠깐 오르는 피격 파라미터 예시가 들어 있다.
+- **시각 저점 기본 연동**: 연동 원본은 `src/visual-floor.js`이며 복사해서 그대로 쓴다. 선형 타깃에 장면을 그리고 GameKit `resolveVisualFloorPreset`의 med 프리셋(HDR+블룸+filmic+비네팅, DPR 상한 2, HDR 미지원 기기는 low 폴백)으로 resolve하며, 같은 프리셋 예산으로 particles(착지 먼지·히트 스파크, 선형 타깃 안에서 그려 블룸을 받는다)와 blob shadow(접지 그림자)가 켜져 있고, camera-feel 쉐이크·줌 펀치는 표시 전용 합성이라 탭 판정 좌표를 흔들지 않는다. 액터별 `JuiceActor`(착지 스쿼시, 탭 히트 시 객체 단위 히트스톱+플래시)는 게임이 소유한다. 종이 질감(`paperTexture`)은 선택 옵션이라 기본 0이다. importmap의 `@gamekit/*` 모듈은 전부 `gamekit.json`과 같은 버전 태그여야 하며, 연동 코드를 지우거나 기본 티어를 바꾸면 검사가 실패한다. 장면 색은 선형 값으로 고른다(sRGB 감각으로 고르면 물이 빠진다). 쇼케이스 시연은 패널이 닫히면 `bindShowcasePause`로 루프를 멈추는 상태로 시작한다.
 - **게시 산출물 검사**: stage 뒤 `check-template.mjs --staged _site`가 `gamekit-release.json`, `gamekit-app/` 청크, 로더 릴리스 표시를 확인한다.
 
 ## 검사 실행
