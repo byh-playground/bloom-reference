@@ -1,0 +1,14 @@
+{
+  "bands_schema_version": 1,
+  "default_grade": "standard",
+  "exceptions": [],
+  "game": "bloom-new-game",
+  "reference_commit": "aba16a7",
+  "rule_refs": [
+    "QLT-001",
+    "QLT-002"
+  ],
+  "schema_version": 1,
+  "template_reference_commit": "aba16a7",
+  "updated_at": "2026-12-23"
+}

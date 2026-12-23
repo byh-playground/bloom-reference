@@ -3,7 +3,8 @@
 //   node tools/quality-check.mjs [--root <레포 루트>]
 //
 // 검사 대상: quality/bands.json, quality/golden/manifest.json(+캡처 실물),
-// quality/rubric 3종, quality/feedback-inbox.md, quality 자산 안의 QLT ID 참조.
+// quality/rubric 3종, quality/feedback-inbox.md, quality/templates/quality-stamp.json
+// 예시 스키마, quality 자산 안의 QLT ID 참조.
 // 규칙 원본은 rules/quality.md(QLT-001~012)다.
 //
 // 이 검사는 자산 자체의 스키마·상한·참조 정합만 본다. 봇 밴드(G2)·시각
@@ -12,6 +13,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateStamp } from './quality-stamp.mjs';
 
 const SUPPORTED_SCHEMA = 1;
 // QLT-009 캡처 상한. manifest의 cap이 이 값을 넘으면 규칙 위반이다.
@@ -279,6 +281,13 @@ function checkFeedbackInbox(root, definedRuleIds, goldenIds) {
     }
 }
 
+// 게임 레포 스탬프 예시가 스키마와 어긋나면 복사한 게임이 전부 깨진 스탬프로 시작한다.
+function checkStampTemplate(root) {
+    const file = 'quality/templates/quality-stamp.json';
+    const stamp = readJson(root, file);
+    for (const problem of validateStamp(stamp)) fail(file, '스키마', problem);
+}
+
 function main() {
     let root;
     try {
@@ -289,6 +298,7 @@ function main() {
         checkQltReferences(root, definedRuleIds);
         checkRubrics(root);
         checkFeedbackInbox(root, definedRuleIds, goldenIds);
+        checkStampTemplate(root);
     } catch (error) {
         console.error(`quality-check 실행 오류: ${error.message}`);
         process.exitCode = 2;
@@ -300,7 +310,7 @@ function main() {
         process.exitCode = 1;
         return;
     }
-    console.log('quality-check 통과: bands·golden manifest·rubric·feedback-inbox·QLT 참조 정합 (별도 명령, 머지 게이트 아님)');
+    console.log('quality-check 통과: bands·golden manifest·rubric·feedback-inbox·스탬프 예시·QLT 참조 정합 (별도 명령, 머지 게이트 아님)');
 }
 
 main();
