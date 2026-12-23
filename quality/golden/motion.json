@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "motion-001",
+      "pair_id": "stoneheart-first-play",
+      "subject": "돌의 심장 첫 플레이",
+      "build": "75e949b84d64963cf63820a05631307a4a366826432ff94c36541d9473d3ef22",
+      "verdict": "reject",
+      "basis": "2026-12-23 사용자 직접 플레이: 정지 화면에는 잘 안 보이지만 실제로는 물리 품질이 부족함.",
+      "evidence_status": "missing",
+      "missing_reason": "정지 화면은 있지만 거절 당시 실행의 동기화된 영상과 입력 기록이 없다. 이후 재현 자료는 다른 실행이다."
+    }
+  ]
+}

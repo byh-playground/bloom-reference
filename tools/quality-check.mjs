@@ -3,9 +3,9 @@
 //   node tools/quality-check.mjs [--root <레포 루트>]
 //
 // 검사 대상: quality/bands.json, quality/golden/manifest.json(+캡처 실물),
-// quality/rubric 3종, quality/feedback-inbox.md, quality/templates/quality-stamp.json 예시와
+// quality/rubric 4종, quality/feedback-inbox.md, quality/templates/quality-stamp.json 예시와
 // examples/game-template/quality-stamp.json 실물 스키마, quality 자산 안의 QLT ID 참조.
-// 규칙 원본은 rules/quality.md(QLT-001~012)다.
+// 규칙 원본은 rules/quality.md(QLT-001~013)다.
 //
 // 이 검사는 자산 자체의 스키마·상한·참조 정합만 본다. 봇 밴드(G2)·시각
 // 루브릭(G3) 판정은 PM-014에 따라 PR 머지 게이트가 아니며, 이 명령도
@@ -18,7 +18,7 @@ import { validateStamp } from './quality-stamp.mjs';
 const SUPPORTED_SCHEMA = 1;
 // QLT-009 캡처 상한. manifest의 cap이 이 값을 넘으면 규칙 위반이다.
 const GOLDEN_CAP = { max_items: 50, max_captures_per_item: 2, max_long_edge_px: 1280, max_file_kb: 300, max_total_mb: 30 };
-const RUBRICS = ['visual.md', 'fun.md', 'expansion.md'];
+const RUBRICS = ['visual.md', 'fun.md', 'expansion.md', 'motion.md'];
 const CAPTURE_STATUSES = ['missing', 'present'];
 const VERDICTS = ['pass', 'reject'];
 const CAPTURE_ROLES = ['pass', 'reject', 'improved-below-bar'];
@@ -210,6 +210,59 @@ function checkGolden(root, definedRuleIds) {
     return ids;
 }
 
+// 이 검사는 인덱스의 정합만 확인한다. 실제 재생·동기화·관측 증명은 G1/G3 책임이다.
+function checkMotionGoldens(root) {
+    const file = 'quality/golden/motion.json';
+    const data = readJson(root, file);
+    checkSchemaVersion(file, data);
+    if (!Array.isArray(data?.items)) return fail(file, 'items', '배열이어야 합니다.');
+    const ids = new Set();
+    const present = (value) => typeof value === 'string' && value.trim().length > 0;
+    if (data.items.length > GOLDEN_CAP.max_items) fail(file, 'items', '동작 골든은 50개 이하입니다.');
+    const pairRoles = new Set();
+    const link = (value) => URL.canParse(value) && new URL(value).protocol === 'https:';
+    for (const item of data.items) {
+        const id = item?.id;
+        if (!/^motion-[0-9]{3}$/u.test(id) || ids.has(id)) fail(file, id, '동작 골든 ID가 없거나 중복입니다.');
+        ids.add(id);
+        if (!isObject(item)) { fail(file, id, '객체여야 합니다.'); continue; }
+        const role = JSON.stringify([item.pair_id, item.verdict]);
+        if (!present(item.pair_id) || pairRoles.has(role)) fail(file, id, '한 비교 쌍에는 통과·거절 각 1개만 둡니다.');
+        pairRoles.add(role);
+        if (!['pass', 'reject'].includes(item.verdict) || ![item.subject, item.build, item.basis].every(present))
+            fail(file, id, '사용자 판정·근거·게임·빌드가 필요합니다.');
+        if (item.evidence_status === 'missing') {
+            if (item.verdict === 'pass' || !present(item.missing_reason) || item.evidence !== undefined)
+                fail(file, id, '없는 증거는 통과 표본이 될 수 없습니다. 누락 사유만 적으세요.');
+            continue;
+        }
+        const ev = item.evidence;
+        if (item.evidence_status !== 'present' || !isObject(ev)) { fail(file, id, '동작 증거가 없습니다.'); continue; }
+        if (![ev.video_url, ev.trace_url].every(link) || ev.video_url === ev.trace_url)
+            fail(file, id, '고정된 실제 영상과 별개의 입력 추적 HTTPS 링크가 모두 필요합니다.');
+        if (![ev.run_id, ev.scenario, ev.seed_or_reason, ev.runtime, ev.device, ev.viewport_dpr, ev.input_type].every(present))
+            fail(file, id, '재생 환경과 같은 실행을 식별하는 필드가 필요합니다.');
+        if (!isNumber(ev.duration_s) || ev.duration_s < 5 || ev.duration_s > 10 || !Number.isInteger(ev.captured_frames) ||
+            ev.captured_frames < 2 || ![ev.sim_tps, ev.encoded_fps].every((v) => isNumber(v) && v > 0))
+            fail(file, id, '5–10초 원속도 기록, 실제 프레임 수, TPS와 인코딩 FPS를 확인하세요.');
+        // 인코더가 복제하기 전 녹화 원본의 샘플 시각이다. 게임 렌더 시각은 동기 trace에서 별도로 읽는다.
+        const offsets = ev.capture_offsets_ms;
+        const end = ev.duration_s * 1000;
+        if (!Array.isArray(offsets) || offsets.length !== ev.captured_frames || offsets.length < 2 ||
+            offsets.length > 10000 || offsets[0] !== 0 || !offsets.every((ms, i) =>
+                isNumber(ms) && ms >= 0 && ms < end && (i === 0 || ms > offsets[i - 1]))) {
+            fail(file, id, '원본 캡처 시각은 0부터 시작하는 단조 증가 ms 배열이며 실제 프레임 수와 일치해야 합니다.');
+            continue;
+        }
+        if (ev.encoded_fps > 1000 || ev.sim_tps > 1000 || offsets.length / ev.duration_s > 1000)
+            fail(file, id, '시간 단위나 비현실적인 증거 프레임률을 확인하세요(검수 형식 최대 1000Hz).');
+        const gaps = offsets.map((ms, i) => (offsets[i + 1] ?? end) - ms);
+        const usable = offsets.length / ev.duration_s >= 30 && ev.encoded_fps >= 30 && Math.max(...gaps) <= 100;
+        if (!usable && (item.verdict === 'pass' || !['game', 'capture', 'unknown'].includes(ev.limitation)))
+            fail(file, id, '캡처 30샘플/s·인코딩 30fps 및 긴 샘플 공백 없는 원본이 아니면 통과할 수 없습니다. 거절은 원인 구분을 기록하세요.');
+    }
+}
+
 function definedQltIds(root) {
     const text = readText(root, 'rules/quality.md');
     const ids = new Set([...text.matchAll(/^- \[(QLT-\d{3})\]/gmu)].map((match) => match[1]));
@@ -308,6 +361,7 @@ function main() {
         const goldenIds = checkGolden(root, definedRuleIds) ?? new Set();
         checkQltReferences(root, definedRuleIds);
         checkRubrics(root);
+        checkMotionGoldens(root);
         checkFeedbackInbox(root, definedRuleIds, goldenIds);
         checkStampTemplate(root);
     } catch (error) {
