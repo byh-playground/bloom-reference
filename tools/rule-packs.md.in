@@ -127,14 +127,14 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE DEV-030}}
 {{RULE DEV-031}}
 
-## pack: quality-visual | 퀄리티·시각 | 톤 통일·시안 선행·모바일 터치 실측·골든셋. 아트 방향·캐릭터·연출 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+## pack: quality-visual | 퀄리티·시각 | 톤 통일·시안 선행·모바일 터치 실측·골든셋. 아트 방향·캐릭터·연출 작업에서 읽는다. 적용 등급은 QLT-001, 근간은 QLT-010(세계관의 확장)을 따른다.
 
 {{RULE QLT-006}}
 {{RULE QLT-007}}
 {{RULE QLT-008}}
 {{RULE QLT-009}}
 
-## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치 작업에서 읽는다.
+## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치 작업에서 읽는다. 근간은 QLT-010(세계관의 확장)이다.
 
 {{RULE QLT-001}}
 {{RULE QLT-002}}
@@ -142,7 +142,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE QLT-004}}
 {{RULE QLT-005}}
 
-## pack: quality-expansion | 퀄리티·확장 | 시각적 확장·확장 사다리·캡처 정렬. 콘텐츠 확장·새 지역·해금 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
+## pack: quality-expansion | 퀄리티·확장 | 세계관의 확장·확장 사다리·캡처 정렬. 콘텐츠 확장·새 지역·해금 작업에서 읽는다. 적용 등급은 QLT-001을 따른다.
 
 {{RULE QLT-010}}
 {{RULE QLT-011}}
