@@ -5,7 +5,7 @@
 //     [--latest-reference <커밋>] [--max-inbox-age-days 14] [--json]
 //     <quality-stamp.json 경로...>
 //
-// 검사: GameKit 핀 낡음(스탬프 옆 gamekit.json의 version), 규칙 ID 참조 깨짐,
+// 검사: GameKit 핀 낡음(스탬프 옆 gamekit.json, 없으면 gamekit.lock.json의 version),
 // 미변환 피드백 인박스 항목 수와 나이, 예외 만료, bands 스키마 버전 불일치,
 // 기준 레퍼런스 커밋 낡음(--latest-reference를 준 경우).
 // 별도 명령·마일스톤 게이트이며 PR 머지 게이트가 아니다(QLT-002, PM-014).
@@ -83,14 +83,17 @@ function checkStamp(path, options, context, findings) {
     for (const problem of validateStamp(stamp)) add('stamp-schema', problem);
     if (typeof stamp !== 'object' || stamp === null) return;
 
-    // GameKit 핀: 스탬프에 복제하지 않고 옆의 gamekit.json 단일 참조를 읽는다(PM-015).
-    const pinPath = join(dirname(path), 'gamekit.json');
-    if (!existsSync(pinPath)) add('gamekit-pin-missing', `스탬프 옆에 gamekit.json이 없습니다: ${pinPath}`);
+    // GameKit 핀: 스탬프에 복제하지 않고 옆의 단일 참조를 읽는다(PM-015).
+    // 템플릿 계열은 gamekit.json, vendor+lock 계열(곡갱이 등)은
+    // gamekit.lock.json이 그 참조다. 둘 다 없으면 핀을 확인할 수 없다.
+    const pinName = ['gamekit.json', 'gamekit.lock.json'].find((name) => existsSync(join(dirname(path), name)));
+    if (!pinName)
+        add('gamekit-pin-missing', `스탬프 옆에 gamekit.json이나 gamekit.lock.json이 없습니다: ${dirname(path)}`);
     else {
-        const version = readJson(pinPath, 'gamekit.json')?.version;
-        if (typeof version !== 'string' || !version.trim()) add('gamekit-pin-missing', 'gamekit.json에 version이 없습니다.');
+        const version = readJson(join(dirname(path), pinName), pinName)?.version;
+        if (typeof version !== 'string' || !version.trim()) add('gamekit-pin-missing', `${pinName}에 version이 없습니다.`);
         else if (compareVersion(version, options.latestGamekit) < 0)
-            add('gamekit-pin-stale', `GameKit 핀 ${version}이 최신 ${options.latestGamekit}보다 낡았습니다.`);
+            add('gamekit-pin-stale', `GameKit 핀 ${version}(${pinName})이 최신 ${options.latestGamekit}보다 낡았습니다.`);
     }
 
     if (options.latestReference && typeof stamp.reference_commit === 'string'
@@ -107,10 +110,18 @@ function checkStamp(path, options, context, findings) {
         if (typeof id === 'string' && !context.ruleIds.has(id))
             add('broken-rule-ref', `규칙 ID ${id}가 레퍼런스 규칙에 없습니다. 지워졌거나 잘못 적었습니다.`);
 
+    // 활성 예외도 드리프트다. 부채를 예외로 기록해 두고 리포트에서
+    // 안 보이면, 걸려야 할 게임이 통과한 것처럼 보인다.
     if (Array.isArray(stamp.exceptions))
-        for (const exception of stamp.exceptions)
+        for (const exception of stamp.exceptions) {
             if (exception?.expires_at && exception.expires_at < options.today)
                 add('exception-expired', `예외 ${exception.rule_id}가 ${exception.expires_at}에 만료됐습니다. 재허용받거나 예외를 제거하세요.`);
+            else
+                add(
+                    'exception-active',
+                    `예외 ${exception?.rule_id} 활성: ${exception?.reason ?? ''} (만료 ${exception?.expires_at ?? exception?.review_condition ?? '미정'})`,
+                );
+        }
 }
 
 function checkInbox(options, findings) {

@@ -68,6 +68,19 @@ test('stale gamekit pin is drift', () => {
     assert.match(output, /gamekit-pin-stale/u);
 });
 
+test('vendor lock pin is read when gamekit.json is absent', () => {
+    const stale = run((files) => {
+        delete files['game-a/gamekit.json'];
+        files['game-a/gamekit.lock.json'] = JSON.stringify({ version: 'v0.69.3' });
+    });
+    assert.equal(stale.status, 1);
+    assert.match(stale.output, /gamekit-pin-stale/u);
+    assert.match(stale.output, /v0\.69\.3\(gamekit\.lock\.json\)/u);
+    const missing = run((files) => delete files['game-a/gamekit.json']);
+    assert.equal(missing.status, 1);
+    assert.match(missing.output, /gamekit-pin-missing/u);
+});
+
 test('expired exception and broken rule ref are drift', () => {
     const expired = run((files) =>
         editStamp(files, (d) =>
@@ -79,6 +92,22 @@ test('expired exception and broken rule ref are drift', () => {
     const broken = run((files) => editStamp(files, (d) => (d.rule_refs = ['QLT-099'])));
     assert.equal(broken.status, 1);
     assert.match(broken.output, /broken-rule-ref/u);
+});
+
+test('active exception is visible drift, not a silent pass', () => {
+    const { status, output } = run((files) =>
+        editStamp(files, (d) =>
+            d.exceptions.push({
+                rule_id: 'QLT-002',
+                reason: '확장 사다리 없음',
+                approved_at: '2026-12-23',
+                expires_at: '2027-01-23',
+            }),
+        ),
+    );
+    assert.equal(status, 1);
+    assert.match(output, /exception-active/u);
+    assert.match(output, /확장 사다리 없음/u);
 });
 
 test('bands schema mismatch and stale inbox are drift', () => {

@@ -8,7 +8,7 @@
 
 - 루트에는 이미 기계 판독 JSON이 모여 있다(`gamekit.json`, `bloom-game.json`, `browser.json`). 스탬프도 사람이 읽는 문서가 아니라 도구가 읽는 파일이라 같은 자리가 맞다.
 - `spec/`은 확장 사다리·비트 차트 같은 기획 문서 자리다. 스탬프를 거기 두면 기획 문서와 버전 기록이 섞인다.
-- GameKit 버전은 스탬프에 복제하지 않는다. 단일 참조는 `gamekit.json`이며(PM-015), 드리프트 검사는 스탬프 옆의 `gamekit.json`을 읽는다. 두 곳에 적으면 반드시 갈라진다.
+- GameKit 버전은 스탬프에 복제하지 않는다. 단일 참조는 템플릿 계열의 `gamekit.json`, vendor+lock 계열의 `gamekit.lock.json`이며(PM-015), 드리프트 검사는 스탬프 옆에서 그 파일을 읽는다. 두 곳에 적으면 반드시 갈라진다.
 
 예시는 [quality-stamp.json](quality-stamp.json)이며, 스키마 검사는 `tools/quality-stamp.mjs`가 원본이다.
 

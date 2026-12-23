@@ -3,8 +3,8 @@
 //   node tools/quality-check.mjs [--root <레포 루트>]
 //
 // 검사 대상: quality/bands.json, quality/golden/manifest.json(+캡처 실물),
-// quality/rubric 3종, quality/feedback-inbox.md, quality/templates/quality-stamp.json
-// 예시 스키마, quality 자산 안의 QLT ID 참조.
+// quality/rubric 3종, quality/feedback-inbox.md, quality/templates/quality-stamp.json 예시와
+// examples/game-template/quality-stamp.json 실물 스키마, quality 자산 안의 QLT ID 참조.
 // 규칙 원본은 rules/quality.md(QLT-001~012)다.
 //
 // 이 검사는 자산 자체의 스키마·상한·참조 정합만 본다. 봇 밴드(G2)·시각
@@ -283,9 +283,12 @@ function checkFeedbackInbox(root, definedRuleIds, goldenIds) {
 
 // 게임 레포 스탬프 예시가 스키마와 어긋나면 복사한 게임이 전부 깨진 스탬프로 시작한다.
 function checkStampTemplate(root) {
-    const file = 'quality/templates/quality-stamp.json';
-    const stamp = readJson(root, file);
-    for (const problem of validateStamp(stamp)) fail(file, '스키마', problem);
+    // 예시와 게임 템플릿 실물 둘 다 본다. 템플릿 스탬프가 깨지면
+    // 새 게임이 전부 깨진 스탬프로 태어난다.
+    for (const file of ['quality/templates/quality-stamp.json', 'examples/game-template/quality-stamp.json']) {
+        const stamp = readJson(root, file);
+        for (const problem of validateStamp(stamp)) fail(file, '스키마', problem);
+    }
 }
 
 function main() {

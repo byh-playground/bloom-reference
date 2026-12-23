@@ -170,6 +170,21 @@ case_(
 );
 case_('importmap 모듈 누락(juice)', (d) => edit(d, 'index.html', '/juice.js"', '/juice-removed.js"'), false);
 case_('시각 저점 기본 티어 변경', (d) => edit(d, 'src/main.js', "tier: 'med'", "tier: 'low'"), false);
+case_('퀄리티 스탬프 누락', (d) => rmSync(join(d, 'quality-stamp.json')), false);
+case_('퀄리티 스탬프 game 불일치', (d) => editJson(d, 'quality-stamp.json', (v) => (v.game = 'bloom-other-game')), false);
+case_(
+    '퀄리티 스탬프 만료 없는 예외',
+    (d) =>
+        editJson(d, 'quality-stamp.json', (v) =>
+            v.exceptions.push({ rule_id: 'QLT-011', reason: '사유', approved_at: '2026-12-23' }),
+        ),
+    false,
+);
+case_(
+    '퀄리티 스탬프 GameKit 버전 복제',
+    (d) => editJson(d, 'quality-stamp.json', (v) => (v.gamekit_version = '0.72.0')),
+    false,
+);
 case_('정상 게시 폴더', () => {}, true, true);
 case_('게시 폴더 로더 릴리스 표시 누락', (d) => edit(d, 'index.html', 'bloom-gamekit-release', 'removed'), false, true);
 case_('게시 폴더 gamekit-release.json 누락', (d) => rmSync(join(d, 'gamekit-release.json')), false, true);
