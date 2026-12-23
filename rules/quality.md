@@ -60,3 +60,7 @@ footer: BLOOM Reference · 퀄리티 검증 규칙 · Markdown SSOT
 루브릭 원본은 [quality/rubric/](../quality/rubric/visual.md)에 버전과 함께 둔다. 루브릭을 바꾸면 버전을 올리고, 판정 결과에는 루브릭 버전을 함께 기록한다.
 
 확장 사다리 표의 존재는 공통 린트 `bloom/require-expansion-ladder`가 경고로 확인한다. 콘텐츠 확장 판정은 경로 기반 추정(콘텐츠 정의 경로 파일이 린트 대상에 들어온 경우)이라 오류가 아니라 경고로 시작하며, 표 내용은 루브릭과 리뷰가 본다.
+
+전파와 드리프트는 게임 레포 루트 `quality-stamp.json`이 기준이다. 규약은 [quality/templates/quality-stamp.md](../quality/templates/quality-stamp.md), 확인 명령은 `node tools/drift-report.mjs --latest-gamekit <최신 태그> <스탬프 경로>`이며, GameKit 버전은 스탬프에 복제하지 않고 옆의 `gamekit.json` 단일 참조를 읽는다(PM-015). 예외는 만료일이나 재검토 조건 중 하나가 필수이고, 만료된 예외는 드리프트로 보고한다. 이 리포트도 머지 게이트가 아니다.
+
+새 공통 린트 규칙은 경고로 시작해 소비 게임 위반과 오탐을 측정한 뒤, 오탐이 해소되고 고칠 시간을 준 경우에만 공통 린트 메이저 버전에서 에러로 승격한다. 승격 전에는 대상 게임과 예상 위반 건수를 공지하며, 경고 단계에서 보이던 위반만 에러가 된다. 현재 `bloom/require-expansion-ladder`는 경고 단계다. 절차 원본은 [quality/README.md](../quality/README.md)의 린트 규칙 승격 절차다.
