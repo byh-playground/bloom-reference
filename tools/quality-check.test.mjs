@@ -35,6 +35,8 @@ function validFixture() {
                 },
             ],
         }),
+        'quality/golden/motion.json': JSON.stringify({ schema_version: 1, items: [] }),
+        'quality/rubric/motion.md': '# 동작\n\n버전: 1 (2026-12-23)\n',
         'quality/rubric/visual.md': '# 시각\n\n버전: 1 (2026-12-23)\n',
         'quality/rubric/fun.md': '# 재미\n\n버전: 1 (2026-12-23)\n',
         'quality/rubric/expansion.md': '# 확장\n\n버전: 1 (2026-12-23)\n',
@@ -203,4 +205,46 @@ test('golden: pass without user judgment basis fails', () => {
     );
     assert.notEqual(rolePass.status, 0);
     assert.match(rolePass.output, /improved-below-bar/u);
+});
+
+test('a missing clip is an honest rejection, never a motion pass; frames and trace are independently required', () => {
+    const item = { id: 'motion-001', pair_id: 'board-move', subject: 'board', build: 'abcd123', basis: 'user review', verdict: 'reject',
+        evidence_status: 'missing', missing_reason: 'no recording' };
+    const check = (extra) => run((files) => editJson(files, 'quality/golden/motion.json',
+        (d) => d.items.push({ ...item, ...extra })));
+    assert.equal(check({}).status, 0);
+    assert.equal(check({ verdict: 'pass' }).status, 1);
+    const ev = { video_url: 'https://example.com/v', trace_url: 'https://example.com/t', run_id: 'r1',
+        scenario: 'move', seed_or_reason: '42', runtime: 'browser 142', device: 'device b', viewport_dpr: '480x800@2',
+        input_type: 'touch', duration_s: 6, capture_offsets_ms: Array.from({ length: 180 }, (_, i) => i * 1000 / 30), captured_frames: 180, sim_tps: 30, encoded_fps: 30 };
+    const withEv = (overrides) => check({ verdict: 'pass', evidence_status: 'present', evidence: { ...ev, ...overrides } });
+    assert.equal(withEv({}).status, 0);
+    for (const bad of [{ captured_frames: 1 }, { trace_url: '' }, { trace_url: ev.video_url }, { run_id: '' }, { duration_s: 1 }])
+        assert.equal(withEv(bad).status, 1);
+});
+
+test('a high-FPS encode cannot promote sparse, duplicated or bunched source samples', () => {
+    const ev = { video_url: 'https://example.com/v', trace_url: 'https://example.com/t', run_id: 'r', scenario: 'tap',
+        seed_or_reason: 'no rng', runtime: 'c142', device: 'pc', viewport_dpr: '800x600@1', input_type: 'click',
+        duration_s: 5, captured_frames: 2, capture_offsets_ms: [0, 2500], sim_tps: 30, encoded_fps: 60 };
+    const check = (verdict, extra) => run((files) => editJson(files, 'quality/golden/motion.json',
+        (d) => d.items.push({ id: 'motion-002', pair_id: 'm', subject: 'move', build: 'c42', basis: 'observer', verdict,
+            evidence_status: 'present', evidence: { ...ev, ...extra } })));
+    assert.equal(check('pass', {}).status, 1);
+    assert.equal(check('reject', { limitation: 'unknown' }).status, 0);
+    assert.equal(check('reject', {}).status, 1);
+    for (const ts of [Array(150).fill(0), Array.from({length:150}, (_, i) => i)])
+        assert.equal(check('pass', {captured_frames: 150, capture_offsets_ms: ts}).status, 1);
+    const regular = {captured_frames: 150, capture_offsets_ms: Array.from({length:150}, (_, i) => i * 1000 / 30)};
+    for (const hz of [1, 15, 100000])
+        assert.equal(check('pass', {...regular, encoded_fps: hz}).status, 1);
+});
+test('motion gallery caps reject duplicate votes within a pair and items above 50', () => {
+    const check = (n, key) => run((files) => editJson(files, 'quality/golden/motion.json',
+        (d) => { d.items = Array.from({length:n}, (_, i) => ({id: 'motion-' + String(i).padStart(3, '0'),
+            pair_id:key(i), subject:'scene', build:'v1', basis:'player', verdict:'reject', evidence_status:'missing',
+            missing_reason:'old run'})); }));
+    assert.equal(check(50, (i) => String(i)).status, 0);
+    assert.equal(check(51, (i) => String(i)).status, 1);
+    assert.equal(check(2, () => 'same').status, 1);
 });

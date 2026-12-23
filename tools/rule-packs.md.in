@@ -133,6 +133,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE QLT-007}}
 {{RULE QLT-008}}
 {{RULE QLT-009}}
+{{RULE QLT-013}}
 
 ## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치 작업에서 읽는다. 근간은 QLT-010(세계관의 확장)이다.
 
