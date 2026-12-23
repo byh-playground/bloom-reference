@@ -21,6 +21,7 @@ const GOLDEN_CAP = { max_items: 50, max_captures_per_item: 2, max_long_edge_px: 
 const RUBRICS = ['visual.md', 'fun.md', 'expansion.md'];
 const CAPTURE_STATUSES = ['missing', 'present'];
 const VERDICTS = ['pass', 'reject'];
+const CAPTURE_ROLES = ['pass', 'reject', 'improved-below-bar'];
 
 const failures = [];
 const fail = (file, item, reason) => failures.push({ file, item, reason });
@@ -152,6 +153,8 @@ function checkGolden(root, definedRuleIds) {
                 fail(file, label, `${key}를 적어야 합니다. 판정 근거 없는 골든 항목은 쓸 수 없습니다.`);
         if (!VERDICTS.includes(item.verdict))
             fail(file, label, `verdict는 ${VERDICTS.join('|')} 중 하나여야 합니다(현재 ${JSON.stringify(item.verdict)}).`);
+        if (item.verdict === 'pass' && (typeof item.pass_basis !== 'string' || !item.pass_basis.trim()))
+            fail(file, label, 'verdict가 pass이면 pass_basis에 사용자 판정 근거(날짜·맥락)를 적어야 합니다. 개선 전후 쌍의 후(後)가 자동으로 통과가 되지 않습니다(QLT-009).');
         if (!Array.isArray(item.rule_ids) || !item.rule_ids.length)
             fail(file, label, 'rule_ids가 하나 이상 있어야 합니다.');
         else
@@ -172,6 +175,11 @@ function checkGolden(root, definedRuleIds) {
         if (item.capture_status === 'present' && !captures.length)
             fail(file, label, 'capture_status가 present인데 captures가 비었습니다.');
         for (const capture of captures) {
+            const role = typeof capture === 'string' ? undefined : capture?.role;
+            if (role !== undefined && !CAPTURE_ROLES.includes(role))
+                fail(file, label, `캡처 role은 ${CAPTURE_ROLES.join('|')} 중 하나여야 합니다(현재 ${JSON.stringify(role)}).`);
+            if (role === 'pass' && item.verdict !== 'pass')
+                fail(file, label, 'role이 pass인 캡처는 verdict가 pass인 항목에만 둘 수 있습니다. 개선됐으나 기준 미달이면 improved-below-bar로 표시하세요(QLT-009).');
             const captureFile = typeof capture === 'string' ? capture : capture?.file;
             if (typeof captureFile !== 'string' || !captureFile.trim()) {
                 fail(file, label, '캡처 항목은 파일 경로 문자열이거나 file 칸이 있는 객체여야 합니다.');

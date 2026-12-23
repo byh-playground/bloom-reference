@@ -188,3 +188,19 @@ test('stamp template: duplicated gamekit version and expiry-less exception fail'
     assert.equal(eternal.status, 1);
     assert.match(eternal.output, /expires_at/u);
 });
+
+test('golden: pass without user judgment basis fails', () => {
+    const noBasis = run((files) =>
+        editJson(files, 'quality/golden/manifest.json', (d) => (d.items[0].verdict = 'pass')),
+    );
+    assert.notEqual(noBasis.status, 0);
+    assert.match(noBasis.output, /pass_basis/u);
+    const rolePass = run((files) =>
+        editJson(files, 'quality/golden/manifest.json', (d) => {
+            d.items[0].capture_status = 'present';
+            d.items[0].captures = [{ file: 'captures/x.jpg', role: 'pass' }];
+        }),
+    );
+    assert.notEqual(rolePass.status, 0);
+    assert.match(rolePass.output, /improved-below-bar/u);
+});
