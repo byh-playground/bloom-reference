@@ -25,6 +25,7 @@
 | 양식 | `quality/templates/` | 게임 레포 `spec/`으로 복사해 채움 |
 | 결정 | `quality/decisions/` | append-only, 수정 대신 새 ADR로 대체 |
 | 피드백 인박스 | `quality/feedback-inbox.md` | 변환되면 변환처 ID를 남기고 제거 |
+| 시스템 지표 | `quality/metrics.md` | 반복 피드백·선행 포착·강제 커버리지·드리프트·판정자 일치율 측정 기록 |
 | 봇·캡처 하네스 코드 | GameKit 모듈 (Phase 2) | 버전 태그로 소비 게임에 전파 |
 | 게임별 스펙 | 각 게임 레포 `spec/` | 확장 사다리, 비트 차트, 밴드 오버라이드, 예외 기록 |
 | 게임 스탬프 | 각 게임 레포 루트 `quality-stamp.json` | 기준 레퍼런스 커밋·템플릿 출처·bands 스키마·기본 등급·예외 만료. GameKit 버전은 `gamekit.json` 단일 참조(PM-015)라 복제하지 않음 |
