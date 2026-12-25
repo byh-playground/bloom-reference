@@ -142,6 +142,8 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE QLT-003}}
 {{RULE QLT-004}}
 {{RULE QLT-005}}
+{{RULE QLT-014}}
+{{RULE QLT-015}}
 
 ## pack: quality-expansion | 퀄리티·확장 | 세계관의 확장·확장 사다리·캡처 정렬. 콘텐츠 확장·새 지역·해금 작업에서 읽는다. 적용 등급은 QLT-001을 따르며, 확장 판정 용어 원본은 `quality/fun-terms.md`다.
 
@@ -209,4 +211,4 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 ## gold: explicit-loop | 스텝백 루프 조사 | AI-024, AI-026, AI-027, AI-028, AI-016, PM-003, PM-006, PM-009
 
-## gold: quality | 콘텐츠 확장 퀄리티 검수 | QLT-001, QLT-003, QLT-006, QLT-009, QLT-010, QLT-012
+## gold: quality | 콘텐츠 확장 퀄리티 검수 | QLT-001, QLT-003, QLT-006, QLT-009, QLT-010, QLT-012, QLT-014, QLT-015
