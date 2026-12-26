@@ -666,6 +666,16 @@ def main(argv: list[str]) -> int:
         documents, links = check_links(ROOT, planned)
         print(f"문서 링크 검사: {documents}개 문서 · {links}개 내부 참조")
         print(check_particle_drift())
+        if node := shutil.which("node"):
+            result = subprocess.run(
+                [node, "labs/game-feel/sync-gamekit.mjs", "--check"],
+                cwd=ROOT, capture_output=True, text=True,
+            )
+            if result.returncode:
+                raise BuildError(f"조작감 연구소 GameKit 검증 실패: {result.stderr[:400]}")
+            print(result.stdout.strip())
+        else:
+            print("조작감 연구소 GameKit 검사 건너뜀 (node 없음)")
         print("규칙 로딩 크기(바이트): " + ", ".join(
             f"{name}={size}" for name, size in sizes.items()))
     except (BuildError, ValueError, OSError) as e:
