@@ -264,6 +264,7 @@ if (!staged) {
         fail('.github/workflows/bloom-game-manifest.yml 누락 (bloom-game.json 스키마 검사)');
     }
 
+    if (!existsSync(join(root, 'tools/check-world.mjs'))) fail('World 등록 검사 도구 누락');
     const pages = read('.github/workflows/pages.yml');
     if (pages === null) fail('.github/workflows/pages.yml 누락 (배포 진입점)');
     else {
@@ -277,9 +278,17 @@ if (!staged) {
             'node .browser-kit/browser-build.mjs stage _site browser.json',
             'node .browser-kit/browser-build.mjs verify _site browser.json',
             'node tools/check-template.mjs --staged _site',
+            'run: node tools/check-world.mjs',
             'path: _site',
             'needs: verify',
         ];
+        const guard = commands.indexOf('run: node tools/check-world.mjs');
+        if (
+            commands[guard - 3] !== "if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'" ||
+            !commands[guard + 1]?.startsWith('- uses: actions/upload-pages-artifact@')
+        ) {
+            fail('게시 파일 업로드 직전에 main의 World 등록 검사가 필요합니다.');
+        }
         let previous = -1;
         for (const line of required) {
             const i = commands.indexOf(line);

@@ -50,6 +50,11 @@ jobs:
           node .browser-kit/browser-build.mjs stage _site browser.json
           node .browser-kit/browser-build.mjs verify _site browser.json
           node tools/check-template.mjs --staged _site
+      - name: Verify World registration before publication
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/check-world.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

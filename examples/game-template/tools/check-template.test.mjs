@@ -2,11 +2,39 @@
 // 정상 템플릿 통과만으로는 "규칙만 문서화"와 다를 바 없으므로, 위반마다 실패를 단언한다.
 // 템플릿 원본은 placeholder identity라 검사가 실패하는 것이 정상이며,
 // 통과 케이스는 실제 정체성을 채운 복사본으로 만든다.
+import assert from 'node:assert/strict';
+import { requireWorldGame } from './check-world.mjs';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+// Do not run registration against a changing live catalog in PR validation.
+const worldSha = 'a'.repeat(40);
+const repository = 'byh-playground/bloom-sample-game';
+const game = { id: 'bloom-sample-game', type: 'game', lifecycle: 'unclassified' };
+const mockWorld =
+    (projects, organization = 'byh-playground') =>
+    async (url, options) => {
+        if (url === 'https://api.github.com/repos/byh-playground/bloom-world/git/ref/heads/main')
+            return Response.json({ object: { sha: worldSha } });
+        assert.equal(
+            url,
+            'https://raw.githubusercontent.com/byh-playground/bloom-world/' + worldSha + '/management/projects.json',
+        );
+        assert.equal(options.headers, undefined);
+        return Response.json({ organization, projects });
+    };
+assert.equal(await requireWorldGame(repository, mockWorld([game])), worldSha);
+for (const projects of [[], [game, game], [{ ...game, type: 'infrastructure' }], [{ ...game, id: 'other' }]])
+    await assert.rejects(requireWorldGame(repository, mockWorld(projects)), /게임 등록/);
+await assert.rejects(requireWorldGame(repository, mockWorld([game], 'other')));
+await assert.rejects(requireWorldGame('other/bloom-sample-game', mockWorld([game])));
+await assert.rejects(
+    requireWorldGame(repository, async () => new Response(null, { status: 503 })),
+    /main 조회 실패/,
+);
 
 const templateRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checker = join(templateRoot, 'tools/check-template.mjs');
@@ -124,6 +152,13 @@ case_('버전 배지 누락', (d) => edit(d, 'index.html', 'data-bloom-version="
 case_('버전 불일치(package.json)', (d) => edit(d, 'package.json', '"version": "0.1.0"', '"version": "0.2.0"'), false);
 case_('Pages 실행 보호 누락', (d) => edit(d, 'src/entry.js', 'data-gamekit-loader', 'incorrect-loader'), false);
 const workflow = '.github/workflows/pages.yml';
+case_('World 등록 도구 누락', (d) => rmSync(join(d, 'tools/check-world.mjs')), false);
+case_('World 등록 검사 누락', (d) => edit(d, workflow, 'run: node tools/check-world.mjs', 'run: echo skipped'), false);
+case_(
+    'World 등록 검사가 main을 건너뜀',
+    (d) => edit(d, workflow, "if: github.ref == 'refs/heads/main'", 'if: false'),
+    false,
+);
 case_('배포 워크플로 전체 누락', (d) => rmSync(join(d, workflow)), false);
 case_(
     '주석으로만 남은 공통 빌드',
