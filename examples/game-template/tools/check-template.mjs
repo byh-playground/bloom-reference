@@ -61,7 +61,7 @@ if (manifest) {
     if (!manifest.title || !manifest.en || !manifest.genre || !manifest.desc) fail('bloom-game.json 필수 필드 누락');
     if (!Array.isArray(manifest.points) || manifest.points.length === 0) fail('bloom-game.json points 누락');
     if (!/^[a-z][a-z0-9-]{1,47}$/.test(manifest.id ?? '')) fail('bloom-game.json id 누락 또는 slug 형식이 아님');
-    // 쇼케이스는 필수다. 커뮤니티 등록·전시가 이 주소를 쓴다.
+    // 쇼케이스는 필수다. 게임 소개 링크는 이 주소를 쓴다.
     if (!/^https:\/\/[^/]+\/.+\/#\/showcase$/.test(manifest.showcase ?? '')) {
         fail('bloom-game.json showcase 누락 또는 #/showcase 형식이 아님 (쇼케이스 필수)');
     } else if (manifest.id && !manifest.showcase.endsWith(`/bloom-${manifest.id}/#/showcase`)) {

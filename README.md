@@ -128,5 +128,6 @@ python3 tools/build-rules.py --check
 ## 관련 프로젝트
 
 - [BLOOM GameKit](https://github.com/byh-playground/bloom-gamekit): 브라우저 게임 런타임과 공통 모듈
-- [BLOOM World](https://github.com/byh-playground/bloom-world): 세계관과 게임 전시장
+- [BLOOM World 프로젝트 대시보드](https://byh-playground.github.io/bloom-world/) · [프로젝트 관리](https://byh-playground.github.io/bloom-world/management/) · [세계관 위키](https://byh-playground.github.io/bloom-world/wiki/)
+- [BLOOM Community](https://byh-playground.github.io/bloom-community/) · 게임 탐색과 실행
 - [자료 출처 및 이전 등록 기록](docs/source-history.md)

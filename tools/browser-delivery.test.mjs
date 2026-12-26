@@ -41,7 +41,12 @@ const check = (changes = {}) =>
         return Buffer.from(bytes);
     });
 assert.deepEqual(projects([{ name: 'bloom-world' }, { name: 'new-game', has_pages: false }]), ['new-game']);
-assert.throws(() => registrations([{ repo: 'one', url: 'https://elsewhere.example/' }], 'catalog'));
+const map = (value) => ({
+    layers: [{ name: 'Games', objects: [{ type: 'Game', properties: [{ name: 'root', value }] }] }],
+});
+assert.deepEqual(registrations(map('/new-game/'), 'plaza'), ['new-game']);
+assert.throws(() => registrations(map('https://elsewhere.example/'), 'plaza'));
+assert.throws(() => registrations(map('/new-game/'), 'catalog'));
 assert.throws(() =>
     registrations({ layers: [{ name: 'Games', objects: [{ type: 'Game', properties: [] }] }] }, 'plaza'),
 );
