@@ -2,10 +2,10 @@ name: Check published BLOOM game files
 description: Verify the public release independently of the game's own workflow
 inputs:
   mode:
-    description: organization, plaza or catalog
+    description: organization or plaza
     required: true
   file:
-    description: JSON registry path for plaza or catalog
+    description: JSON map path for plaza
     required: false
     default: ''
 runs:

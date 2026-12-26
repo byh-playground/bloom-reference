@@ -4,7 +4,7 @@
 
 ## 적용
 
-1. 이 폴더 전체를 새 게임 저장소 루트에 복사한다(`.github/workflows/`의 pages·release-tags·bloom-game-manifest, `tools/` 포함). 태그 발행은 공통 워크플로를 불변 커밋으로 참조하고, `bloom-game.json`은 전시 스키마로 검증된다.
+1. 이 폴더 전체를 새 게임 저장소 루트에 복사한다(`.github/workflows/`의 pages·release-tags·bloom-game-manifest, `tools/` 포함). 태그 발행은 공통 워크플로를 불변 커밋으로 참조하고, `bloom-game.json`은 [게임 매니페스트 스키마](https://byh-playground.github.io/bloom-world/playground/bloom-game.schema.json)로 검증된다.
 2. placeholder identity를 전부 실제 정체성으로 바꾼다: `bloom-game.json`의 `id`·제목·설명·`showcase` 주소, `package.json`의 `name`(`bloom-<id>`), `community/hd.json`의 `id`·`name`, `index.html` 제목, `src/entry.js` 쇼케이스 제목·팁, `src/main.js` 표시 이름. 하나라도 placeholder가 남으면 검사가 실패한다. 쇼케이스 주소는 `https://byh-playground.github.io/bloom-<id>/#/showcase` 형식이어야 한다.
 3. `src/main.js`의 TODO 자리에 본편을 구현한다. 장면은 교체하되 `src/visual-floor.js` 연동은 그대로 둔다. 시연 분기(`?showcaseDemo=1`, `#/showcase`)는 시연 전용으로 유지하고 저장·매칭·본편 진행을 시작하지 않으며, 첫 실제 화면이 재생될 때 `data-showcase-ready="1"`을 세운다.
 4. 제품 버전을 올릴 때는 `package.json`, `src/version.js`, `index.html` 배지 세 곳을 함께 바꾼다. 하나라도 어긋나면 검사가 실패한다.

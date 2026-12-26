@@ -30,22 +30,13 @@ export function projects(rows) {
     return rows.filter((row) => !row.archived && !row.private && !excluded.has(row.name)).map((row) => repo(row.name));
 }
 export function registrations(data, mode) {
-    if (mode === 'plaza') {
-        const games = data.layers
-            .find((layer) => layer.name === 'Games')
-            .objects.filter((game) => game.type === 'Game');
-        return games.map((game) => {
-            const root = game.properties.filter((p) => p.name === 'root');
-            assert.equal(root.length, 1);
-            assert.match(root[0].value, /^\/[a-zA-Z0-9_-]+\/$/);
-            return repo(root[0].value.slice(1, -1));
-        });
-    }
-    assert.equal(mode, 'catalog');
-    return data.map((game) => {
-        const name = repo(game.repo);
-        assert.equal(game.url, site + name + '/');
-        return name;
+    assert.equal(mode, 'plaza');
+    const games = data.layers.find((layer) => layer.name === 'Games').objects.filter((game) => game.type === 'Game');
+    return games.map((game) => {
+        const root = game.properties.filter((p) => p.name === 'root');
+        assert.equal(root.length, 1);
+        assert.match(root[0].value, /^\/[a-zA-Z0-9_-]+\/$/);
+        return repo(root[0].value.slice(1, -1));
     });
 }
 async function request(url, api = false) {

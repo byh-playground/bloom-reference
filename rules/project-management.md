@@ -259,10 +259,10 @@ Stable은 단순히 “가장 최신 코드”가 아니라 **검증 완료된 �
 
 ### 릴리즈 태그 · HTML 프리뷰 배포 {#tag-preview}
 
-- [PM-005][-] **Immutable Tags · Release Channels** — 전시용 릴리즈는 Git 태그가 가리키는 HTML 스냅샷을 직접 프리뷰한다. Nightly는 `main` 푸시마다 자동 태그이고, Stable은 커밋 SHA·제품 버전·검증 승인을 명시할 때만 만들며, 과거 태그를 재지정·삭제하지 않는다. 위반 판별: 태그를 다른 커밋으로 옮겼거나 Nightly를 Stable로 표시했다.
+- [PM-005][-] **Immutable Tags · Release Channels** — 릴리즈 프리뷰는 해당 Git 태그에 고정한 스냅샷을 사용한다. Nightly는 `main` 푸시마다 자동 태그이고, Stable은 커밋 SHA·제품 버전·검증 승인을 명시할 때만 만들며, 과거 태그를 재지정·삭제하지 않는다. 위반 판별: 태그를 다른 커밋으로 옮겼거나 Nightly를 Stable로 표시했다.
 
 > [!IMPORTANT] **공통 원칙**
-> 게임 전시용 릴리즈는 **각 Git 태그가 가리키는 시점의 HTML 스냅샷**을 직접 프리뷰한다. Stable/Nightly용 배포 브랜치·저장소·고정 URL을 별도로 만드는 것은 필수가 아니다. **한 게임이 두 채널을 동시에 가질 수 있다.**
+> 게임 릴리즈의 프리뷰는 **각 Git 태그가 가리키는 시점의 스냅샷**을 사용한다. Stable/Nightly용 배포 브랜치·저장소·고정 URL을 별도로 만드는 것은 필수가 아니다. **한 게임이 두 채널을 동시에 가질 수 있다.**
 
 | 채널 | 태그 예시 | 생성·공개 기준 |
 | --- | --- | --- |
@@ -273,7 +273,7 @@ Nightly는 Candidate/Validated/Stable과 같은 **품질 등급이 아니라 공
 
 **실제 운영:** 공통 [태그 발행 워크플로](https://github.com/byh-playground/bloom-reference/blob/main/.github/workflows/game-release-tags.yml)를 게임 저장소에서 불변 커밋으로 참조한다. `main` 푸시마다 `nightly-YYYYMMDDTHHMMSSZ-SHA12` 고유 태그를 자동 발행하며 별도 플레이 검증을 발행 조건으로 두지 않는다. Stable은 `workflow_dispatch`에서 **전체 커밋 SHA·제품 버전·검증 승인**을 명시할 때만 생성한다. 동일 태그 재발행은 같은 커밋이면 멱등 처리하고, 다른 커밋으로는 절대 이동하지 않는다.
 
-적용 전시 사이트: [BLOOM PLAYGROUND](https://byh-playground.github.io/bloom-world/playground/). 태그 조회 실패·미등록은 Stable로 추정하지 않으며, Nightly 프리뷰 오류를 숨기지 않는다.
+태그 조회 실패나 미등록 상태를 Stable로 추정하지 않는다. Nightly 프리뷰에서 발생한 오류를 사용자에게 알린다.
 
 #### 태그가 담아야 하는 파일
 
@@ -293,18 +293,18 @@ Nightly는 Candidate/Validated/Stable과 같은 **품질 등급이 아니라 공
 3. 일시적 요청 실패는 공통 로더에서 제한적으로 재시도한다. 실패를 숨기거나 다른 버전으로 전환하지 않는다. 시연을 포함해 복구할 수 없는 오류는 호출 화면에 전달하고 재시도와 복귀를 지원한다.
 4. 신규 게임부터 빌드와 산출물 검사를 첫 배포 경로에 포함한다. 필수 진입점·공통 로더·실행 파일과 사전 로딩 주소의 일치 여부를 검사한다. 커뮤니티 연동 시 SDK와 쇼케이스도 검사한다. 누락·불일치·빌드 실패 시 게시를 중단하고 원본 게시로 우회하지 않는다. 실제 게시 대상과 같은 폴더에서 시작·실패·복귀를 검증한다.
 
-#### 전시 사이트의 채널·실행 계약
+#### 프로젝트 관리와 게임 실행
 
-- 사이트의 상단 탭은 **전체 게임 / Stable / Nightly**로 구분한다. 작품 목록은 게임 단위로 중복 없이 표시하며 해당 채널의 태그가 없는 게임은 그 탭에서 제외한다.
-- 플레이 버튼은 현재 탭의 태그를 실행한다. **전체 게임에서는 Stable 우선, Stable이 없으면 Nightly**를 선택한다. 상세 화면에서는 채널을 바꿀 수 있다.
-- 태그를 조회해 채널별 최신 릴리즈를 선택하고, **리포지토리·태그·`index.html` 경로**로 프리뷰 URL을 구성한다. 제품 버전은 기존 버전 규칙을 따르고, Nightly 날짜·커밋 식별자를 별도 제품 버전으로 취급하지 않는다.
+- [BLOOM World 대시보드](https://byh-playground.github.io/bloom-world/)에서 관리 범위와 공통 과제를 확인한다. 유지보수 대상은 [관리 설정](https://github.com/byh-playground/bloom-world/blob/main/management/projects.json)에서 읽는다. 커뮤니티 등록이나 최근 배포만으로 관리 등급을 변경하지 않는다.
+- [BLOOM Community](https://byh-playground.github.io/bloom-community/)에서 등록된 게임을 탐색하고 쇼케이스와 본편을 실행한다. 등록은 [커뮤니티 연동 규격](https://github.com/byh-playground/bloom-community/blob/main/docs/integration.md)을 따른다. 개별 게임의 독립 실행 주소와 [게임 매니페스트 규격](https://github.com/byh-playground/bloom-world/blob/main/playground/MANIFEST.md)은 유지한다.
+- 특정 태그를 프리뷰할 때는 해당 소스와 고정한 의존성으로 빌드한 결과를 사용한다. 제품 버전은 기존 버전 규칙을 따르고, Nightly 날짜와 커밋 식별자는 별도 제품 버전으로 취급하지 않는다.
 - Nightly 실행 전 **“개발 중인 버전으로 정상 작동을 보장하지 않습니다”**를 표시한다. 실행 실패 시 프리뷰 이용 불가 또는 오류 상태를 숨기지 않는다.
 
 #### 프리뷰 호스팅과 한계
 
 GitHub의 원본 파일 주소는 브라우저용 HTML/JavaScript 호스팅이 아니다. 예를 들어 [GitHack](https://raw.githack.com/)의 불변 태그 CDN URL은 `https://rawcdn.githack.com/<owner>/<repo>/<tag>/index.html` 형태로 만들 수 있다. **태그 자체가 웹서버인 것은 아니며** MIME·상대 파일·CORS·보안 정책을 충족하는 HTTPS 제공자가 필요하다.
 
-GitHack은 HTML 첫 진입에서 확인 화면이 나올 수 있고 무료 서비스라 가용성을 보장하지 않는다. 서비스 장애나 게임별 리소스 제약이 생기면 해당 프리뷰만 이용 불가로 안내하거나 별도 검증된 호스팅 URL을 사용할 수 있다. 기존 GitHub Pages Stable 주소는 유지 가능하지만 **전시용 태그마다 별도의 Pages 배포를 의무화하지 않는다.** 실제 브라우저 실행 여부는 게임별로 검증한 범위만 표기한다.
+GitHack은 HTML 첫 진입에서 확인 화면이 나올 수 있고 무료 서비스라 가용성을 보장하지 않는다. 서비스 장애나 게임별 리소스 제약이 생기면 해당 프리뷰만 이용 불가로 안내하거나 별도 검증된 호스팅 URL을 사용할 수 있다. 기존 GitHub Pages Stable 주소는 유지 가능하지만 **태그마다 별도의 Pages 배포를 의무화하지 않는다.** 실제 브라우저 실행 여부는 게임별로 검증한 범위만 표기한다.
 
 <a name="git"></a><!-- bloom-anchor -->
 
@@ -523,6 +523,6 @@ README는 누적 일지가 아니라 외부 방문자를 위한 현재형 진입
 | 마이그레이션 | **교체 후 정리. 호환 계층은 명시적 예외.** |
 | 기준본 | 항상 하나의 명확한 Stable / SSOT에서 시작 |
 | 승격 | Candidate → Validated → Stable |
-| 전시 배포 | 고유 Git 태그의 HTML 스냅샷을 직접 프리뷰. Stable은 검증·승인, Nightly는 실행 보장 없음. |
+| 릴리즈 프리뷰 | 고유 Git 태그에 고정한 스냅샷을 프리뷰. Stable은 검증·승인, Nightly는 실행 보장 없음. |
 | 완료 | 구현 + 시나리오 검증 + 임시 검사·Legacy 정리 + 관련 문서 동기화 |
 | 복잡성 | 실제 필요가 없는 버전·호환 계층·문서·분기를 만들지 않음 |

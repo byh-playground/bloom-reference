@@ -142,6 +142,9 @@
 | development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #553 표시 준비 | 근거 | [rally-frontier/pull/553](https://github.com/byh-playground/rally-frontier/pull/553) | 역사 · 당시 최적화 기록 |
 | development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | GameKit PR #341 공통 기능 | 근거 | [bloom-gamekit/pull/341](https://github.com/byh-playground/bloom-gamekit/pull/341) | 역사 · 당시 최적화 기록 |
 | development · 쌀콩팡 1대1 최적화 | DEV-037, PM-010 | 쌀콩팡 PR #554 병력만 분산 | 근거 | [rally-frontier/pull/554](https://github.com/byh-playground/rally-frontier/pull/554) | 역사 · 당시 최적화 기록 |
+| project-management · 프로젝트 관리 | PM-012 | BLOOM World 관리 범위와 등급 | 대표 | [bloom-world/management/projects.json](https://github.com/byh-playground/bloom-world/blob/main/management/projects.json) | 2026-12-26 · main 확인 |
+| project-management · 게임 실행 | PM-016 | BLOOM Community 게임 연동 규격 | 대표 | [bloom-community/docs/integration.md](https://github.com/byh-playground/bloom-community/blob/main/docs/integration.md) | 2026-12-26 · main 확인 |
+| project-management · 게임 실행 | PM-016 | BLOOM World 게임 매니페스트 규격 | 대표 | [bloom-world/playground/MANIFEST.md](https://github.com/byh-playground/bloom-world/blob/main/playground/MANIFEST.md) | 2026-12-26 · main 확인 |
 | project-management · GameKit 소비 버전 고정 | PM-015 | GameKit 배포 계약 README | 대표 | [bloom-gamekit/README.md](https://github.com/byh-playground/bloom-gamekit/blob/main/README.md) | 2026-12-19 · main 존재 |
 | project-management · GameKit 소비 버전 고정 | PM-015 | GameKit 고정 문자열 생성 도구 | 대표 | [bloom-gamekit/project/gamekit-pin.mjs](https://github.com/byh-playground/bloom-gamekit/blob/main/project/gamekit-pin.mjs) | 2026-12-19 · main 존재 |
 | project-management · 온라인 릴레이 배포 | AI-021, PM-010 | GameKit 서버 모듈 호출 예제 | 대표 | [bloom-gamekit/modules/game-server](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/game-server) | 2026-12-19 · main 존재 |
