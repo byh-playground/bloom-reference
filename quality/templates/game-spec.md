@@ -1,5 +1,16 @@
 # 게임 스펙 (게임 레포 spec/으로 복사)
 
+## 콘셉트와 첫 장면
+
+[설계 예시](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-design.html#concept)를 참고해 해당 항목만 채운다. 이미 PRD에 확정한 내용은 해당 절을 연결한다.
+
+- 한 줄 시놉시스:
+- 캐릭터의 매력이 드러나는 선택과 이유:
+- 초기 시나리오 (발단 → 각자의 목적 → 첫 행동):
+- 핵심 규칙과 갈등 (능력의 이점과 대가):
+- 대표 장면 (입력 → 눈에 보이는 결과 → 다음 선택):
+- 승패 또는 해결의 의미와 반복 동기:
+
 ## 핵심 감정과 행동
 
 - 감정 한 단어:

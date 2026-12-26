@@ -77,13 +77,53 @@ mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
 
 .checklist{list-style:none;padding-left:0}.checklist li::before{content:'□ ';color:var(--accent-2)}h3{scroll-margin-top:85px}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{details:not([open])>.section-body{display:block}}</style></head><body>
 <header class="topbar"><button class="icon-btn menu-btn" id="menuBtn" aria-label="목차 열기" aria-controls="sidebar" aria-expanded="false">목차</button><div class="brand">기획 가이드 <small>BLOOM Reference</small></div><div class="spacer"></div><div class="search-wrap"><input id="search" type="search" aria-label="문서 검색" placeholder="검색: 합체, 조작, 보상" autocomplete="off"><span id="searchCount" class="search-count" aria-live="polite"></span></div><div class="toolbar"><button class="icon-btn" id="themeBtn" aria-label="테마 전환"><span class="theme-label">테마</span> ◐</button></div></header>
-<div class="overlay" id="overlay"></div><div class="layout"><aside class="sidebar" id="sidebar"><nav aria-label="문서 목차"><div class="toc-title">목차</div><ul class="toc" id="toc"><li><a href="#overview">0. 이 문서를 읽는 법</a></li><li><a href="#chain-reaction">1. 연쇄 반응의 재미</a></li><li class="sub"><a href="#chain-why">1.1. 왜 재미있는가</a></li><li class="sub"><a href="#chain-bounko">1.2. 바운코</a></li><li class="sub"><a href="#chain-yarn">1.3. 털실 대소동</a></li><li class="sub"><a href="#chain-control">1.4. 조작과 자동 연쇄</a></li><li class="sub"><a href="#chain-types">1.5. 세 가지 유형</a></li><li class="sub"><a href="#chain-feedback">1.6. 시각·소리·시간</a></li><li class="sub"><a href="#chain-failures">1.7. 실패 패턴</a></li><li class="sub"><a href="#chain-checklist">1.8. 체크리스트</a></li><li class="sub"><a href="#chain-template">1.9. 재사용 템플릿</a></li><li><a href="#unlocks">2. 다음 지역·스테이지·기능 해금</a></li><li class="sub"><a href="#unlock-loop">2.1. 기대와 해금의 흐름</a></li><li class="sub"><a href="#unlock-examples">2.2. 공식 게임 사례</a></li><li class="sub"><a href="#unlock-pacing">2.3. 해금의 간격과 대안</a></li><li class="sub"><a href="#unlock-bloom">2.4. BLOOM 적용 질문</a></li><li class="sub"><a href="#unlock-checklist">2.5. 체크리스트</a></li><li><a href="#rule-simplify">3. 규칙 단순화 · 메인 규칙과 예외</a></li><li class="sub"><a href="#rule-structure">3.1. 설명 구조</a></li><li class="sub"><a href="#rule-example">3.2. 소환수 시험판 예</a></li><li class="sub"><a href="#rule-refactor">3.3. 맞지 않을 때</a></li><li class="sub"><a href="#rule-checklist">3.4. 체크리스트</a></li><li><a href="#numeric-drafts">4. 수치 초안 · 기준값 파생</a></li><li><a href="#sources">5. 사례 근거와 문서 확장</a></li></ul></nav></aside><main class="main"><article class="doc" id="doc"><header class="doc-header"><div class="kicker">Game design notes</div><h1>게임 기획 가이드</h1><p class="subtitle">재미를 만드는 시스템을 사례와 질문으로 정리한다.</p><p><a href="game-feel.html">조작감 설계 가이드</a> · <a href="../labs/game-feel.html">조작감 연구소</a></p><div class="meta"><span class="badge core">연쇄 반응 · 다음 경험의 해금</span><span class="badge">내부 사례 × 공식 게임 사례</span><span class="badge">2026-10-14</span></div></header>
+<div class="overlay" id="overlay"></div><div class="layout"><aside class="sidebar" id="sidebar"><nav aria-label="문서 목차"><div class="toc-title">목차</div><ul class="toc" id="toc"><li><a href="#overview">0. 이 문서를 읽는 법</a></li><li><a href="#concept">콘셉트 설계 · 캐릭터에서 첫 행동까지</a></li><li class="sub"><a href="#character-choice">캐릭터의 매력을 선택으로 보여 주기</a></li><li class="sub"><a href="#character-conflict">모순에서 플레이 찾기</a></li><li class="sub"><a href="#opening-motive">초기 시나리오 구성</a></li><li><a href="#integration">통합 설계 · 한 장면으로 검토하기</a></li><li class="sub"><a href="#first-duel">첫 결투에서 보여 줄 것</a></li><li class="sub"><a href="#integration-review">연결이 끊긴 곳 찾기</a></li><li><a href="#chain-reaction">1. 연쇄 반응의 재미</a></li><li class="sub"><a href="#chain-why">1.1. 왜 재미있는가</a></li><li class="sub"><a href="#chain-bounko">1.2. 바운코</a></li><li class="sub"><a href="#chain-yarn">1.3. 털실 대소동</a></li><li class="sub"><a href="#chain-control">1.4. 조작과 자동 연쇄</a></li><li class="sub"><a href="#chain-types">1.5. 세 가지 유형</a></li><li class="sub"><a href="#chain-feedback">1.6. 시각·소리·시간</a></li><li class="sub"><a href="#chain-failures">1.7. 실패 패턴</a></li><li class="sub"><a href="#chain-checklist">1.8. 체크리스트</a></li><li class="sub"><a href="#chain-template">1.9. 재사용 템플릿</a></li><li><a href="#unlocks">2. 다음 지역·스테이지·기능 해금</a></li><li class="sub"><a href="#unlock-loop">2.1. 기대와 해금의 흐름</a></li><li class="sub"><a href="#unlock-examples">2.2. 공식 게임 사례</a></li><li class="sub"><a href="#unlock-pacing">2.3. 해금의 간격과 대안</a></li><li class="sub"><a href="#unlock-bloom">2.4. BLOOM 적용 질문</a></li><li class="sub"><a href="#unlock-checklist">2.5. 체크리스트</a></li><li><a href="#rule-simplify">3. 규칙 단순화 · 메인 규칙과 예외</a></li><li class="sub"><a href="#rule-structure">3.1. 설명 구조</a></li><li class="sub"><a href="#rule-example">3.2. 소환수 시험판 예</a></li><li class="sub"><a href="#rule-refactor">3.3. 맞지 않을 때</a></li><li class="sub"><a href="#rule-checklist">3.4. 체크리스트</a></li><li><a href="#numeric-drafts">4. 수치 초안 · 기준값 파생</a></li><li><a href="#sources">5. 사례 근거와 문서 확장</a></li></ul></nav></aside><main class="main"><article class="doc" id="doc"><header class="doc-header"><div class="kicker">Game design notes</div><h1>게임 기획 가이드</h1><p class="subtitle">캐릭터의 동기에서 첫 조작과 다음 선택까지 설계한다.</p><p><a href="game-feel.html">조작감 설계 가이드</a> · <a href="../labs/game-feel.html">조작감 연구소</a></p><div class="meta"><span class="badge core">연쇄 반응 · 다음 경험의 해금</span><span class="badge">내부 사례 × 공식 게임 사례</span><span class="badge">2026-12-27</span></div></header>
 <p class="related">함께 읽기: <a href="https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/impact-feel.html">타격감 종합 가이드 · HTML 프리뷰</a> — 예고·반동·접촉·피격·연쇄·멀티/롤백. · <a href="ai-development.html#numeric-drafts">미지정 수치 초안 원칙</a> · <a href="stats.html">공통 STAT 사전</a>.</p>
 <section class="section" id="overview" data-search><details class="wiki-section" open><summary><h2>0. 이 문서를 읽는 법</h2></summary><div class="section-body">
-<p>게임을 만들 때 반복해서 꺼내 볼 <b>기획 팁 모음</b>이다. 첫 주제는 바운코와 털실 대소동을 대표 레퍼런스로 삼은 <b>연쇄 반응의 재미</b>다. 두 번째 주제는 다음 지역·스테이지·새로운 기능을 해금하는 재미다. 세 번째 주제는 한두 줄 메인 규칙과 예외로 규칙을 설명하는 규칙 단순화다. 이후 주제는 독립된 장으로 덧붙인다. 구현 알고리즘보다 플레이어가 무엇을 보고, 예상하고, 조작하며, 다음 선택을 하게 되는지를 기록한다.</p>
+<p>게임을 만들 때 반복해서 꺼내 볼 <b>기획 팁 모음</b>이다. 새 아이디어는 <a href="#concept">콘셉트 설계</a>에서 시작해 <a href="#integration">첫 장면</a>으로 검토한다. 개별 시스템을 다듬을 때는 연쇄 반응, 해금, 규칙 단순화, 수치 초안 중 필요한 장을 연다. 구현 알고리즘보다 플레이어가 무엇을 보고, 예상하고, 조작하며, 다음 선택을 하게 되는지를 기록한다.</p>
 <div class="rule core"><div class="rule-title">먼저 남길 한 문장</div>한 번의 행동이 눈에 보이는 여러 결과로 이어지고, 그 결과가 다음 행동의 판을 바꾸면 재미있는 핵심 시스템이 될 수 있다.</div>
 <ul><li><b>사용자 기획 방향:</b> 연쇄 반응을 핵심 시스템으로 다루고, 대표 사례로 바운코와 털실 대소동을 사용한다. 다음 지역·스테이지·새로운 기능의 해금도 핵심 재미로 삼는다.</li><li><b>구현 확인:</b> 아래 고정 커밋의 코드에서 읽은 동작이다. 최신 배포 전체나 모든 상황을 직접 플레이해 검증했다는 뜻은 아니다.</li><li><b>설계 해석·제안:</b> 왜 재미있을 수 있는지와 다른 게임에 옮기는 방법이다. 사용자 테스트나 연구로 입증된 보편 법칙이 아니다.</li></ul>
-<p>사용자가 선택한 레퍼런스와 기획 의도를 출발점으로 삼되, 실제 플레이어의 즐거움·몰입·재도전 여부는 별도 관찰로 확인한다. 아래 권장안 전체가 사용자 확정 사양이라는 뜻은 아니다.</p></div></details></section><section class="section" id="chain-reaction" data-search><details class="wiki-section" open><summary><h2>1. 연쇄 반응의 재미</h2></summary><div class="section-body">
+<p>사용자가 선택한 레퍼런스와 기획 의도를 출발점으로 삼되, 실제 플레이어의 즐거움·몰입·재도전 여부는 별도 관찰로 확인한다. 아래 권장안 전체가 사용자 확정 사양이라는 뜻은 아니다.</p></div></details></section>
+<section class="section" id="concept" data-search><details class="wiki-section" open><summary><h2>콘셉트 설계 · 캐릭터에서 첫 행동까지</h2></summary><div class="section-body">
+<p>한 줄 시놉시스를 읽은 사람이 첫 장면과 자신이 할 행동을 떠올릴 수 있는지 본다. 캐릭터에서 시작해도, 먼저 재미를 발견한 조작에서 거꾸로 캐릭터를 찾아도 좋다.</p>
+<h3 id="character-choice">캐릭터의 매력을 선택으로 보여 주기</h3>
+<p>그 인물이 원하는 것, 포기하기 아까운 것, 남과 다르게 행동하는 이유를 고른다. 같은 위기에서 두 인물이 어떤 다른 선택을 할지 그려 본다. 선택에 필요한 능력이나 도구가 외형에서도 읽히면 첫 조작을 짐작하기 쉽다.</p>
+<p>가령 대장장이는 자기가 만든 검이 휘면 위험을 무릅쓰고 다시 벼린다. 무기상인은 창끝이 제 코앞을 스쳐도 손님이 성능에 감탄하는지 먼저 살핀다. 둘 다 무기를 상대하지만 전자는 결함을 고치고 후자는 실력을 보여 팔고 싶어 한다. 다음 행동이 달라지는 지점에서 개성이 드러난다.</p>
+<h3 id="character-conflict">모순에서 플레이 찾기</h3>
+<p>인물이 가장 잘하는 일을 성공시켰을 때 어떤 곤란이 생길지 묻는다. 그 곤란을 플레이어가 직접 다룰 수 있는지 확인한다. 모순은 아이디어를 찾는 선택지다. 장르에 따라 협동이나 발견으로도 같은 질문을 풀 수 있다.</p>
+<ul>
+<li><b>생산과 위협.</b> 농부가 작물을 더 키우면 수확 가치와 뿌리의 공격 범위가 함께 커진다. 지금 뽑을지, 더 키우고 공격을 피할지 고른다.</li>
+<li><b>능력과 대가.</b> 달팽이는 집을 굴려 공격한다. 던진 동안 몸을 숨길 수 없어 발사 각도를 잡을 때 회수 경로까지 살핀다.</li>
+<li><b>이익과 위험.</b> 무기상인이 비싼 창을 권하면 벌이가 커지는 만큼 자신이 피해야 할 찌르기도 길어진다.</li>
+</ul>
+<p>이 세 예시는 기획 대화에서 나온 소재를 변형한 설계 가설이다. 매번 가장 약한 무기만 권하면 유리하다면 선택이 사라진다. 서로 다른 상황에서 각 선택이 매력적인 이유를 먼저 찾아본다.</p>
+<h3 id="opening-motive">초기 시나리오 구성</h3>
+<p>평소 하던 일에서 출발해 오늘 벌어진 사건, 상대의 목적, 주인공이 지금 내리는 결정까지 짧게 잇는다. 양쪽 모두 그 행동을 택할 이유가 있으면 다음 판에도 같은 갈등이 생길 수 있다.</p>
+<p><b>한 줄 시놉시스</b> · 결투로 품질을 증명하는 무기상인은 비싼 무기를 팔려면 그 무기를 든 손님과 직접 싸워야 한다.</p>
+<p><b>발단</b> · 장터에 첫 손님이 찾아와 벽에 걸린 긴 창을 가리킨다. 이 상점에서는 손님이 고른 무기로 주인을 먼저 맞히면 공짜다. 상인은 손님이 내민 동전 주머니를 보고 짧은 창 옆에 더 긴 창을 꺼내 놓는다. 플레이어가 긴 창을 건넨다. 손님이 창을 겨누자 상인은 진열대 뒤에서 작은 방패를 꺼낸다.</p>
+<p><b>개연성을 고친 과정</b> · 초안에서는 구매자가 매번 상점을 습격했다. 손님이 왜 돈을 먼저 내는지, 상인이 왜 다시 파는지 설명하기 어려웠다. 시합 결과로 지불 여부를 정하는 가게의 관습 하나로 두 사람의 참여 동기와 승패의 의미를 연결했다.</p>
+</div></details></section>
+<section class="section" id="integration" data-search><details class="wiki-section" open><summary><h2>통합 설계 · 한 장면으로 검토하기</h2></summary><div class="section-body">
+<p>시놉시스에서 약속한 경험을 실제 입력 한 번과 그 뒤의 선택까지 따라가 본다. 아래는 전투 중심으로 풀어 본 무기상인 예시다. 비전투 게임이라면 그 게임에서 가장 자주 하는 행동을 따라간다.</p>
+<h3 id="first-duel">첫 결투에서 보여 줄 것</h3>
+<ol>
+<li><b>선택.</b> 손님이 짧은 창과 긴 창을 번갈아 보고 각각 다른 크기의 돈주머니를 올린다. 플레이어가 한 자루를 건넨다. 손님은 건네받은 바로 그 창을 들어 올린다.</li>
+<li><b>예고.</b> 손님이 뒤로 당긴 창끝과 바닥에 드리운 그림자로 거리를 가늠한다. 상인이 주머니에 손을 뻗다가 방패를 고쳐 쥔다. 이때부터 직접 움직일 수 있다.</li>
+<li><b>조작.</b> 찌르기를 옆으로 피하고 창을 거두기 전에 방패로 손님을 먼저 건드린다. 긴 창은 멀리까지 닿지만 회수가 느려 빈틈이 크다. 짧은 창에는 거리를 벌리는 편이 쉽다.</li>
+<li><b>결과.</b> 상인이 먼저 맞히면 돈주머니가 계산대로 넘어간다. 손님이 먼저 맞히면 주머니를 챙긴다. 어느 쪽이 이겨도 손님은 창을 들고 떠난다.</li>
+<li><b>다음 판단.</b> 다음 손님은 좁은 노점 앞으로 온다. 옆으로 피할 공간이 줄어도 긴 창의 높은 값을 노릴지 다시 결정한다.</li>
+</ol>
+<p>진열과 흥정은 무기를 건네는 선택 하나로 압축했다. 첫 손님부터 본게임의 공격과 회피를 사용한다. 패배해도 다음 손님과 겨룰 수 있도록 후속 시합에 필요한 무기까지 잃는 구조는 피한다.</p>
+<h3 id="integration-review">연결이 끊긴 곳 찾기</h3>
+<ul>
+<li>대사를 지우고 첫 장면을 보여 준 뒤 “둘은 왜 겨루고, 이기면 무엇을 얻나요?”라고 묻는다. 답이 갈리면 동전이 어느 쪽으로 넘어가는지부터 살핀다.</li>
+<li>두 창을 같은 자리에서 상대해 본다. 길이만 달라 보이고 같은 회피로 늘 이긴다면 실제 공격 거리와 회복 동작을 대조한다.</li>
+<li>한 판 뒤 “다음에는 무엇을 건네고 싶나요? 왜요?”라고 묻는다. 전투 경험이 다음 선택에 쓰였는지 확인한다.</li>
+</ul>
+<p>첫 장면은 <a href="../quality/templates/game-spec.md">게임 스펙</a>에 기록한다. 개념은 <a href="../quality/fun-terms.md">재미 용어 사전</a>의 ★C·★F·4번·7번, 손의 조절은 <a href="game-feel.html#mechanics">조작감</a>, 접촉과 반응은 <a href="impact-feel.html#impact-control">타격감</a>, 화면에서 다음 행동을 읽는 방법은 <a href="visual-ux.html#player-action-ux">행동 중심 UX</a>에서 확인한다.</p>
+<p>위 질문은 첫 플레이를 관찰하기 위한 제안이다. 실제 판정은 <a href="quality.html#fun">기존 재미 검증 기준</a>을 따른다.</p>
+</div></details></section>
+<section class="section" id="chain-reaction" data-search><details class="wiki-section" open><summary><h2>1. 연쇄 반응의 재미</h2></summary><div class="section-body">
 <div class="kicker">첫 번째 기획 주제 · Chain reaction</div>
 <p><b>연쇄 반응</b>은 앞선 사건이 다음 사건의 조건을 만들며 이어지는 구조다. “공격력 +10%”처럼 결과값만 커지는 것과 달리, 튕김·이동·합체·전파처럼 <b>원인에서 결과까지의 변화가 화면에 남는 것</b>이 이 문서의 초점이다. 조건부 추가 피해도 그 자체로 유효한 성장 요소지만, 숫자만 바뀌면 여기서 말하는 연쇄의 경험은 약하다.</p>
 <div class="flow" aria-label="연쇄 반응의 기본 흐름"><span>판을 읽는다</span><b>→</b><span>한 번 건드린다</span><b>→</b><span>결과가 이어진다</span><b>→</b><span>달라진 판을 읽는다</span></div>
