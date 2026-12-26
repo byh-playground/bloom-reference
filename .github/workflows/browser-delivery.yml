@@ -26,10 +26,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check out the reviewed World selector
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: byh-playground/bloom-world
+          ref: bddc9040e2e3b008acc0cff225be46c7df83013b
+          path: .delivery-policy
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /management/policy.mjs
+            /management/policies.json
       - uses: ./.github/actions/check-browser
         with:
-          mode: organization
+          mode: ${{ github.event_name == 'schedule' && 'scheduled' || 'organization' }}
       - name: Check new-game template and release rejection cases
+        if: github.event_name != 'schedule'
         run: |
           node tools/browser-delivery.test.mjs .delivery-kit/browser-build.mjs
+          node tools/browser-delivery-schedule.test.mjs .delivery-policy/management
           node examples/game-template/tools/check-template.test.mjs

@@ -108,15 +108,63 @@ export async function inspect(name, verify, community = false, get = request) {
         await rm(dir, { recursive: true, force: true });
     }
 }
+// PM-017. Pull configuration as data from one live main commit. Only the
+// reviewed World checkout supplies executable code, even on a scheduled run.
+export async function readWorld(get = request) {
+    const base = 'https://api.github.com/repos/' + organization + '/bloom-world/';
+    const sha = JSON.parse(await get(base + 'git/ref/heads/main', true)).object.sha;
+    assert.match(sha, /^[a-f0-9]{40}$/);
+    const [catalog, policy] = await Promise.all(
+        ['projects.json', 'policies.json'].map(async (file) => {
+            const data = JSON.parse(await get(base + 'contents/management/' + file + '?ref=' + sha, true));
+            assert.ok(data.type === 'file' && data.encoding === 'base64', 'World configuration unavailable: ' + file);
+            return JSON.parse(Buffer.from(data.content, 'base64').toString('utf8'));
+        }),
+    );
+    return { sha, catalog, policy };
+}
+export function schedule(names, { catalog, policy }, select, now = new Date()) {
+    // UTC Sunday starts slot 0. Queue delay within a six-hour slot must not skip daily checks.
+    const hour = now.getUTCDay() * 24 + Math.floor(now.getUTCHours() / 6) * 6;
+    const due = new Set(select(catalog, policy, { operation: 'availability', hour }));
+    const byId = new Map(catalog.projects.map((p) => [p.id, p]));
+    const missing = names.filter((id) => !byId.has(id));
+    const checks = names.filter((id) => due.has(id) || !byId.has(id));
+    const availability = new Set(checks.filter((id) => byId.get(id)?.lifecycle === 'legacy'));
+    return { hour, missing, checks, availability };
+}
+export async function checkAvailability(name, get = request) {
+    const html = await get(site + repo(name) + '/');
+    assert.match(html.toString('utf8'), /<html[\s>]/i, 'Missing public HTML: ' + name);
+    return { name, available: true };
+}
 async function main() {
     const [mode, tool, file] = process.argv.slice(2);
     const { verifyBrowserRelease } = await import(pathToFileURL(resolve(tool)).href);
-    const names =
-        mode === 'organization' ? await discover() : registrations(JSON.parse(await readFile(file, 'utf8')), mode);
+    const names = mode === 'plaza' ? registrations(JSON.parse(await readFile(file, 'utf8')), mode) : await discover();
     assert.ok(names.length && new Set(names).size === names.length, 'Empty or duplicate registry');
-    await concurrent(names, async (name) => {
+    let targets = names;
+    let availability = new Set();
+    if (mode === 'scheduled') {
+        const { select } = await import(pathToFileURL(resolve('.delivery-policy/management/policy.mjs')).href);
+        const world = await readWorld();
+        const plan = schedule(names, world, select);
+        targets = plan.checks;
+        availability = plan.availability;
+        console.log(JSON.stringify({ world: world.sha, hour: plan.hour, targets, availability: [...availability] }));
+        for (const id of plan.missing) {
+            console.error('World 미등록 저장소: ' + id + ' · 미분류 등록 필요 (PM-017)');
+            process.exitCode = 1;
+        }
+    } else {
+        assert.ok(mode === 'organization' || mode === 'plaza', 'Unknown audit mode');
+    }
+    await concurrent(targets, async (name) => {
         try {
-            console.log(JSON.stringify(await inspect(name, verifyBrowserRelease, mode === 'plaza')));
+            const result = availability.has(name)
+                ? await checkAvailability(name)
+                : await inspect(name, verifyBrowserRelease, mode === 'plaza');
+            console.log(JSON.stringify(result));
         } catch (error) {
             console.error(name, error.message);
             process.exitCode = 1;
