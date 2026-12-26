@@ -129,8 +129,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <header class="doc-header">
         <div class="kicker">All Rules</div>
         <h1>BLOOM 전체 규칙 목록</h1>
-        <p class="subtitle">공통 규칙 98개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.</p>
-        <div class="meta"><span class="badge core">전체 98개</span><span class="badge">코어 17개</span><span class="badge">팩 13개</span></div>
+        <p class="subtitle">공통 규칙 99개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.</p>
+        <div class="meta"><span class="badge core">전체 99개</span><span class="badge">코어 18개</span><span class="badge">팩 13개</span></div>
       </header>
 <div class="notice"><strong>전체 규칙 목록</strong><br>평소에는 <a href="index.html">AGENTS.md</a> 코어와 팩만 읽는다. 분류 불가·전체 검색용 폴백. 생성물.</div>
 <section class="section" id="pack-core" data-search>
@@ -154,6 +154,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="PM-012" data-priority="-"><span class="rule-id">PM-012</span><strong>Definition of Done · Docs as Code</strong> — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. <a class="rule-detail" href="project-management.html#docs">상세</a></li>
 <li class="rule-line" id="PM-013" data-priority="-"><span class="rule-id">PM-013</span><strong>KISS · Minimal Complexity</strong> — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. <a class="rule-detail" href="project-management.html#complexity">상세</a></li>
 <li class="rule-line" id="PM-016" data-priority="-"><span class="rule-id">PM-016</span><strong>Build Once · 브라우저 공통 빌드와 로딩</strong> — 신규·기존 게임은 GameKit 공통 빌드와 로더를 사용한다. PR과 게시 CI에서 실제 배포 산출물을 검증하고 통과한 파일만 게시한다. 위반 판별: 원본을 그대로 게시하거나 공통 로더·번들·산출물 검사를 생략했다. <a class="rule-detail" href="project-management.html#browser-delivery">상세</a></li>
+<li class="rule-line" id="PM-017" data-priority="-"><span class="rule-id">PM-017</span><strong>Allowlist · 일괄 작업</strong> — 저장소 조사 전과 병합 직전 최신 bloom-world에서 <code>node management/scripts/status.mjs --targets --operation 작업명</code>으로 범위를 정한다. 조회 실패 시 중단한다. 위반 판별: 사용자 지정 없이 범위 밖을 작업했다. <a class="rule-detail" href="project-management.html#lifecycle">상세</a></li>
 </ul>
 </section>
 <section class="section" id="pack-work-design" data-search>
