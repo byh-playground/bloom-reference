@@ -1,0 +1,1810 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>조작감 연구소 · BLOOM</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #080e19;
+      color: #f1f6ff;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+      word-break: keep-all;
+    }
+    main {
+      max-width: 1340px;
+      margin: auto;
+      padding: clamp(14px, 3vw, 42px);
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #283344;
+      padding-bottom: 16px;
+    }
+    b,
+    small {
+      font: 700 12px monospace;
+      letter-spacing: 0.12em;
+      color: #69f2ce;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 48px);
+      letter-spacing: -0.055em;
+      margin-top: 18px;
+    }
+    p {
+      color: #afbed4;
+    }
+    button,
+    a {
+      font: inherit;
+      cursor: pointer;
+      color: #d2def0;
+      background: #141e30;
+      border: 1px solid #2c3a51;
+      padding: 8px 14px;
+      border-radius: 24px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    button:hover,
+    a:hover,
+    :focus-visible {
+      border-color: #69f2ce;
+      outline-color: #69f2ce;
+    }
+    button[aria-pressed="true"] {
+      background: #69f2ce;
+      color: #081222;
+    }
+    nav {
+      justify-content: flex-start;
+      margin: 22px 0 16px;
+      gap: 6px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+    }
+    .tile {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 18px;
+      text-align: left;
+      background: #101a2b;
+      max-width: 640px;
+      width: 100%;
+    }
+    .tile div {
+      padding: 13px 17px;
+    }
+    .tile strong {
+      font-size: 19px;
+      color: white;
+    }
+    .tile span {
+      display: block;
+      color: #a6b8d4;
+    }
+    .tile small {
+      float: right;
+      line-height: 30px;
+      letter-spacing: 0;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 720/420;
+      background: #101b30;
+    }
+    #stage {
+      touch-action: none;
+      cursor: crosshair;
+      border-radius: 18px;
+      max-height: 65dvh;
+      width: auto;
+      max-width: 100%;
+      margin: auto;
+    }
+    #player {
+      margin: auto;
+      max-width: 1080px;
+    }
+    #player .row {
+      margin: 15px 0;
+    }
+    #player nav:empty {
+      display: none;
+    }
+    #hint {
+      color: white;
+      margin: 10px 0 18px;
+    }
+    #player h2 {
+      font-size: 21px;
+    }
+    button:active {
+      transform: scale(0.99);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 550px) {
+      nav button {
+        padding: 7px 10px;
+      }
+      header b {
+        font-size: 10px;
+      }
+      header a {
+        font-size: 12px;
+      }
+      #player h2 {
+        font-size: 17px;
+      }
+      #player .row button {
+        padding: 7px 10px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>BLOOM / GAME FEEL</b
+      ><a href="../rules/game-feel.html">조작 설계 가이드 ↗</a>
+    </header>
+    <section id="gallery">
+      <h1>조작감 연구소</h1>
+      <p>
+        카드를 열어 직접 움직여 보세요. 같은 동작도 힘이 전달되는 방식에 따라
+        달라집니다.
+      </p>
+      <nav id="tabs"><button id="pause">시연 정지</button></nav>
+      <div id="grid"></div>
+    </section>
+    <section id="player" hidden>
+      <div class="row">
+        <button id="back">← 목록</button>
+        <h2 id="title"></h2>
+        <button id="reset">초기화</button>
+      </div>
+      <nav id="variants"></nav>
+      <p id="hint"></p>
+      <canvas width="1080" height="630" id="stage"></canvas
+      ><button
+        hidden
+        id="action"
+        style="
+          display: block;
+          margin: 12px auto;
+          touch-action: none;
+          user-select: none;
+        "
+      ></button>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    function simulation() {
+      const TAU = Math.PI * 2,
+        clamp = (v, min, max) => Math.max(min, Math.min(max, v)),
+        V = (x = 0, y = 0, z = 0) => ({ x, y, z }),
+        mint = "#54f1cc",
+        gold = "#ffc663",
+        pink = "#ff6686",
+        blue = "#659aff",
+        white = "#edfaff";
+      const library = [];
+      function register(
+        id,
+        title,
+        label,
+        hint,
+        category,
+        factory,
+        variants = [],
+      ) {
+        library.push({ id, title, label, hint, category, factory, variants });
+      }
+      // Signed displacement across the atan2 seam.
+      register(
+        "twist",
+        "Twist",
+        "비틀림과 역회전",
+        "금색 손잡이를 누르고 원을 그리세요. 두 바퀴까지 감은 뒤 놓으면 반대로 풀립니다.",
+        "탄성",
+        () => {
+          let a = 0,
+            w = 0,
+            last = null,
+            flash = 0;
+          const tip = (q, r = 136, h = 102) =>
+            V(Math.cos(q) * r, h, Math.sin(q) * r);
+          return {
+            demo(t) {
+              const u = t % 4,
+                q = Math.min(2.45, u) * 4.7;
+              return { ...tip(q), down: u < 2.45 };
+            },
+            step(i, dt) {
+              flash = Math.max(0, flash - dt);
+              if (i.down) {
+                const q = Math.atan2(i.z, i.x);
+                w = 0;
+                if (Math.hypot(i.z, i.x) < 25) {
+                  last = null;
+                  return;
+                }
+                if (last !== null)
+                  a = clamp(
+                    a + Math.atan2(Math.sin(q - last), Math.cos(q - last)),
+                    -2 * TAU,
+                    2 * TAU,
+                  );
+                last = q;
+              } else {
+                last = null;
+                w += (-132 * a - 7.8 * w) * dt;
+                const prev = a;
+                a += w * dt;
+                if (Math.abs(a) + Math.abs(w) < 0.002) {
+                  a = w = 0;
+                }
+                if (prev * a <= 0 && Math.abs(w) > 7) {
+                  flash = 0.1;
+                  return [{ p: tip(a), color: gold }];
+                }
+              }
+            },
+            draw(d) {
+              d.shadow(V(), 114);
+              d.ring(V(), 144, 3, blue);
+              for (let k = 0; k < 6; k++) {
+                let prev;
+                for (let j = 0; j <= 32; j++) {
+                  const u = j / 32,
+                    p = tip(
+                      (k * TAU) / 6 + a * u,
+                      68 -
+                        (24 * Math.sin(Math.PI * u) * Math.abs(a)) / (2 * TAU),
+                      5 + 97 * u,
+                    );
+                  if (prev) d.line(prev, p, 6, k % 2 ? blue : mint);
+                  prev = p;
+                }
+              }
+              d.ring(V(0, 102), 70, 6, white);
+              d.line(tip(a, 0), tip(a), 10, gold);
+              d.ball(tip(a), 17, flash ? white : gold);
+              d.ball(tip(a, 0), 12, white);
+              for (let j = 0; j < 40; j++)
+                d.ball(
+                  V((j - 19.5) * 7, 3, 182),
+                  2.8,
+                  j < (Math.abs(a) * 20) / TAU ? gold : "#334969",
+                );
+            },
+          };
+        },
+      );
+      function chain(tail) {
+        let grip = V(0, 15, 0);
+        const n = tail ? 9 : 1,
+          links = Array.from({ length: n }, (_, j) => ({
+            ...V(tail ? (-145 * (j + 1)) / n : 0, 15, 0),
+            vx: 0,
+            vz: 0,
+          })),
+          end = links[n - 1];
+        const targets = Array.from({ length: 8 }, (_, j) => ({
+          ...V(
+            219 * Math.cos((j * TAU) / 8),
+            14,
+            148 * Math.sin((j * TAU) / 8),
+          ),
+          cool: 0,
+        }));
+        return {
+          demo(t) {
+            return {
+              x: 135 * Math.cos(t * 3),
+              z: 94 * Math.sin(t * 3),
+              down: t % 2 < 0.62,
+            };
+          },
+          step(i, dt) {
+            const events = [];
+            const old = links.map((p) => ({ ...p }));
+            for (const k of ["x", "z"]) {
+              grip[k] += clamp(i[k] - grip[k], -650 * dt, 650 * dt);
+              for (let j = 0; j < n; j++) {
+                const p = links[j],
+                  v = "v" + k;
+                if (!tail)
+                  p[v] +=
+                    ((grip[k] - p[k]) * (i.down ? 105 : 25) -
+                      p[v] * (i.down ? 4 : 2.6)) *
+                    dt;
+                p[k] += p[v] * dt;
+              }
+            }
+            for (let iter = 0; iter < (tail ? 12 : 1); iter++) {
+              links.forEach((p, j) => {
+                const q = j ? links[j - 1] : grip,
+                  dx = p.x - q.x,
+                  dz = p.z - q.z,
+                  r = Math.hypot(dx, dz) || 0.001;
+                const f = Math.max(0, 1 - (tail ? 17 : 190) / r) / (j ? 2 : 1);
+                p.x -= dx * f;
+                p.z -= dz * f;
+                if (j) {
+                  q.x += dx * f;
+                  q.z += dz * f;
+                }
+                p.x = clamp(p.x, -303, 303);
+                p.z = clamp(p.z, -183, 183);
+              });
+            }
+            links.forEach((p, j) => {
+              for (const k of ["x", "z"])
+                p["v" + k] =
+                  clamp((p[k] - old[j][k]) / dt, -1200, 1200) *
+                  (tail ? 0.976 : 1);
+            });
+            for (const q of targets) {
+              q.cool -= dt;
+              if (
+                q.cool <= 0 &&
+                Math.hypot(end.x - q.x, end.z - q.z) < 32 &&
+                Math.hypot(end.vx, end.vz) > 120
+              ) {
+                q.cool = 1.4;
+                end.vx *= 0.73;
+                end.vz *= 0.73;
+                events.push({ p: q, color: pink });
+              }
+            }
+            return events;
+          },
+          draw(d) {
+            targets.forEach((q) => {
+              d.ring(q, 17, 2, "#593850");
+              if (q.cool <= 0) {
+                d.shadow(q, 14);
+                d.ball(q, 14, pink);
+              }
+            });
+            let prev = grip;
+            links.forEach((p, j) => {
+              d.line(prev, p, tail ? 6 : 3, mint);
+              if (j < n - 1) d.ball(p, 7, blue);
+              prev = p;
+            });
+            d.shadow(grip, 14);
+            d.ball(grip, 14, white);
+            d.shadow(end, 19);
+            d.ball(end, 19, gold);
+          },
+        };
+      }
+      register(
+        "orbit",
+        "Orbit Smash",
+        "철구의 관성과 장력",
+        "커서를 둥글게 휘둘러 분홍 표적을 깨세요. 클릭이나 스페이스로 줄을 당기고 놓으면 크게 돌아요.",
+        "탄성",
+        () => chain(false),
+      );
+      register(
+        "tail",
+        "Tail Mace",
+        "마디를 따라 전해지는 관성",
+        "좌우로 크게 움직이다 방향을 바꿔 꼬리 끝으로 표적을 치세요.",
+        "관절",
+        () => chain(true),
+      );
+      function rebound(timing) {
+        let z = -165,
+          v = 228,
+          a = 0,
+          x = 0,
+          vx = 0,
+          windowLeft = 0,
+          bright = 0;
+        return {
+          demo(t) {
+            return { x: 185 * Math.sin(t * 3.4), z: 0, down: z > 83 && v > 0 };
+          },
+          step(i, dt) {
+            bright = Math.max(0, bright - dt);
+            windowLeft = i.press ? 0.12 : Math.max(0, windowLeft - dt);
+            if (!timing) a = clamp(i.x / 320, -1, 1) * 0.57;
+            x += vx * dt;
+            z += v * dt;
+            if (z < -173 || Math.abs(x) > 295) {
+              z = -165;
+              v = 228;
+              x = vx = 0;
+            }
+            if (z >= 104 && v > 0) {
+              const good = timing && windowLeft > 0;
+              bright = good ? 0.32 : 0;
+              v = -(good ? 590 : 228) * Math.cos(2 * a);
+              vx = 228 * Math.sin(2 * a);
+              windowLeft = 0;
+              return [{ p: V(0, 15, z), color: good ? gold : mint }];
+            }
+          },
+          draw(d) {
+            const bar = (r) => V(r * Math.cos(a), 15, 119 + r * Math.sin(a));
+            d.line(bar(-92), bar(92), 12, bright ? gold : mint);
+            if (!timing) {
+              for (let j = 1; j <= 9; j++)
+                d.ball(
+                  V(
+                    20 * j * Math.sin(2 * a),
+                    15,
+                    104 - 20 * j * Math.cos(2 * a),
+                  ),
+                  3,
+                  blue,
+                );
+            } else {
+              d.line(V(-92, 1, 77), V(92, 1, 77), 3, gold);
+              d.ring(V(0, 0, 104), 39, windowLeft ? 9 : 2, gold);
+            }
+            const p = V(x, 15, z);
+            d.shadow(p, 17);
+            d.ball(p, 15, bright ? gold : white);
+          },
+        };
+      }
+      register(
+        "deflect",
+        "Deflect",
+        "반사각 제어",
+        "좌우로 움직여 반사판을 기울이세요. 점선으로 공이 튕겨 나갈 방향을 조준합니다.",
+        "충돌",
+        () => rebound(false),
+      );
+      register(
+        "bounce",
+        "Perfect Bounce",
+        "충돌 직전의 입력",
+        "공의 중심이 노란 선을 지나면 톡 누르세요. 충돌 직전 120ms 안에 새로 누르면 금색으로 가속합니다.",
+        "충돌",
+        () => rebound(true),
+      );
+      register(
+        "spider",
+        "Spider Stomp",
+        "발 고정 · 2관절 역운동학",
+        "포인터를 옮겨 걷고, 꾹 눌러 웅크린 뒤 놓으면 지면을 내리쳐요.",
+        "관절",
+        function (variant = 0) {
+          // Number of feet, half hip span, stance width, hip height, link length,
+          // step duration (seconds), body speed and color.
+          const [n, span, width, height, length, period, speed, shell] = [
+            [8, 18, 61, 32, 53, 0.15, 164, mint],
+            [6, 16, 51, 35, 48, 0.135, 182, blue],
+            [4, 22, 26, 44, 40, 0.165, 155, gold],
+            [8, 15, 58, 25, 50, 0.13, 184, pink],
+            [2, 0, 19, 55, 39, 0.2, 115, white],
+          ][variant];
+          const crab = variant === 3,
+            trotter = variant === 2,
+            biped = n === 2;
+          let x = 0,
+            z = 0,
+            a = crab ? -Math.PI / 2 : 0,
+            h = height,
+            charge = 0,
+            flight = 0,
+            power = 0,
+            settle = 0,
+            group = 0;
+          function local(f, r, y, angle = a, cx = x, cz = z) {
+            const c = Math.cos(angle),
+              s = Math.sin(angle);
+            return V(cx + c * f - s * r, y, cz + s * f + c * r);
+          }
+          const feet = Array.from({ length: n }, (_, index) => {
+            const row = Math.floor(index / 2),
+              u = biped ? 0 : (row * 2) / (n / 2 - 1) - 1,
+              side = index % 2 ? 1 : -1;
+            const forward = u * span,
+              lateral = side * (crab ? 18 : 12);
+            const reach = u * (span + (trotter ? 5 : crab ? 20 : 29));
+            const spread = side * width * (1 - 0.13 * u * u);
+            return {
+              forward,
+              lateral,
+              side,
+              u,
+              reach,
+              spread,
+              team: (row + index) % 2,
+              p: local(reach, spread, 0),
+              swing: null,
+            };
+          });
+          function hip(f) {
+            return local(f.forward, f.lateral, h);
+          }
+          // The straight-line axis defines the midpoint. Project the pole into
+          // its normal plane to solve the equal-length links analytically.
+          function knee(f, A) {
+            const B = f.p;
+            const dx = B.x - A.x,
+              dy = B.y - A.y,
+              dz = B.z - A.z;
+            const pole =
+              biped || trotter
+                ? local(f.u < 0 ? -1 : 1, 0.25 * f.side, 0, a, 0, 0)
+                : local(0, 0.6 * f.side, 1, a, 0, 0);
+            const d2 = dx * dx + dy * dy + dz * dz;
+            const dot = (dx * pole.x + dy * pole.y + dz * pole.z) / d2;
+            const i = pole.x - dot * dx,
+              j = pole.y - dot * dy,
+              k = pole.z - dot * dz;
+            const off =
+              Math.sqrt(Math.max(0, length * length - d2 / 4)) /
+              Math.hypot(i, j, k);
+            return V(
+              A.x + dx / 2 + i * off,
+              A.y + dy / 2 + j * off,
+              A.z + dz / 2 + k * off,
+            );
+          }
+          function walk(i, dt, finish = false) {
+            const dx = clamp(i.x, -228, 228) - x,
+              dz = clamp(i.z, -108, 108) - z;
+            const dist = Math.hypot(dx, dz);
+            const advance = Math.min(speed, dist * 8);
+            const vx = dist > 0.15 ? (dx / dist) * advance : 0,
+              vz = dist > 0.15 ? (dz / dist) * advance : 0;
+            const turn = Math.atan2(dz, dx) + (crab ? Math.PI / 2 : 0) - a;
+            const omega =
+              dist > 3
+                ? clamp(
+                    Math.atan2(Math.sin(turn), Math.cos(turn)) * 5,
+                    -2.4,
+                    2.4,
+                  )
+                : 0;
+            const nx = x + vx * dt,
+              nz = z + vz * dt,
+              na = a + omega * dt;
+            // Limit the trunk, never drag planted feet. Reserve the upright
+            // height so the landing recoil cannot overextend a planted leg.
+            if (
+              feet.every((f) => {
+                const p = local(f.forward, f.lateral, height, na, nx, nz);
+                const reachable = (q) =>
+                  Math.hypot(p.x - q.x, p.z - q.z, height) < 2 * length - 1;
+                return reachable(f.p) && (!f.swing || reachable(f.swing.to));
+              })
+            ) {
+              x = nx;
+              z = nz;
+              a = na;
+            }
+            for (const f of feet) {
+              if (!f.swing) continue;
+              const s = f.swing;
+              s.t = Math.min(1, s.t + dt / period);
+              const u = s.t * s.t * (3 - 2 * s.t);
+              f.p = V(
+                s.from.x + (s.to.x - s.from.x) * u,
+                13 * 16 * u * u * (1 - u) * (1 - u),
+                s.from.z + (s.to.z - s.from.z) * u,
+              );
+              if (s.t === 1) f.swing = null;
+            }
+            if (finish || feet.some((f) => f.swing)) return;
+            const needsStep = (f) => {
+              const home = local(f.reach, f.spread, 0);
+              return Math.hypot(home.x - f.p.x, home.z - f.p.z) > 12;
+            };
+            if (!feet.some(needsStep)) return;
+            if (!feet.some((f) => f.team === group && needsStep(f)))
+              group = 1 - group;
+            for (const f of feet) {
+              if (f.team !== group) continue;
+              const lead = Math.min(period * 1.45, dist / Math.max(1, advance));
+              const to = local(
+                f.reach,
+                f.spread,
+                0,
+                a + omega * lead,
+                x + vx * lead,
+                z + vz * lead,
+              );
+              const root = hip(f);
+              const max = Math.sqrt((2 * length - 2) ** 2 - height ** 2);
+              const ratio = max / Math.hypot(to.x - root.x, to.z - root.z);
+              if (ratio < 1) {
+                to.x = root.x + (to.x - root.x) * ratio;
+                to.z = root.z + (to.z - root.z) * ratio;
+              }
+              f.swing = { t: 0, from: f.p, to };
+            }
+            group = 1 - group;
+          }
+          return {
+            demo(t) {
+              return {
+                x: 166 * Math.sin(t * 1.35),
+                z: 85 * Math.sin(t * 2.7),
+                down: t % 3.3 > 2.65,
+              };
+            },
+            step(i, dt) {
+              if (flight > 0) {
+                flight = Math.max(0, flight - dt);
+                const lift =
+                  Math.sin((Math.PI * flight) / 0.28) * (8 + power * 28);
+                h = height + lift;
+                for (const f of feet) f.p.y = lift;
+                if (!flight) {
+                  settle = 0.24;
+                  return feet.map((f) => ({ p: { ...f.p }, color: shell }));
+                }
+                return;
+              }
+              if (settle > 0) {
+                settle = Math.max(0, settle - dt);
+                h =
+                  height -
+                  (5 + power * 9) * Math.sin((Math.PI * settle) / 0.24) ** 2;
+                return;
+              }
+              if (i.down || charge > 0) {
+                // Finish the airborne group before loading the whole stance.
+                if (feet.some((f) => f.swing)) {
+                  walk({ x, z }, dt, true);
+                  charge = Math.max(0.05, charge);
+                  return;
+                }
+                if (i.down) {
+                  charge = Math.min(1, charge + dt * 1.7);
+                  h = height * (1 - 0.52 * charge);
+                  return;
+                }
+                power = charge;
+                flight = 0.28;
+                charge = 0;
+                return;
+              }
+              walk(i, dt);
+            },
+            draw(d) {
+              const dark = "#24435d";
+              d.shadow(V(x, h, z), 26);
+              if (charge > 0) d.ring(V(x, 0, z), 75 - charge * 49, 3, gold);
+              for (const f of feet) {
+                const A = hip(f),
+                  K = knee(f, A);
+                d.shadow(f.p, 7);
+                d.line(A, K, 11, dark);
+                d.line(A, K, 6, shell);
+                d.line(K, f.p, 6, white);
+                d.ball(K, 7, dark);
+                d.ball(K, 4, shell);
+                d.ball(f.p, 5, f.p.y > 0 ? gold : shell);
+              }
+              const wide = crab ? 23 : 12;
+              d.line(local(-span, 0, h), local(span, 0, h), 26, dark);
+              for (const side of [-1, 1]) {
+                d.ball(local(0, side * (wide - 6), h + 3), 14, shell);
+                if (crab) {
+                  d.line(
+                    local(14, side * 19, h),
+                    local(34, side * 32, h + 4),
+                    9,
+                    dark,
+                  );
+                  d.ball(local(35, side * 32, h + 4), 11, pink);
+                }
+              }
+              d.ball(local(-span, 0, h + 3), biped ? 12 : 18, shell);
+              d.ball(local(span + 5, 0, h + 5), 15, dark);
+              for (const side of [-1, 1])
+                d.ball(
+                  local(span + 14, side * 6, h + 13),
+                  4,
+                  charge ? gold : white,
+                );
+            },
+          };
+        },
+        ["거미", "삼각 보행", "네발 트로트", "게걸음", "이족 보행"],
+      );
+      {
+        // Ground-plane contacts never introduce vertical impulses.
+        const puck = (x = 0, z = 0, y = 16) => ({
+          ...V(x, y, z),
+          vx: 0,
+          vz: 0,
+        });
+        function collide(a, b, r) {
+          const dx = b.x - a.x,
+            dz = b.z - a.z,
+            d = Math.hypot(dx, dz);
+          if (d >= 2 * r) return 0;
+          const nx = d ? dx / d : 1,
+            nz = d ? dz / d : 0,
+            sep = r - d / 2;
+          a.x -= nx * sep;
+          a.z -= nz * sep;
+          b.x += nx * sep;
+          b.z += nz * sep;
+          const impulse =
+            0.94 * Math.max(0, (a.vx - b.vx) * nx + (a.vz - b.vz) * nz);
+          a.vx -= impulse * nx;
+          a.vz -= impulse * nz;
+          b.vx += impulse * nx;
+          b.vz += impulse * nz;
+          return impulse;
+        }
+        function drift(p, dt, drag, cap = 950) {
+          const speed = Math.hypot(p.vx, p.vz),
+            factor =
+              speed < (drag > 0 && drag < 1 ? 2.5 : 0.1)
+                ? 0
+                : Math.min(cap / speed, Math.exp(-drag * dt));
+          p.vx *= factor;
+          p.vz *= factor;
+          p.x += dt * p.vx;
+          p.z += dt * p.vz;
+        }
+        function walls(p, events, bounce = 0.82) {
+          for (const [axis, limit] of [
+            ["x", 300],
+            ["z", 180],
+          ]) {
+            const sign = Math.sign(p[axis]),
+              key = "v" + axis;
+            if (Math.abs(p[axis]) <= limit) continue;
+            p[axis] = sign * limit;
+            if (sign * p[key] > 180)
+              events.push({ p: V(p.x, p.y, p.z), color: gold });
+            if (sign * p[key] > 0) p[key] *= -bounce;
+          }
+        }
+        function marble(d, p, r, c) {
+          d.shadow(p, r);
+          d.ball(p, r, c);
+        }
+        function field(magnet) {
+          const balls = Array.from({ length: 14 }, (_, j) =>
+            puck(
+              136 * Math.cos((TAU * j) / 14),
+              112 * Math.sin((TAU * j) / 14),
+              14,
+            ),
+          );
+          let source = V(),
+            active = false,
+            wave = null;
+          return {
+            demo(t) {
+              return magnet
+                ? {
+                    x: 172 * Math.sin(2 * t),
+                    z: 90 * Math.cos(3 * t),
+                    down: t % 2 < 1.42,
+                  }
+                : {
+                    x: 186 * Math.sin(2.3 * t),
+                    z: 120 * Math.cos(3 * t),
+                    down: t % 0.87 < 0.15,
+                  };
+            },
+            step(i, h) {
+              const events = [];
+              active = i.down;
+              source = V(i.x, 4, i.z);
+              if (!magnet && i.press) {
+                wave = { p: source, r: 0, hit: new Set() };
+                events.push({ p: source, color: gold });
+              }
+              if (wave) {
+                wave.r += 1200 * h;
+                if (wave.r > 570) wave = null;
+              }
+              for (const b of balls) {
+                const origin = magnet ? source : wave?.p;
+                if (origin) {
+                  const x = origin.x - b.x,
+                    z = origin.z - b.z,
+                    r = Math.hypot(x, z);
+                  let f = 0;
+                  if (magnet && active) f = (3200 * h) / Math.hypot(80, r);
+                  if (wave && r <= wave.r + 14 && !wave.hit.has(b)) {
+                    wave.hit.add(b);
+                    f = -880 / (1 + r / 180) / Math.max(1, r);
+                    if (r < 1) b.vx += 760;
+                  }
+                  b.vx += x * f;
+                  b.vz += z * f;
+                }
+                drift(b, h, magnet && active ? 3.7 : 1.04);
+              }
+              for (let j = 0; j < balls.length; j++)
+                for (let k = 0; k < j; k++)
+                  if (collide(balls[j], balls[k], 14) > 290)
+                    events.push({ p: { ...balls[j] }, color: mint });
+              balls.forEach((b) => walls(b, events));
+              return events;
+            },
+            draw(d) {
+              if (wave) d.ring(wave.p, wave.r, 5, gold);
+              const color = magnet ? pink : gold;
+              d.ring(source, 24, 3, color);
+              if (magnet && active) {
+                d.ring(source, 52, 2, pink);
+                for (const b of balls) d.line(b, source, 1, blue);
+              }
+              balls.forEach((b, j) => marble(d, b, 14, j % 3 ? mint : white));
+            },
+          };
+        }
+        register(
+          "magnet",
+          "Magnet Clash",
+          "지속 인력과 관성",
+          "누른 채 구슬을 끌어모으고 빠르게 휘두르며 놓으세요.",
+          "충돌",
+          () => field(true),
+        );
+        register(
+          "pulse",
+          "Pulse Billiards",
+          "파동과 탄성 충돌",
+          "구슬 옆을 톡 눌러 퍼져 나가는 파동으로 구슬끼리 부딪쳐 보세요.",
+          "충돌",
+          () => field(false),
+        );
+        register(
+          "sling",
+          "Sling Crash",
+          "당김과 연쇄 충돌",
+          "어디서든 뒤로 당겼다 놓아 금빛 공으로 구슬을 깨세요.",
+          "탄성",
+          () => {
+            const p = puck(),
+              pins = Array.from({ length: 10 }, (_, j) => ({
+                ...V(
+                  212 * Math.cos((TAU * j) / 10),
+                  14,
+                  129 * Math.sin((TAU * j) / 10),
+                ),
+                timer: 0,
+              }));
+            let start = null,
+              tip = null;
+            return {
+              demo(t) {
+                const u = t % 2;
+                return {
+                  down: u < 0.6,
+                  x:
+                    -Math.min(u, 0.6) * 310 * Math.cos(Math.floor(t / 2) * 1.9),
+                  z:
+                    -Math.min(u, 0.6) * 224 * Math.sin(Math.floor(t / 2) * 1.9),
+                };
+              },
+              step(i, h) {
+                const events = [];
+                if (i.press) {
+                  start = { ...i };
+                  p.vx = p.vz = 0;
+                }
+                if (start) {
+                  const x = i.x - start.x,
+                    z = i.z - start.z,
+                    k = Math.min(1, 158 / Math.max(1, Math.hypot(x, z)));
+                  tip = V(p.x + x * k, p.y, p.z + z * k);
+                  if (i.release) {
+                    p.vx = -6 * x * k;
+                    p.vz = -6 * z * k;
+                    start = null;
+                  }
+                }
+                drift(p, h, 0.52);
+                walls(p, events, 0.93);
+                for (const b of pins) {
+                  const dx = p.x - b.x,
+                    dz = p.z - b.z,
+                    r = Math.hypot(dx, dz);
+                  if (b.timer > 0) {
+                    if (r > 35) b.timer -= h;
+                    continue;
+                  }
+                  if (r < 30 && Math.hypot(p.vx, p.vz) > 0) {
+                    b.timer = 1.6;
+                    events.push({ p: { ...b }, color: pink });
+                    const k =
+                      Math.min(0, p.vx * dx + p.vz * dz) / Math.max(1, r * r);
+                    p.vx -= 1.68 * k * dx;
+                    p.vz -= 1.68 * k * dz;
+                  }
+                }
+                return events;
+              },
+              draw(d) {
+                for (const b of pins) if (b.timer <= 0) marble(d, b, 14, pink);
+                if (start) {
+                  d.line(p, tip, 6, mint);
+                  d.ball(tip, 10, white);
+                  for (let j = 1; j <= 5; j++)
+                    d.ball(
+                      V(
+                        p.x + (p.x - tip.x) * j * 0.2,
+                        16,
+                        p.z + (p.z - tip.z) * j * 0.2,
+                      ),
+                      4,
+                      gold,
+                    );
+                }
+                marble(d, p, 16, gold);
+              },
+            };
+          },
+        );
+        function pilot(mode) {
+          const skate = mode === "skate",
+            rope = mode === "rope",
+            p = puck(),
+            trail = [];
+          let anchor = null,
+            length = 0,
+            yaw = 0,
+            thrust = 0;
+          const offset = (f, s) =>
+            V(
+              p.x + f * Math.cos(yaw) - s * Math.sin(yaw),
+              p.y,
+              p.z + f * Math.sin(yaw) + s * Math.cos(yaw),
+            );
+          return {
+            demo(t) {
+              return {
+                x: 220 * Math.cos(2 * t),
+                z: 136 * Math.sin(2 * t),
+                down: skate ? t % 3 > 2.75 : t % 1.85 < 1.24,
+              };
+            },
+            step(i, h) {
+              const events = [],
+                dx = i.x - p.x,
+                dz = i.z - p.z,
+                r = Math.hypot(dx, dz);
+              if (rope) {
+                if (i.press) {
+                  anchor = V(i.x, 16, i.z);
+                  length = Math.max(36, r);
+                  // Push across the tether on pickup so the first cast swings from rest.
+                  const k =
+                    Math.max(0, 255 - Math.hypot(p.vx, p.vz)) / Math.max(1, r);
+                  p.vx -= dz * k;
+                  p.vz += dx * k;
+                }
+                if (!i.down) anchor = null;
+                if (anchor) length = Math.max(36, length - 105 * h);
+              } else {
+                const delta = Math.atan2(dz, dx) - yaw;
+                if (r > 4)
+                  yaw += clamp(
+                    Math.atan2(Math.sin(delta), Math.cos(delta)),
+                    -6 * h,
+                    6 * h,
+                  );
+                const c = Math.cos(yaw),
+                  s = Math.sin(yaw);
+                thrust = skate
+                  ? i.down
+                    ? 0
+                    : clamp((r - 12) / 115, 0, 1)
+                  : Number(i.down && r > 6);
+                const lateral = skate
+                  ? (p.vz * c - p.vx * s) * (1 - Math.exp(-9 * h))
+                  : 0;
+                p.vx += c * thrust * h * 1040 + s * lateral;
+                p.vz += s * thrust * h * 1040 - c * lateral;
+              }
+              drift(
+                p,
+                h,
+                skate ? (i.down ? 13 : 1.95) : rope ? 0.48 : 0.92,
+                640,
+              );
+              if (anchor) {
+                const x = p.x - anchor.x,
+                  z = p.z - anchor.z,
+                  d = Math.hypot(x, z);
+                if (d > length) {
+                  const k = Math.max(0, p.vx * x + p.vz * z) / (d * d);
+                  p.vx -= x * k;
+                  p.vz -= z * k;
+                  p.x = anchor.x + (x * length) / d;
+                  p.z = anchor.z + (z * length) / d;
+                }
+              }
+              walls(p, events, 0.65);
+              if (rope) yaw = Math.atan2(p.vz, p.vx);
+              trail.push(offset(-12, 0));
+              if (trail.length > 38) trail.shift();
+              return events;
+            },
+            draw(d) {
+              for (let j = 1; j < trail.length; j++)
+                d.line(trail[j - 1], trail[j], j * 0.19, blue);
+              if (anchor) {
+                d.line(anchor, p, 4, gold);
+                marble(d, anchor, 10, gold);
+                d.ring(anchor, 19, 2, gold);
+              }
+              marble(d, p, 16, mint);
+              if (skate) {
+                for (const s of [-14, 14])
+                  d.line(
+                    offset(-22, s),
+                    offset(23, s),
+                    6,
+                    thrust ? white : pink,
+                  );
+              } else if (!rope) {
+                for (const s of [-16, 16])
+                  d.line(offset(-15, s), offset(17, 0), 8, white);
+                if (thrust) {
+                  d.line(offset(-14, 0), offset(-48, 0), 9, pink);
+                  d.line(offset(-14, 0), offset(-32, 0), 6, gold);
+                }
+              }
+              d.ball(offset(15, 0), 7, white);
+            },
+          };
+        }
+        register(
+          "jet",
+          "Jet Drift",
+          "추력과 관성",
+          "길게 눌러 포인터 쪽으로 추진하고 반대로 분사해 멈추세요.",
+          "이동",
+          () => pilot("jet"),
+        );
+        register(
+          "skater",
+          "Skater Carve",
+          "방향별 마찰",
+          "포인터로 곡선을 그리며 활주하고 누르면 급제동합니다.",
+          "이동",
+          () => pilot("skate"),
+        );
+        register(
+          "grapple",
+          "Grapple Swing",
+          "고정점과 줄 길이",
+          "옆을 눌러 줄을 감고 원하는 방향을 향할 때 놓아 날아가세요.",
+          "이동",
+          () => pilot("rope"),
+        );
+        function vertical(flip) {
+          const p = puck(),
+            g = 1320;
+          let ceiling = false,
+            vy = 0,
+            charge = 0,
+            squash = 0;
+          return {
+            demo(t) {
+              return {
+                x: 208 * Math.cos(2 * t),
+                z: 110 * Math.sin(3 * t),
+                down: flip ? t % 0.87 < 0.18 : t % 1.6 < 0.66,
+              };
+            },
+            step(i, h) {
+              const events = [];
+              squash *= Math.exp(-13 * h);
+              if (flip) {
+                if (i.press) ceiling = !ceiling;
+                p.vx += ((i.x - p.x) * 23 - p.vx * 7) * h;
+                p.vz += ((i.z - p.z) * 23 - p.vz * 7) * h;
+                drift(p, h, 0, 490);
+                walls(p, events, 0.2);
+              } else if (p.y === 16) {
+                if (i.down) charge = Math.min(1, charge + 1.45 * h);
+                if (i.release) {
+                  vy = 155 + 296 * charge;
+                  const duration = (2 * vy) / g;
+                  p.vx = (i.x - p.x) / duration;
+                  p.vz = (i.z - p.z) / duration;
+                  charge = 0;
+                }
+              }
+              if (!flip && vy !== 0) {
+                drift(p, h, 0, 610);
+                walls(p, events, 0.1);
+              }
+              vy += g * (ceiling ? 1 : -1) * h;
+              p.y += vy * h;
+              if (p.y <= 16 || p.y >= 124) {
+                p.y = clamp(p.y, 16, 124);
+                if (Math.abs(vy) > 120) {
+                  squash = 1;
+                  events.push({ p: { ...p }, color: ceiling ? pink : gold });
+                }
+                vy = 0;
+              }
+              return events;
+            },
+            draw(d) {
+              if (flip) {
+                d.line(V(p.x, 0, p.z), V(p.x, 140, p.z), 2, blue);
+                for (const y of [0, 140])
+                  d.ring(V(p.x, y, p.z), 38, 4, y ? pink : mint);
+                marble(d, p, 16, ceiling ? pink : mint);
+              } else {
+                d.shadow(p, 23);
+                const rise = 30 - 20 * Math.max(charge, squash);
+                let last = V(p.x, p.y - 10, p.z);
+                d.ring(last, 20, 5, blue);
+                for (let j = 1; j <= 32; j++) {
+                  const a = (j * TAU) / 8,
+                    q = V(
+                      p.x + 13 * Math.cos(a),
+                      p.y - 10 + (rise * j) / 32,
+                      p.z + 13 * Math.sin(a),
+                    );
+                  d.line(last, q, 4, charge ? gold : white);
+                  last = q;
+                }
+                d.ball(V(p.x, p.y + rise, p.z), 19, mint);
+                if (charge) d.ring(p, 26 + charge * 30, 3, gold);
+              }
+            },
+          };
+        }
+        register(
+          "spring",
+          "Spring Hopper",
+          "압축과 도약",
+          "목표 지점을 길게 눌러 용수철을 압축하고 놓아 뛰세요.",
+          "탄성",
+          () => vertical(false),
+        );
+        register(
+          "gravity",
+          "Gravity Flip",
+          "중력 반전",
+          "포인터로 이동하며 누를 때마다 천장과 바닥 사이에서 중력을 뒤집으세요.",
+          "이동",
+          () => vertical(true),
+        );
+      }
+      register(
+        "jelly",
+        "Jelly Rush",
+        "연체의 압축과 복원",
+        "몸을 끌고 다니다 눌러 납작하게 만드세요. 놓으면 가장자리가 출렁이며 복원돼요.",
+        "탄성",
+        () => {
+          const rim = Array.from({ length: 24 }, (_, k) => ({
+            a: (k * TAU) / 24,
+            r: 65,
+            v: 0,
+          }));
+          let x = 0,
+            z = 0,
+            vx = 0,
+            vz = 0,
+            h = 1,
+            vh = 0;
+          return {
+            demo: (t) => ({
+              x: 197 * Math.sin(2 * t),
+              z: 89 * Math.cos(t * 3),
+              down: t % 2 < 0.55,
+            }),
+            step(i, dt) {
+              const ax = (clamp(i.x, -212, 212) - x) * 71 - vx * 13,
+                az = (clamp(i.z, -100, 100) - z) * 71 - vz * 13;
+              vx += ax * dt;
+              vz += az * dt;
+              x += vx * dt;
+              z += vz * dt;
+              vh += ((i.down ? 0.42 : 1) - h) * 165 * dt - 9 * vh * dt;
+              h += vh * dt;
+              rim.forEach((p, k) => {
+                const curve =
+                  rim[(k + 23) % 24].r + rim[(k + 1) % 24].r - 2 * p.r;
+                p.v +=
+                  ((65 / Math.sqrt(Math.max(0.45, h)) - p.r) * 140 +
+                    curve * 170 -
+                    p.v * 9 -
+                    0.53 * (ax * Math.cos(p.a) + az * Math.sin(p.a))) *
+                  dt;
+              });
+              for (const p of rim) p.r = clamp(p.r + p.v * dt, 33, 98);
+            },
+            draw(d) {
+              const center = V(x, 39 * h, z);
+              d.shadow(center, 75);
+              const pts = rim.map(({ a, r }) =>
+                V(x + r * Math.cos(a), 14, z + r * Math.sin(a)),
+              );
+              pts.forEach((p, j) => {
+                d.line(center, p, 20, "#3676bb");
+                d.line(p, pts[(j + 1) % 24], 12, mint);
+              });
+              d.ball(center, 31, blue);
+              for (const s of [-1, 1])
+                d.ball(V(x + 11 * s, center.y + 9, z + 16), 6, white);
+            },
+          };
+        },
+      );
+      register(
+        "flock",
+        "Flock Dash",
+        "분리와 응집",
+        "포인터로 무리를 이끄세요. 누르면 중앙에 모이고 놓으면 바깥으로 흩어져요.",
+        "이동",
+        () => {
+          const group = Array.from({ length: 27 }, (_, k) => ({
+            ...V(
+              86 * Math.cos(k * 2.4) * Math.sqrt(k / 27),
+              11,
+              86 * Math.sin(k * 2.4) * Math.sqrt(k / 27),
+            ),
+            vx: 0,
+            vz: 0,
+          }));
+          return {
+            demo: (t) => ({
+              x: 168 * Math.sin(t * 1.8),
+              z: 92 * Math.sin(t * 2.8),
+              down: t % 2 < 0.94,
+            }),
+            step(i, dt) {
+              for (const p of group) {
+                const dx = clamp(i.x, -205, 205) - p.x,
+                  dz = clamp(i.z, -100, 100) - p.z,
+                  r = Math.hypot(dx, dz) || 1;
+                const force =
+                  (i.down ? 48 : 17) * dt - (i.release ? 430 / r : 0);
+                p.vx += dx * force;
+                p.vz += dz * force;
+                for (const q of group) {
+                  if (q === p) continue;
+                  const x = q.x - p.x,
+                    z = q.z - p.z,
+                    l = Math.hypot(x, z) || 0.01;
+                  const repel = (Math.min(0, l - (i.down ? 19 : 48)) * 90) / l;
+                  p.vx += (repel * x + 0.055 * (q.vx - p.vx)) * dt;
+                  p.vz += (repel * z + 0.055 * (q.vz - p.vz)) * dt;
+                }
+              }
+              for (const p of group) {
+                p.vx *= Math.exp(-6 * dt);
+                p.vz *= Math.exp(-6 * dt);
+                p.x = clamp(p.x + p.vx * dt, -302, 302);
+                p.z = clamp(p.z + p.vz * dt, -184, 184);
+              }
+            },
+            draw(d) {
+              group.forEach((p, j) => {
+                d.shadow(p, 9);
+                d.line(
+                  p,
+                  V(p.x - p.vx * 0.041, p.y, p.z - p.vz * 0.041),
+                  6,
+                  blue,
+                );
+                d.ball(p, 9, j % 4 ? mint : gold);
+              });
+            },
+          };
+        },
+      );
+      register(
+        "cube",
+        "Rolling Cube",
+        "모서리를 축으로 구르기",
+        "이동할 쪽으로 포인터를 옮기세요. 누르면 모서리를 더 빠르게 넘어요.",
+        "이동",
+        () => {
+          let x = 0,
+            z = 0,
+            dx = 0,
+            dz = 0,
+            u = 0,
+            speed = 0;
+          const r = 32;
+          let corners = [...Array(8)].map((_, k) =>
+            V(k & 1 ? r : -r, k & 2 ? r : -r, k & 4 ? r : -r),
+          );
+          function rotate(p, q) {
+            const c = Math.cos(q),
+              s = Math.sin(q),
+              along = p.x * dx + p.z * dz - r,
+              up = p.y + r;
+            const offset = along * (c - 1) + up * s;
+            return V(p.x + dx * offset, up * c - along * s, p.z + dz * offset);
+          }
+          return {
+            demo: (t) => ({
+              x: 216 * Math.cos(t * 1.6),
+              z: 104 * Math.sin(t * 1.6),
+              down: t % 3 < 1.5,
+            }),
+            step(i, dt) {
+              if (!dx && !dz) {
+                const a = clamp(i.x, -256, 256) - x,
+                  b = clamp(i.z, -128, 128) - z;
+                if (Math.max(Math.abs(a), Math.abs(b)) <= 33) return;
+                if (Math.abs(a) > Math.abs(b)) dx = Math.sign(a);
+                else dz = Math.sign(b);
+              }
+              speed += dt * ((i.down ? 70 : 32) - 18 * Math.cos(2 * u));
+              u += speed * dt;
+              if (u >= Math.PI / 2) {
+                corners = corners.map((p) => {
+                  const q = rotate(p, Math.PI / 2);
+                  return V(
+                    Math.round(q.x - 2 * r * dx),
+                    Math.round(q.y - r),
+                    Math.round(q.z - 2 * r * dz),
+                  );
+                });
+                x += 2 * r * dx;
+                z += 2 * r * dz;
+                dx = dz = u = speed = 0;
+                return [{ p: V(x, 0, z), color: mint }];
+              }
+            },
+            draw(d) {
+              const pts = corners.map((p) => {
+                const q = rotate(p, u);
+                return V(x + q.x, q.y, z + q.z);
+              });
+              d.shadow(
+                V(
+                  x + r * dx * (1 - Math.cos(2 * u)),
+                  0,
+                  z + r * dz * (1 - Math.cos(2 * u)),
+                ),
+                43,
+              );
+              pts.forEach((p, j) => {
+                for (const bit of [1, 2, 4])
+                  if (!(j & bit))
+                    d.line(p, pts[j | bit], 7, bit === 2 ? blue : mint);
+                d.ball(p, j === 7 ? 13 : 6, j === 7 ? gold : white);
+              });
+            },
+          };
+        },
+      );
+      const instances = new Map(),
+        dt = 1 / 120;
+      function create(id, variant) {
+        const scene = library.find((m) => m.id === id).factory(variant);
+        let time = 0,
+          held = false,
+          acc = 0,
+          fx = [],
+          input = { x: 0, z: 0, down: false };
+        const queue = [];
+        return (elapsed, events) => {
+          if (events) queue.push(...events);
+          acc += elapsed;
+          while (acc >= dt) {
+            if (!events) input = scene.demo(time);
+            else if (queue.length) input = queue.shift();
+            const hits =
+              scene.step(
+                {
+                  ...input,
+                  press: input.down && !held,
+                  release: held && !input.down,
+                },
+                dt,
+              ) || [];
+            held = input.down;
+            for (const hit of hits)
+              fx.push({ ...hit, p: { ...hit.p }, start: time });
+            time += dt;
+            acc -= dt;
+          }
+          const list = [],
+            d = {
+              ball: (...args) => list.push(["ball", ...args]),
+              ring: (...args) => list.push(["ring", ...args]),
+              line: (...args) => list.push(["line", ...args]),
+              shadow: (...args) => list.push(["shadow", ...args]),
+            };
+          scene.draw(d);
+          fx = fx.filter((f) => time - f.start < 0.32);
+          for (const { p, color, start } of fx) {
+            const f = (time - start) / 0.32;
+            d.ring(p, 12 + 56 * f, 4 * (1 - f), color);
+            for (let k = 0; k < 7; k++)
+              d.ball(
+                V(
+                  p.x + Math.cos((k * TAU) / 7) * 61 * f,
+                  p.y + 35 * Math.sin(Math.PI * f),
+                  p.z + Math.sin((k * TAU) / 7) * 61 * f,
+                ),
+                4 * (1 - f),
+                color,
+              );
+          }
+          return list;
+        };
+      }
+      self.onmessage = ({ data: { ids, elapsed, events, variant, epoch } }) => {
+        const frames = ids.map((id) => {
+          if (events && instances.get("play")?.epoch !== epoch)
+            instances.set("play", { epoch, run: create(id, variant) });
+          if (!events && !instances.has(id))
+            instances.set(id, { run: create(id, 0) });
+          return [id, instances.get(events ? "play" : id).run(elapsed, events)];
+        });
+        self.postMessage({ frames, epoch });
+      };
+      self.postMessage({
+        catalog: library.map(
+          ({ id, title, label, hint, category, variants }) => ({
+            id,
+            title,
+            label,
+            hint,
+            category,
+            variants,
+          }),
+        ),
+      });
+    }
+    const $ = (id) => document.getElementById(id),
+      stage = $("stage"),
+      cards = new Map(),
+      visible = new Set();
+    const worker = new Worker(
+      URL.createObjectURL(
+        new Blob(["(" + simulation.toString() + ")()"], {
+          type: "text/javascript",
+        }),
+      ),
+    );
+    const tilt = 0.66,
+      lift = Math.sqrt(1 - tilt * tilt);
+    function paint(canvas, list) {
+      const c = canvas.getContext("2d"),
+        s = canvas.width / 720;
+      c.setTransform(s, 0, 0, s, 360 * s, 245 * s);
+      c.fillStyle = "#101b30";
+      c.fillRect(-360, -245, 720, 420);
+      c.beginPath();
+      for (let x = -320; x <= 320; x += 40) {
+        c.moveTo(x, -200 * tilt);
+        c.lineTo(x, 200 * tilt);
+      }
+      for (let z = -200; z <= 200; z += 40) {
+        c.moveTo(-320, z * tilt);
+        c.lineTo(320, z * tilt);
+      }
+      c.lineWidth = 1.3;
+      c.strokeStyle = "#203450";
+      c.stroke();
+      c.lineCap = "round";
+      const depth = (p) => lift * p.z + tilt * p.y,
+        sy = (p) => p.z * tilt - p.y * lift;
+      const sortKey = ([kind, p, q]) =>
+        kind === "shadow"
+          ? -1000
+          : kind === "line"
+            ? (depth(p) + depth(q)) / 2
+            : depth(p);
+      list.sort((a, b) => sortKey(a) - sortKey(b));
+      for (const [kind, p, q, w, color] of list) {
+        const y = sy(p);
+        c.beginPath();
+        if (kind === "line") {
+          c.moveTo(p.x, y);
+          c.lineTo(q.x, sy(q));
+          c.strokeStyle = color;
+          c.lineWidth = w;
+          c.stroke();
+        } else if (kind === "ring") {
+          c.ellipse(p.x, y, q, q * tilt, 0, 0, Math.PI * 2);
+          c.strokeStyle = color;
+          c.lineWidth = w;
+          c.stroke();
+        } else if (kind === "shadow") {
+          c.ellipse(p.x, p.z * tilt, q, q * tilt, 0, 0, Math.PI * 2);
+          c.fillStyle = "#0008";
+          c.fill();
+        } else {
+          c.arc(p.x, y, q, 0, Math.PI * 2);
+          c.fillStyle = w;
+          c.fill();
+          if (q > 6) {
+            c.beginPath();
+            c.arc(p.x - q * 0.3, y - q * 0.38, q * 0.26, 0, Math.PI * 2);
+            c.fillStyle = "#ffffff88";
+            c.fill();
+          }
+        }
+      }
+    }
+    let catalog,
+      active,
+      epoch = 0,
+      variant = 0,
+      busy = false,
+      paused = matchMedia("(prefers-reduced-motion: reduce)").matches,
+      events = [],
+      last = 0,
+      pointer = null,
+      scroll = 0;
+    const observer = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const id = e.target.id;
+        if (e.isIntersecting) visible.add(id);
+        else visible.delete(id);
+      }
+    });
+    function button(node, label, fn) {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = fn;
+      node.append(b);
+      return b;
+    }
+    function select(node, b) {
+      for (const item of node.children)
+        if (item.id !== "pause") item.setAttribute("aria-pressed", item === b);
+    }
+    const action = $("action"),
+      actions = {
+        spider: "웅크리기",
+        skater: "급제동",
+        orbit: "줄 당기기",
+        gravity: "중력 반전",
+        flock: "모으기",
+        cube: "가속",
+        jelly: "압축",
+      };
+    let finger = null,
+      position = { x: 0, z: 0 };
+    function reset() {
+      finger = null;
+      position = { x: 0, z: 0 };
+      action.setAttribute("aria-pressed", false);
+      epoch++;
+      events = [];
+      pointer = null;
+      last = 0;
+    }
+    function route() {
+      const item = catalog.find((m) => m.id === location.hash.slice(1));
+      if (item && !active) scroll = scrollY;
+      active = item;
+      variant = 0;
+      reset();
+      $("gallery").hidden = !!item;
+      $("player").hidden = !item;
+      if (!item) {
+        scrollTo(0, scroll);
+        return;
+      }
+      scrollTo(0, 0);
+      $("title").textContent = item.title;
+      $("hint").textContent = item.hint;
+      const label = actions[item.id];
+      action.hidden = !label || !navigator.maxTouchPoints;
+      if (!action.hidden) {
+        action.textContent = label;
+        $("hint").textContent =
+          "화면을 끌어 이동하고 아래 버튼으로 조작하세요. " +
+          ({
+            spider: "길게 눌렀다 놓으면 내려찍어요.",
+            flock: "모았다 놓으면 흩어져요.",
+            jelly: "눌렀다 놓으면 몸이 출렁여요.",
+            orbit: "줄을 당겼다 놓아 분홍 표적을 깨세요.",
+          }[item.id] || label);
+      }
+      const node = $("variants");
+      node.replaceChildren();
+      item.variants.forEach((name, j) => {
+        const b = button(node, name, () => {
+          variant = j;
+          select(node, b);
+          reset();
+        });
+        if (!j) select(node, b);
+      });
+    }
+    function toggle() {
+      $("pause").textContent = paused ? "시연 재생" : "시연 정지";
+    }
+    function build() {
+      toggle();
+      const tabs = $("tabs");
+      for (const name of ["전체", ...new Set(catalog.map((m) => m.category))]) {
+        const b = button(tabs, name, () => {
+          select(tabs, b);
+          for (const m of catalog)
+            cards.get(m.id).parentNode.hidden =
+              name !== "전체" && m.category !== name;
+        });
+        if (name === "전체") select(tabs, b);
+      }
+      for (const m of catalog) {
+        const b = button($("grid"), "", () => (location.hash = m.id));
+        b.className = "tile";
+        b.innerHTML =
+          '<canvas width="576" height="336"></canvas><div><small>' +
+          m.category +
+          "</small><strong>" +
+          m.title +
+          "</strong><span>" +
+          m.label +
+          "</span></div>";
+        const c = b.firstChild;
+        c.id = "demo-" + m.id;
+        cards.set(m.id, c);
+        observer.observe(c);
+      }
+      window.onhashchange = route;
+      route();
+    }
+    worker.onmessage = ({ data }) => {
+      if (data.catalog) {
+        catalog = data.catalog;
+        build();
+        return;
+      }
+      busy = false;
+      if (data.epoch !== epoch) return;
+      for (const [id, list] of data.frames) {
+        const c = active ? stage : cards.get(id);
+        paint(c, list);
+        c.dataset.drawn = "yes";
+      }
+    };
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!catalog || busy || document.hidden || now - last < (active ? 0 : 40))
+        return;
+      const ids = active
+        ? [active.id]
+        : catalog
+            .filter(
+              (m) =>
+                visible.has("demo-" + m.id) &&
+                (!paused || !cards.get(m.id).dataset.drawn),
+            )
+            .map((m) => m.id);
+      const elapsed = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      if (!ids.length) return;
+      busy = true;
+      worker.postMessage({
+        ids,
+        elapsed,
+        variant,
+        epoch,
+        events: active ? events.splice(0) : null,
+      });
+    }
+    requestAnimationFrame(frame);
+    function record(e, down) {
+      const rect = stage.getBoundingClientRect(),
+        height = active.id === "twist" ? 102 : 0;
+      const x = ((e.clientX - rect.left) / rect.width) * 720 - 360,
+        z =
+          (((e.clientY - rect.top) / rect.height) * 420 - 245 + height * lift) /
+          tilt;
+      position = {
+        x: Math.min(320, Math.max(-320, x)),
+        z: Math.min(200, Math.max(-200, z)),
+      };
+      sendInput(
+        finger !== null ||
+          (down && (e.pointerType !== "touch" || action.hidden)),
+      );
+    }
+    action.onpointerdown = (e) => {
+      if (finger !== null) return;
+      finger = e.pointerId;
+      action.setPointerCapture(finger);
+      sendInput(true);
+    };
+    action.onpointerup = (e) => {
+      if (finger === e.pointerId) {
+        finger = null;
+        sendInput(false);
+      }
+    };
+    action.onpointercancel = action.onlostpointercapture = () => {
+      if (finger !== null) reset();
+    };
+    function sendInput(down) {
+      action.setAttribute("aria-pressed", down);
+      const input = { ...position, down };
+      if (events.at(-1)?.down === down) events.pop();
+      events.push(input);
+    }
+    stage.onpointerdown = (e) => {
+      if (pointer !== null || e.button !== 0) return;
+      pointer = e.pointerId;
+      stage.setPointerCapture(pointer);
+      record(e, true);
+    };
+    stage.onpointermove = (e) => {
+      if (
+        e.pointerId === pointer ||
+        (pointer === null && e.pointerType === "mouse")
+      )
+        record(e, pointer !== null);
+    };
+    stage.onpointerup = (e) => {
+      if (e.pointerId === pointer) {
+        record(e, false);
+        pointer = null;
+      }
+    };
+    stage.onlostpointercapture = stage.onpointercancel = () => {
+      if (pointer !== null) reset();
+    };
+    window.onblur = () => {
+      if (pointer !== null || finger !== null) reset();
+    };
+    $("back").onclick = () => (location.hash = "");
+    $("reset").onclick = reset;
+    $("pause").onclick = () => {
+      paused = !paused;
+      toggle();
+    };
+    window.onkeydown = (e) => {
+      if (!active) return;
+      if (e.key === "Escape") location.hash = "";
+      if (e.code === "Space" && active.id === "orbit" && finger === null) {
+        e.preventDefault();
+        finger = "space";
+        sendInput(true);
+      }
+    };
+    window.onkeyup = (e) => {
+      if (e.code === "Space" && finger === "space") {
+        finger = null;
+        sendInput(false);
+      }
+    };
+  </script>
+</html>

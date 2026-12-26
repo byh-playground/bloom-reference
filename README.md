@@ -81,6 +81,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) | 그래픽·파츠·목업 제작 | [원본](rules/graphics-production.html) |
 | [도트 개발규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/pixel-art.html) | Aseprite 원화·아틀라스·조명·가림·실사용 검수 | [원본](rules/pixel-art.md) |
 | [게임 기획 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-design.html) | 핵심 재미·해금·규칙·수치 설계 | [원본](rules/game-design.html) |
+| [조작감 설계 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-feel.html) | 입력·제약·에너지 방출·보행 | [원본](rules/game-feel.md) |
 | [타격감 종합 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/impact-feel.html) | 접촉·피격·반동·롤백 | [원본](rules/impact-feel.html) |
 | [공통 STAT 사전](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/stats.html) | 수치 의미·단위·계산 | [원본](rules/stats.html) |
 | [알고리즘 레퍼런스](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/algorithms/index.html) | 적용 조건·비용·대안 | [원본](algorithms/index.html) |
@@ -91,6 +92,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 
 | 자료 | 설명 | 원본 |
 | --- | --- | --- |
+| [조작감 연구소](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/game-feel.html) | 조작별 자동 시연과 직접 플레이 | [원본](labs/game-feel.html) |
 | [파티클 연구소](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/particles.html) | 효과·수치·프리셋 | [원본](labs/particles.html) |
 | [파티클 UI·HUD 예제](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/particles-ui-hud.html) | 수치와 UI 연출 | [원본](labs/particles-ui-hud.html) |
 | [그림체 실험실](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/labs/topdown-style.html) | 렌더 스타일 비교 | [원본](labs/topdown-style.html) |
