@@ -111,6 +111,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li><a href="#play">1. 먼저 손으로 비교하기</a></li>
       <li><a href="#mechanics">2. 조작을 나누는 기준</a></li>
       <li class="sub"><a href="#return">2.1 각도와 타이밍을 구분하기</a></li>
+      <li class="sub"><a href="#release">2.2 줄을 놓는 순간과 몸이 복원되는 순간</a></li>
       <li><a href="#implementation">3. 구현에서 유지할 관계</a></li>
       <li><a href="#checks">4. 다시 확인할 장면</a></li>
     </ul>
@@ -177,8 +178,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>Jelly Rush / Flock Dash</td>
-<td>압축률과 개체 사이 간격</td>
-<td>가장자리의 복원과 개체별 분산</td>
+<td>접지 면적과 개체 사이 간격</td>
+<td>좁은 틈에서 몸이 늘어나는 정도와 개체별 분산</td>
 </tr>
 <tr>
 <td>Spider Stomp</td>
@@ -195,6 +196,10 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <h3 id="return"><span class="anchor-no">2.1.</span>각도와 타이밍을 구분하기</h3>
 <p><strong>Deflect</strong>는 충돌할 때 판의 법선으로 입사 속도를 반사한다. 점선으로 출사 방향을 보여 준다. 중앙에 두면 정면으로 돌아가고 좌우로 움직이면 방향이 바뀐다.</p>
 <p><strong>Perfect Bounce</strong>는 판을 수평으로 유지한다. 공이 노란 선을 통과한 뒤 충돌 직전 120ms 안에 새로 누르면 속도가 커진다. 이전부터 누른 채로 기다리면 기본 속도로 돌아간다. 이 시간은 연구소의 비교용 설정이다.</p>
+<h3 id="release"><span class="anchor-no">2.2.</span>줄을 놓는 순간과 몸이 복원되는 순간</h3>
+<p><strong>Grapple Swing</strong>에서 멀리 있는 지점을 길게 누른다. 갈고리가 날아가는 동안에는 기존 속도로 이동한다. 파란 줄이 팽팽해지면 감기는 반경이 줄어들고 회전이 빨라진다. 정지 상태에서도 출발할 수 있도록 저속에서는 줄을 감은 만큼 회전을 돕는다. 같은 지점에 다시 걸어 이번에는 반 바퀴 늦게 놓아 본다. 흰 점선이 가리키는 접선과 이탈 궤적이 일치하는지 확인한다.</p>
+<p><strong>Jelly Rush</strong>에서 오른쪽 벽을 향해 움직이다가 금색 틈으로 방향을 바꾼다. 벽에 닿은 부분이 먼저 멈추고 뒤쪽이 밀려와야 한다. 통로 안에서는 몸이 길어지고 빠져나오면 다시 둥글어진다. 평지에서 누른 채 이동하면 접지력이 커지고, 놓으면 압축한 만큼 튀어 오른다. 터치 화면에서는 이동과 압축을 두 손가락으로 동시에 조작할 수 있다.</p>
+<p>연구소의 젤리는 외곽 32개 질점에 XPBD로 거리와 면적 제약을 적용한다. 벽과의 접촉은 각 질점에서 처리한다. 높이는 부피를 바닥 면적으로 나눈 값으로 근사한다. 이 모델에서 도약은 높이와 그림자를 바꾸며 통로의 벽은 계속 충돌을 막는다.</p>
 </section>
 <section class="section" id="implementation" data-search>
 <h2><span class="anchor-no">3.</span>구현에서 유지할 관계</h2>
