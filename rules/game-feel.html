@@ -1,0 +1,279 @@
+<!doctype html>
+<!-- 생성물: tools/build-rules.py가 rules/game-feel.md에서 만든 파일입니다. 직접 수정하지 말고 원본 Markdown을 고치세요. -->
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>조작감 설계 가이드</title>
+<style>
+:root{
+  --bg:#f5f6f7; --panel:#fff; --panel-2:#f8f9fa; --text:#202122; --muted:#72777d;
+  --line:#d9dde1; --line-strong:#b9bec4; --accent:#00a495; --accent-2:#007c70;
+  --link:#0275d8; --danger:#d33; --warn:#b26a00; --ok:#14866d; --code:#eef1f3;
+  --shadow:0 2px 10px rgba(0,0,0,.08); --header-h:56px; --sidebar-w:285px;
+}
+[data-theme="dark"]{
+  --bg:#181a1b; --panel:#222426; --panel-2:#292c2f; --text:#e8eaed; --muted:#a9b0b6;
+  --line:#3b4045; --line-strong:#555c62; --accent:#28c6b6; --accent-2:#50ddce;
+  --link:#7ab8ff; --danger:#ff6b6b; --warn:#f0b45d; --ok:#57d2b1; --code:#303438;
+  --shadow:0 2px 14px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Roboto,Arial,sans-serif;line-height:1.72}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+button,input{font:inherit}
+.topbar{position:sticky;top:0;z-index:1000;height:var(--header-h);display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.brand{font-weight:800;white-space:nowrap;letter-spacing:-.02em}.brand small{font-weight:600;color:var(--muted);margin-left:6px}
+.spacer{flex:1}.toolbar{display:flex;align-items:center;gap:8px}
+.icon-btn{border:1px solid var(--line-strong);background:var(--panel-2);color:var(--text);border-radius:6px;min-width:40px;height:38px;padding:0 11px;cursor:pointer;font-weight:800}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent-2)}
+.menu-btn{display:none;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.28)}
+.menu-btn:hover{color:#fff;background:var(--accent-2)}
+.search-wrap{position:relative;max-width:520px;flex:1}.search-wrap input{width:100%;height:38px;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);border-radius:6px;padding:0 36px 0 12px;outline:none}.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.search-count{position:absolute;right:9px;top:8px;color:var(--muted);font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);max-width:1480px;margin:0 auto}
+.sidebar{position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow:auto;padding:20px 14px 32px;border-right:1px solid var(--line);background:var(--panel)}
+.toc-title{font-size:13px;color:var(--muted);font-weight:800;margin:0 8px 10px;text-transform:uppercase;letter-spacing:.08em}
+.toc{list-style:none;padding:0;margin:0}.toc li{margin:2px 0}.toc a{display:block;padding:7px 9px;border-radius:5px;color:var(--text);font-size:14px;line-height:1.4}.toc a:hover{background:var(--panel-2);text-decoration:none}.toc a.active{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent-2);font-weight:800}.toc .sub a{padding-left:24px;font-size:13px;color:var(--muted)}
+.main{min-width:0;padding:28px 34px 80px}.doc{max-width:1040px;margin:0 auto;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:34px 42px 58px}
+.doc-header{border-bottom:2px solid var(--line-strong);padding-bottom:20px;margin-bottom:28px}.doc-header h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.04em}.subtitle{color:var(--muted);margin:0 0 16px}.meta{display:flex;gap:7px;flex-wrap:wrap}.badge{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--muted)}.badge.core{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--accent-2);background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.notice{margin:18px 0;padding:14px 16px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-radius:0 6px 6px 0}.notice strong{color:var(--accent-2)}
+.section{margin-top:42px}.section.filtered-out{display:none}.section h2{font-size:25px;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid var(--line);letter-spacing:-.025em}.section h3{font-size:19px;margin:28px 0 10px;letter-spacing:-.02em}.anchor-no{color:var(--muted);font-weight:500;margin-right:8px}
+p{margin:10px 0} ul,ol{padding-left:25px} li{margin:4px 0}.tight li{margin:2px 0}
+.rule{border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:15px 17px;margin:14px 0}.rule-title{font-weight:900;margin-bottom:5px}.rule.core{border-left:4px solid var(--accent)}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--line-strong);background:var(--panel-2);color:var(--text)}
+code,kbd{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.92em}pre{overflow:auto;background:var(--code);border:1px solid var(--line);padding:14px;border-radius:6px;line-height:1.5}
+.table-wrap{overflow:auto;margin:14px 0 20px;border:1px solid var(--line);border-radius:6px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}th{background:var(--panel-2);font-weight:800}td:first-child{font-weight:700}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:14px 0}.flow span{border:1px solid var(--line);background:var(--panel-2);padding:6px 10px;border-radius:5px;font-weight:700}.flow b{color:var(--muted)}
+.kicker{font-size:12px;font-weight:900;color:var(--accent-2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}.muted{color:var(--muted)}.danger{color:var(--danger);font-weight:800}.ok{color:var(--ok);font-weight:800}
+mark{background:#ffe477;color:#1d1d1d;border-radius:2px;padding:0 1px}
+.backtop{position:fixed;right:20px;bottom:20px;z-index:800;border:1px solid var(--line-strong);background:var(--panel);color:var(--text);width:42px;height:42px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;font-weight:900}
+.overlay{display:none}
+.no-results{display:none;padding:24px;border:1px dashed var(--line-strong);border-radius:7px;text-align:center;color:var(--muted);margin-top:20px}
+.no-results.show{display:block}
+.footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media(max-width:900px){
+  :root{--header-h:58px}.topbar{padding:0 10px}.brand small{display:none}.search-wrap{max-width:none}.menu-btn{display:inline-flex;align-items:center;justify-content:center;min-width:52px;color:#fff !important;background:var(--accent) !important;border-color:var(--accent) !important}
+  .layout{display:block}.sidebar{position:fixed;left:0;top:var(--header-h);z-index:1200;width:min(86vw,320px);height:calc(100vh - var(--header-h));transform:translateX(-105%);transition:transform .2s ease;box-shadow:var(--shadow);border-right:1px solid var(--line)}
+  .sidebar.open{transform:translateX(0)}.overlay{position:fixed;display:block;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.45);z-index:1100;opacity:0;pointer-events:none;transition:opacity .2s}.overlay.open{opacity:1;pointer-events:auto}
+  .main{padding:14px}.doc{padding:25px 18px 45px}.doc-header h1{font-size:28px}.section h2{font-size:22px}.section h3{font-size:18px}.toolbar .theme-label{display:none}
+}
+@media(max-width:560px){.brand{font-size:14px}.search-wrap input{padding-left:9px}.search-count{display:none}.icon-btn{min-width:38px;padding:0 8px}.menu-btn{min-width:48px}.doc{border-left:0;border-right:0}.main{padding:10px 0}.doc-header h1{font-size:25px}}
+@media print{.topbar,.sidebar,.backtop,.overlay{display:none!important}.layout{display:block}.main{padding:0}.doc{border:0;box-shadow:none;max-width:none;padding:0}.section{break-inside:avoid-page}a{color:inherit;text-decoration:none}}
+
+/* --- build-rules.py 추가 스타일 --- */
+pre code{display:block;border:0;padding:0;background:transparent;font-size:.92em}
+.pages-title{font-size:13px;color:var(--muted);font-weight:800;margin:0 8px 8px;text-transform:uppercase;letter-spacing:.08em}
+.pages{list-style:none;padding:0;margin:0 0 18px}.pages li{margin:2px 0}.pages a{display:block;padding:7px 9px;border-radius:5px;color:var(--text);font-size:14px}.pages a:hover{background:var(--panel-2);text-decoration:none}.pages a.current{background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--accent-2);font-weight:800}
+.section h4{font-size:16px;margin:22px 0 8px}
+li.rule-line{list-style:none;margin:10px 0 10px -25px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--panel-2);border-radius:6px}
+li.rule-line .rule-id{display:inline-block;font-family:"SFMono-Regular",Consolas,monospace;font-size:12px;font-weight:800;color:var(--accent-2);margin-right:8px}
+li.rule-line .rule-priority{display:inline-block;font-size:11px;font-weight:800;border:1px solid var(--line-strong);border-radius:999px;padding:0 7px;margin-right:8px;color:var(--muted)}
+li.rule-line[data-priority="P0"] .rule-priority{border-color:var(--danger);color:var(--danger)}
+li.rule-line[data-priority="P1"] .rule-priority{border-color:var(--warn);color:var(--warn)}
+li.rule-line .needs-criteria{color:var(--warn);font-weight:800;font-size:12px;margin-left:6px}
+li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
+.example{border:1px solid var(--line);border-radius:7px;margin:14px 0;overflow:hidden}.example-title{font-weight:900;padding:7px 12px;font-size:13px}.example pre{margin:0;border:0;border-radius:0}
+.example.bad{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}.example.bad .example-title{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.example.good{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.example.good .example-title{color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel))}
+.meta-line{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.toc .sub2 a{padding-left:38px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menuBtn" aria-label="목차 열기">목차</button>
+  <div class="brand">조작감 설계 가이드 <small>조작감</small></div>
+  <div class="spacer"></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="조작감 검색" autocomplete="off"/><span id="searchCount" class="search-count"></span></div>
+  <div class="toolbar"><button class="icon-btn" id="themeBtn" title="다크모드 전환"><span class="theme-label">테마</span> ◐</button></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="pages-title">문서</div>
+    <ul class="pages">
+      <li><a href="index.html">BLOOM 에이전트 작업 규칙</a></li>
+      <li><a href="all.html">BLOOM 전체 규칙 목록</a></li>
+      <li><a href="ai-development.html">AI 개발 규칙</a></li>
+      <li><a href="gauntlet-loop.html">건틀렛 루프 · 독립 평가 기반 반복 개선</a></li>
+      <li><a href="step-back-loop.html">스텝백 루프 · 의도와 전체 방향 재검토</a></li>
+      <li><a href="development.html">공통 개발 규칙</a></li>
+      <li><a href="project-management.html">공통 프로젝트 관리 규칙</a></li>
+      <li><a href="quality.html">퀄리티 검증 규칙 · 기본값과 게이트</a></li>
+      <li><a href="readme-writing.html">README 작성 가이드</a></li>
+      <li><a href="pixel-art.html">도트 개발규칙</a></li>
+      <li><a class="current" href="game-feel.html">조작감 설계 가이드</a></li>
+    </ul>
+    <div class="toc-title">목차</div>
+    <ul class="toc" id="toc">
+      <li><a href="#play">1. 먼저 손으로 비교하기</a></li>
+      <li><a href="#mechanics">2. 조작을 나누는 기준</a></li>
+      <li class="sub"><a href="#return">2.1 각도와 타이밍을 구분하기</a></li>
+      <li><a href="#implementation">3. 구현에서 유지할 관계</a></li>
+      <li><a href="#checks">4. 다시 확인할 장면</a></li>
+    </ul>
+  </aside>
+  <main class="main">
+    <article class="doc" id="doc">
+      <header class="doc-header">
+        <div class="kicker">Game Feel</div>
+        <h1>조작감 설계 가이드</h1>
+        <p class="subtitle">플레이어가 손으로 바꿀 수 있는 힘과 그 결과를 연결한다.</p>
+        <div class="meta"><span class="badge core">물리</span><span class="badge">입력</span><span class="badge">관절</span><span class="badge">2.5D</span></div>
+      </header>
+<section class="section" id="play" data-search>
+<h2><span class="anchor-no">1.</span>먼저 손으로 비교하기</h2>
+<p><a href="../labs/game-feel.html">조작감 연구소 열기</a> · <a href="game-design.html">게임 기획</a> · <a href="impact-feel.html#impact-control">타격감</a></p>
+<p>점수와 성장 보상을 잠시 끄고 같은 동작을 두 번 해 본다. 두 번째에 더 세게 치거나 더 정확하게 멈추기 위해 손을 어떻게 바꿨는지 설명할 수 있는가? 그 차이가 예제의 핵심이다.</p>
+<ol>
+<li><strong>Orbit Smash</strong>에서 천천히 원을 그린 뒤 급하게 방향을 바꾼다. 흰 손잡이를 따라오던 철구가 바깥으로 지나간다. 줄을 당기는 시점을 바꿔 같은 표적을 다시 노린다.</li>
+<li><strong>Twist</strong>에서 반 바퀴와 두 바퀴를 감아 각각 놓는다. 가닥이 얼마나 꼬였는지, 손을 뗀 직후 얼마나 빨리 풀리는지, 중심을 지나 몇 번 되돌아오는지 본다.</li>
+<li><strong>Spider Stomp</strong>에서 같은 경로를 거미와 이족 보행으로 걷는다. 땅을 짚은 발이 고정된 동안 다른 발이 언제 들리는지 비교한다.</li>
+</ol>
+</section>
+<section class="section" id="mechanics" data-search>
+<h2><span class="anchor-no">2.</span>조작을 나누는 기준</h2>
+<p>입력, 힘을 바꾸는 법칙, 힘을 받는 구조를 따로 정한다. 한 축만 바꿔 비교하면 새로운 예제가 필요한지, 기존 예제의 설정으로 충분한지 알 수 있다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>비교할 조작</th>
+<th>입력으로 바꾸는 값</th>
+<th>관찰할 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orbit Smash / Tail Mace</td>
+<td>손잡이 경로와 방향 전환</td>
+<td>한 질량의 지연과 여러 마디를 거쳐 끝에 도착하는 지연</td>
+</tr>
+<tr>
+<td>Twist / Spring Hopper</td>
+<td>회전량과 누른 시간</td>
+<td>역회전 속도와 도약 높이</td>
+</tr>
+<tr>
+<td>Sling Crash / Grapple Swing</td>
+<td>당긴 벡터와 줄을 놓는 순간</td>
+<td>당김의 반대 방향 발사와 접선 방향 이탈</td>
+</tr>
+<tr>
+<td>Magnet Clash / Pulse Billiards</td>
+<td>인력을 유지하는 시간과 한 번 누른 위치</td>
+<td>계속 휘는 경로와 한 번 퍼지는 충격</td>
+</tr>
+<tr>
+<td>Jet Drift / Skater Carve</td>
+<td>추진 방향과 옆으로 미끄러지는 정도</td>
+<td>역추진에 필요한 거리와 회전 반경</td>
+</tr>
+<tr>
+<td>Gravity Flip / Rolling Cube</td>
+<td>중력 부호와 다음 회전축</td>
+<td>천장 접촉과 모서리 단위의 착지</td>
+</tr>
+<tr>
+<td>Jelly Rush / Flock Dash</td>
+<td>압축률과 개체 사이 간격</td>
+<td>가장자리의 복원과 개체별 분산</td>
+</tr>
+<tr>
+<td>Spider Stomp</td>
+<td>지지 순서와 보폭</td>
+<td>다리 수가 달라도 유지되는 접지</td>
+</tr>
+<tr>
+<td>Deflect / Perfect Bounce</td>
+<td>판의 기울기와 누른 시각</td>
+<td>반사 방향과 반발 속도</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="return"><span class="anchor-no">2.1.</span>각도와 타이밍을 구분하기</h3>
+<p><strong>Deflect</strong>는 충돌할 때 판의 법선으로 입사 속도를 반사한다. 점선으로 출사 방향을 보여 준다. 중앙에 두면 정면으로 돌아가고 좌우로 움직이면 방향이 바뀐다.</p>
+<p><strong>Perfect Bounce</strong>는 판을 수평으로 유지한다. 공이 노란 선을 통과한 뒤 충돌 직전 120ms 안에 새로 누르면 속도가 커진다. 이전부터 누른 채로 기다리면 기본 속도로 돌아간다. 이 시간은 연구소의 비교용 설정이다.</p>
+</section>
+<section class="section" id="implementation" data-search>
+<h2><span class="anchor-no">3.</span>구현에서 유지할 관계</h2>
+<ul>
+<li><strong>입력과 힘</strong>. 누른 순간, 유지, 해제를 구분한다. 누르고 있는 동안 매 틱 충격량을 더하면 정지한 손이 반복 타격을 만든다. 지속력은 시간 간격을 곱해 적분하고 단발 충격은 한 번만 준다.</li>
+<li><strong>비틀림</strong>. 손잡이의 이전 각도와 새 각도의 차이를 한 바퀴 경계에서 보정해 누적한다. 중심 근처의 불안정한 방향은 건너뛴다. 놓으면 각변위에 비례하는 복원 토크와 각속도에 비례하는 감쇠를 적용한다. 저장 에너지는 같은 강성에서 각변위의 제곱에 비례한다.</li>
+<li><strong>보행</strong>. 지지 발의 월드 좌표를 유지한다. 발을 옮길 때만 시작점과 착지점을 정하고, 관절 길이와 무릎이 굽는 쪽을 유지한다. 몸이 먼저 도달 범위를 벗어나면 이동량을 줄인다. 쉬는 동안 보행 주기만으로 발을 다시 들지 않는다.</li>
+<li><strong>좌표와 투영</strong>. XZ를 지면, Y를 높이로 둔다. 화면의 세로 위치는 깊이와 높이를 각각 투영해 합한다. 손잡이는 손잡이 높이에서 역투영한다. 지상 충돌의 충격은 지면 안에서 처리한다. 도약할 때 그림자는 지면에 남긴다.</li>
+<li><strong>실행 경계</strong>. 연구소는 한 파일 안에서 워커가 고정 간격으로 상태를 갱신하며 메인 스레드는 입력과 그리기를 담당한다. 자동 시연도 같은 갱신 함수를 쓴다. 게임에 옮길 때는 <a href="https://github.com/byh-playground/bloom-gamekit#readme">GameKit 모듈 표</a>에서 입력, 시뮬레이션, 접촉 처리의 담당 모듈을 먼저 확인한다.</li>
+</ul>
+</section>
+<section class="section" id="checks" data-search>
+<h2><span class="anchor-no">4.</span>다시 확인할 장면</h2>
+<ol>
+<li>위치를 조금 바꾸고 멈춘다. 철구와 꼬리의 잔진동은 줄고 지상 물체의 높이는 유지된다.</li>
+<li>화면 가장자리에서 급반전하고 누른 채 화면 밖으로 나가 놓는다. 다음 입력에 이전 충전이 남지 않는다.</li>
+<li>같은 예제를 터치와 마우스로 실행한다. 이동과 충전이 독립적이어야 하는 경우 걷기만 해도 점프가 시작되는지 확인한다.</li>
+<li>목록에서 시연을 멈추고 직접 조작한 뒤 돌아온다. 정지 선택과 분류가 유지되고 재생을 누르면 보이는 카드만 움직인다.</li>
+</ol></section>
+
+      <div id="noResults" class="no-results">검색어와 일치하는 절이 없습니다.</div>
+      <footer class="footer">BLOOM Reference · Game Feel · <a href="https://github.com/byh-playground/bloom-reference/blob/main/rules/game-feel.md">원본 Markdown</a></footer>
+    </article>
+  </main>
+</div>
+<button class="backtop" id="backtop" title="맨 위로">↑</button>
+<script>
+(() => {
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  const saved = localStorage.getItem('bloomRulesTheme');
+  if (saved) root.dataset.theme = saved;
+  else if (matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('bloomRulesTheme', next);
+  });
+
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const menuBtn = document.getElementById('menuBtn');
+  const closeMenu = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+  menuBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+  overlay.addEventListener('click', closeMenu);
+  document.querySelectorAll('.toc a').forEach(a => a.addEventListener('click', closeMenu));
+
+  document.getElementById('backtop').addEventListener('click', () => scrollTo({top:0,behavior:'smooth'}));
+
+  const links = [...document.querySelectorAll('.toc a')];
+  const anchorId = a => decodeURIComponent(new URL(a.href, location.href).hash.slice(1));
+  const targets = links.map(a => document.getElementById(anchorId(a))).filter(Boolean);
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];
+    if (!visible) return;
+    links.forEach(a => a.classList.toggle('active', anchorId(a) === visible.target.id));
+  }, {rootMargin:'-70px 0px -72% 0px',threshold:[0,1]});
+  targets.forEach(t => observer.observe(t));
+
+  const search = document.getElementById('search');
+  const count = document.getElementById('searchCount');
+  const sections = [...document.querySelectorAll('[data-search]')];
+  const noResults = document.getElementById('noResults');
+  const normalize = s => s.toLowerCase().replace(/\s+/g,' ').trim();
+  const runSearch = () => {
+    const q = normalize(search.value);
+    let shown = 0;
+    sections.forEach(sec => {
+      const hit = !q || normalize(sec.textContent).includes(q);
+      sec.classList.toggle('filtered-out', !hit);
+      if (hit) shown++;
+    });
+    count.textContent = q ? `${shown}/${sections.length}` : '';
+    noResults.classList.toggle('show', !!q && shown === 0);
+  };
+  search.addEventListener('input', runSearch);
+  search.addEventListener('keydown', e => { if (e.key === 'Escape') { search.value=''; runSearch(); search.blur(); } });
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') { e.preventDefault(); search.focus(); search.select(); } });
+})();
+</script>
+</body>
+</html>

@@ -61,6 +61,7 @@ PAGES = [
     ("rules/quality.md", "rules/quality.html", True),
     ("rules/readme-writing.md", "rules/readme-writing.html", False),
     ("rules/pixel-art.md", "rules/pixel-art.html", False),
+    ("rules/game-feel.md", "rules/game-feel.html", False),
 ]
 
 RULE_LINE_RE = re.compile(r"^- \[([A-Z]{2,3}-\d{3})\]\[(P\d|-)\] (.+)$", re.M)

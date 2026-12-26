@@ -9,7 +9,7 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 ---
 
 > [!NOTE] **이 문서 사용법**
-> BLOOM 에이전트 진입 문서다. 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 추가하고, 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 상세는 [상세] 링크, 적용·위반은 ID로 보고한다. 생성물이다. 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고친다. `P0/P1/P2`는 수정 비용 순서다.
+> 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 추가하고, 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 상세는 [상세] 링크, 적용·위반은 ID로 보고한다. 생성물이다. 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고친다. `P0/P1/P2`는 수정 비용 순서다.
 
 <a name="contents"></a><!-- bloom-anchor -->
 
@@ -94,11 +94,11 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 | --- | --- |
 | README·플레이 GIF | [README 작성 가이드](rules/readme-writing.md) |
 | 플레이어 UI·HUD | [행동 중심 UX](rules/visual-ux.html#player-action-ux) · [공통 UI/UX](rules/visual-ux.html) |
-| 1대1 온라인 대전 | [1대1 대전 기본 구현 계약](rules/visual-ux.html#duel-ux) |
+| 1대1 온라인 대전 | [1대1 대전 계약](rules/visual-ux.html#duel-ux) |
 | 공개 IO 방 재연결 | [공개 IO 방 계약](rules/visual-ux.html#io-room-recovery) · [릴레이](rules/project-management.md#online-relay-pages) |
 | 파츠·도트 그래픽 | [그래픽 가이드](rules/graphics-production.html) · [도트 개발규칙](rules/pixel-art.md) |
-| 게임 기획·스탯 | [게임 기획 가이드](rules/game-design.html) · [STAT 사전](rules/stats.html) |
-| 전투·공격·피격·타격감 | [타격감 종합 가이드](rules/impact-feel.html#impact-control) |
+| 기획·스탯·조작 | [기획](rules/game-design.html) · [조작감](rules/game-feel.md) · [STAT 사전](rules/stats.html) |
+| 전투·공격·피격·타격감 | [타격감 가이드](rules/impact-feel.html#impact-control) |
 | 예약 버그 | [예약 버그 QA](rules/scheduled-bug-qa.html) |
 | 기능 제작 전 | [GameKit 모듈 표](https://github.com/byh-playground/bloom-gamekit#readme) |
 | 알고리즘 선택 | [알고리즘 레퍼런스](algorithms/index.html) |
