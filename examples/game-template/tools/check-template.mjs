@@ -259,9 +259,29 @@ if (!staged) {
     const pages = read('.github/workflows/pages.yml');
     if (pages === null) fail('.github/workflows/pages.yml 누락 (배포 진입점)');
     else {
-        if (!pages.includes('pull_request:')) fail('pages.yml에 PR 검증 트리거 누락');
-        if (!pages.includes('browser-build.mjs stage')) fail('pages.yml에 공통 빌드 stage 단계 누락');
-        if (!pages.includes('browser-build.mjs verify')) fail('pages.yml에 산출물 verify 단계 누락');
+        const commands = pages
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter((line) => line && !line.startsWith('#'));
+        const required = [
+            'pull_request:',
+            'node tools/check-template.mjs .',
+            'node .browser-kit/browser-build.mjs stage _site browser.json',
+            'node .browser-kit/browser-build.mjs verify _site browser.json',
+            'node tools/check-template.mjs --staged _site',
+            'path: _site',
+            'needs: verify',
+        ];
+        let previous = -1;
+        for (const line of required) {
+            const i = commands.indexOf(line);
+            if (i <= previous || i !== commands.lastIndexOf(line)) fail('pages.yml 필수 단계와 순서 확인: ' + line);
+            previous = i;
+        }
+        if (commands.some((line) => line.startsWith('continue-on-error:') && line !== 'continue-on-error: false'))
+            fail('배포 오류 무시 금지');
+        if (commands.filter((line) => line.includes('actions/upload-pages-artifact@')).length !== 1)
+            fail('검증한 _site만 한 번 게시해야 함');
         // GameKit ref는 gamekit.json에서 읽은 값만 쓴다. 하드코딩하면 단일 참조가 깨진다.
         const ref = pages.match(/repository: byh-playground\/bloom-gamekit\s*\n\s*ref: (.+)/)?.[1]?.trim();
         if (!ref) fail('pages.yml에 GameKit checkout ref 누락');

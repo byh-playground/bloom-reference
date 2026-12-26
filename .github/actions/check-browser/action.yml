@@ -1,0 +1,34 @@
+name: Check published BLOOM game files
+description: Verify the public release independently of the game's own workflow
+inputs:
+  mode:
+    description: organization, plaza or catalog
+    required: true
+  file:
+    description: JSON registry path for plaza or catalog
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      with:
+        node-version: '26'
+        check-latest: true
+        package-manager-cache: false
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        repository: byh-playground/bloom-gamekit
+        ref: v0.73.1
+        path: .delivery-kit
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /browser-build.mjs
+          /browser-loader.js
+    - shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        REGISTRY: ${{ inputs.file }}
+        GH_TOKEN: ${{ github.token }}
+      run: node "$GITHUB_ACTION_PATH/../../../tools/browser-delivery.mjs" "$MODE" .delivery-kit/browser-build.mjs "$REGISTRY"

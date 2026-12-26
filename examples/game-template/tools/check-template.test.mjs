@@ -122,6 +122,28 @@ case_('쇼케이스 ready 재선언', (d) => edit(d, 'src/entry.js', 'tips: [', 
 case_('쇼케이스 누락', (d) => editJson(d, 'bloom-game.json', (v) => delete v.showcase), false);
 case_('버전 배지 누락', (d) => edit(d, 'index.html', 'data-bloom-version="0.1.0"', ''), false);
 case_('버전 불일치(package.json)', (d) => edit(d, 'package.json', '"version": "0.1.0"', '"version": "0.2.0"'), false);
+const workflow = '.github/workflows/pages.yml';
+case_('배포 워크플로 전체 누락', (d) => rmSync(join(d, workflow)), false);
+case_(
+    '주석으로만 남은 공통 빌드',
+    (d) =>
+        edit(d, workflow, 'node .browser-kit/browser-build.mjs stage', '# node .browser-kit/browser-build.mjs stage'),
+    false,
+);
+case_('다른 폴더 검증', (d) => edit(d, workflow, 'verify _site', 'verify _other'), false);
+case_('게시 전 검사 무시', (d) => edit(d, workflow, '--staged _site', '--staged _site || true'), false);
+case_('검사와 게시 분리', (d) => edit(d, workflow, 'needs: verify', 'needs: unrelated'), false);
+case_(
+    '검사 실패 후에도 진행',
+    (d) =>
+        edit(
+            d,
+            workflow,
+            '- name: Stage and verify browser release',
+            '- name: Stage and verify browser release\n        continue-on-error: true',
+        ),
+    false,
+);
 case_('원본 게시 폴백(path: .)', (d) => edit(d, '.github/workflows/pages.yml', 'path: _site', 'path: .'), false);
 case_(
     'community 게시 복사 누락',
@@ -171,7 +193,11 @@ case_(
 case_('importmap 모듈 누락(juice)', (d) => edit(d, 'index.html', '/juice.js"', '/juice-removed.js"'), false);
 case_('시각 저점 기본 티어 변경', (d) => edit(d, 'src/main.js', "tier: 'med'", "tier: 'low'"), false);
 case_('퀄리티 스탬프 누락', (d) => rmSync(join(d, 'quality-stamp.json')), false);
-case_('퀄리티 스탬프 game 불일치', (d) => editJson(d, 'quality-stamp.json', (v) => (v.game = 'bloom-other-game')), false);
+case_(
+    '퀄리티 스탬프 game 불일치',
+    (d) => editJson(d, 'quality-stamp.json', (v) => (v.game = 'bloom-other-game')),
+    false,
+);
 case_(
     '퀄리티 스탬프 만료 없는 예외',
     (d) =>
