@@ -1,0 +1,35 @@
+name: Browser delivery
+on:
+  pull_request:
+    paths:
+      - 'examples/game-template/**'
+      - 'tools/browser-delivery*.mjs'
+      - '.github/workflows/browser-delivery.yml'
+      - '.github/actions/check-browser/action.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'examples/game-template/**'
+      - 'tools/browser-delivery*.mjs'
+      - '.github/workflows/browser-delivery.yml'
+      - '.github/actions/check-browser/action.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '21 */6 * * *'
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/check-browser
+        with:
+          mode: organization
+      - name: Check new-game template and release rejection cases
+        run: |
+          node tools/browser-delivery.test.mjs .delivery-kit/browser-build.mjs
+          node examples/game-template/tools/check-template.test.mjs
