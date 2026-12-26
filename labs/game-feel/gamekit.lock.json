@@ -1,0 +1,23 @@
+{
+  "repository": "byh-playground/bloom-gamekit",
+  "version": "0.74.0",
+  "tag": "0.74.0",
+  "modules": {
+    "motion": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/motion.js",
+    "constraints": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/constraints.js",
+    "kinematics": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/kinematics.js",
+    "procedural-motion": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/procedural-motion.js",
+    "steering": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/steering.js",
+    "input": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/input.js",
+    "soft-body": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@0.74.0/soft-body.js"
+  },
+  "sha256": {
+    "motion": "a2a029eb07431586bbd046270e49477251161cc37a448a6ad24eeb604f7253f2",
+    "constraints": "655b28eddbbddf86ea0ed919cdb710ff1aab1c70a99c527f08041438699aba09",
+    "kinematics": "102882cc9f197e6e0d2df508cc5aa1a7ed59eb9b71b38ebdc72b5107cdb2dbe8",
+    "procedural-motion": "7f650dd56126618215e50068b8f94f4a1dda6c7e878cd2c8d2b7839025d9a370",
+    "steering": "8bf3e5e49fd1549b5641472bded46ff757a8480eaceac84eb46f19fccfcc1181",
+    "input": "7cc493422795042cf504b4a30004d947c4ef972040645b3b1660242aedcb4e76",
+    "soft-body": "b2647c6fe3466723f7b4912164d3bee80a39c0810f8de337694d1a411a81b12e"
+  }
+}
