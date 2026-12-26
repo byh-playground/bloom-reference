@@ -1,15 +1,15 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 17개와 팩 라우터 (전체 98개).
+subtitle: 코어 18개와 팩 라우터 (전체 99개).
 brand_small: 진입 문서
-badges: AGENTS.md*, 코어 17개, 팩 13개
+badges: AGENTS.md*, 코어 18개, 팩 13개
 search_placeholder: 코어 검색 (전체는 전체 목록)
-footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
+footer: BLOOM Reference · 진입 문서
 ---
 
 > [!NOTE] **이 문서 사용법**
-> 코어는 모든 작업에 적용한다. 시작 전에 라우터 프리셋의 팩을 모두 읽고, 복합 작업은 합집합을 읽는다. 애매하면 관련 팩을 추가하고, 특정할 수 없으면 [전체 목록](rules/all.md)을 읽는다. 상세는 [상세] 링크, 적용·위반은 ID로 보고한다. 생성물이다. 규칙 문장은 상세 원본, 배치는 `tools/rule-packs.md.in`에서 고친다. `P0/P1/P2`는 수정 비용 순서다.
+> 코어는 필수다. 시작 전 해당 프리셋·표면 팩의 합집합을 읽고 애매하면 관련 팩, 특정 불가 시 [전체 목록](rules/all.md)을 읽는다. 적용·위반은 ID로 보고한다. 원문은 상세 링크, 배치는 `tools/rule-packs.md.in`에서 고친다. P0~P2는 수정 비용 순이다.
 
 <a name="contents"></a><!-- bloom-anchor -->
 
@@ -21,7 +21,7 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 
 ## 공통 필수 코어 {#core}
 
-항상 적용한다. 관찰은 [표준 절차](rules/ai-development.md#observation-procedure).
+[관찰 절차](rules/ai-development.md#observation-procedure)
 
 - [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서를 쓸 때 사용자가 설명한 내용과 같은 뜻을 가진 통용 용어나 해시태그(SSOT, KISS, MECE, YAGNI 등)가 있으면 그 용어를 규칙 줄 앞에 함께 적는다. 용어가 뜻을 전부 덮지 못하면 용어 뒤에 차이를 한 절로 적는다. 위반 판별: 같은 뜻의 통용 용어가 있는데 규칙에 용어가 없거나, 뜻이 다른 용어를 붙였다. [상세](rules/ai-development.md#terminology)
 - [AI-001][-] **XY Problem 회피 · Specification by Example** — 작업 순서는 의도 정리 → 최소 한 번 검색·비교 → 구체 동작 확정 → 구현 → 같은 사례로 검증이며, 용어가 맞았다는 이유로 사용자 의도를 이해했다고 간주하지 않는다. 위반 판별: 검색·비교 기록이나 확정한 동작 사례 없이 구현을 시작했다. [상세](rules/ai-development.md#principle)
@@ -40,12 +40,13 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 - [PM-012][-] **Definition of Done · Docs as Code** — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. [상세](rules/project-management.md#docs)
 - [PM-013][-] **KISS · Minimal Complexity** — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. [상세](rules/project-management.md#complexity)
 - [PM-016][-] **Build Once · 브라우저 공통 빌드와 로딩** — 신규·기존 게임은 GameKit 공통 빌드와 로더를 사용한다. PR과 게시 CI에서 실제 배포 산출물을 검증하고 통과한 파일만 게시한다. 위반 판별: 원본을 그대로 게시하거나 공통 로더·번들·산출물 검사를 생략했다. [상세](rules/project-management.md#browser-delivery)
+- [PM-017][-] **Allowlist · 일괄 작업** — 저장소 조사 전과 병합 직전 최신 bloom-world에서 `node management/scripts/status.mjs --targets --operation 작업명`으로 범위를 정한다. 조회 실패 시 중단한다. 위반 판별: 사용자 지정 없이 범위 밖을 작업했다. [상세](rules/project-management.md#lifecycle)
 
 <a name="router"></a><!-- bloom-anchor -->
 
 ## 작업 유형 라우터 {#router}
 
-프리셋 팩을 모두 읽는다. 둘 이상이면 합집합, 완료 전 diff 대조. 루프 명시 시 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
+완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
 | 작업 유형 | 추가로 읽을 팩 | 적용 조건 |
 | --- | --- | --- |
@@ -66,8 +67,6 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 
 ## 표면별 추가 팩 {#surface-triggers}
 
-건드리면 프리셋과 별개로 추가한다.
-
 | 표면 | 추가 팩 |
 | --- | --- |
 | 새 API·상태·네이밍·소유권 | [structure](rules/packs/structure.md) |
@@ -87,8 +86,6 @@ footer: BLOOM Reference · 진입 문서. 원본은 상세 문서, 배치는 too
 <a name="refs"></a><!-- bloom-anchor -->
 
 ## 상황별 레퍼런스 {#refs}
-
-해당 작업만.
 
 | 언제 | 문서 |
 | --- | --- |

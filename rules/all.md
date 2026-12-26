@@ -1,9 +1,9 @@
 ---
 title: BLOOM 전체 규칙 목록
 kicker: All Rules
-subtitle: 공통 규칙 98개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
+subtitle: 공통 규칙 99개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 98개*, 코어 17개, 팩 13개
+badges: 전체 99개*, 코어 18개, 팩 13개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -53,6 +53,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [PM-012][-] **Definition of Done · Docs as Code** — 작업 완료에는 변경된 API·사용법·실행 명령·운영 정책의 원본 문서 동기화가 포함된다. 새로 확정된 계약은 해당 기능의 원본 문서와 PR에 남긴다. README는 현재 프로젝트 소개·사용·실행·문서 탐색에 집중하고 기획·변경 이력·검증 기록은 해당 원본에 남긴다. 정책 원문을 여러 문서에 복제하지 않는다. 위반 판별: 해당 원본 문서가 갱신되지 않았거나 새 계약이 PR에 기록되지 않았거나 README에 날짜·버전별 변경 내역, 상세 기획·개발 기록을 누적했다. [상세](project-management.md#docs)
 - [PM-013][-] **KISS · Minimal Complexity** — 관리 계층(버전·호환 계층·문서·분기)은 실제 문제를 해결하는 경우에만 추가한다. 위반 판별: 사용처 없는 관리 요소가 추가되었다. [상세](project-management.md#complexity)
 - [PM-016][-] **Build Once · 브라우저 공통 빌드와 로딩** — 신규·기존 게임은 GameKit 공통 빌드와 로더를 사용한다. PR과 게시 CI에서 실제 배포 산출물을 검증하고 통과한 파일만 게시한다. 위반 판별: 원본을 그대로 게시하거나 공통 로더·번들·산출물 검사를 생략했다. [상세](project-management.md#browser-delivery)
+- [PM-017][-] **Allowlist · 일괄 작업** — 저장소 조사 전과 병합 직전 최신 bloom-world에서 `node management/scripts/status.mjs --targets --operation 작업명`으로 범위를 정한다. 조회 실패 시 중단한다. 위반 판별: 사용자 지정 없이 범위 밖을 작업했다. [상세](project-management.md#lifecycle)
 
 <a name="pack-work-design"></a><!-- bloom-anchor -->
 

@@ -39,6 +39,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 작업 전에 https://raw.githubusercontent.com/byh-playground/bloom-reference/main/AGENTS.md 를 받아 코어 규칙을 따르고, 라우터에서 작업 유형 프리셋을 골라 해당 규칙 팩(rules/packs/*.md)을 같은 raw 경로로 받아 모두 읽는다. 복합 작업은 팩 합집합을, 분류할 수 없으면 rules/all.md 전체를 읽는다. 상세는 각 줄 끝 [상세] 링크 절만 읽고, 규칙 적용·위반은 ID(예: DEV-001)로 보고한다.
 ```
 
+- 여러 게임에 공통 작업을 할 때는 [PM-017 운영 등급](rules/project-management.md#lifecycle)에 따라 개별 저장소를 조사하기 전에 [World](https://byh-playground.github.io/bloom-world/)에서 대상을 선정하고 병합 직전에 다시 확인한다.
 - 진입 문서는 [AGENTS.md](AGENTS.md)(코어+라우터)이고, 작업 유형별 규칙은 [규칙 팩](rules/packs/)에, 전체 목록은 [rules/all.md](rules/all.md)에 있다. [위키 화면](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)과 [전체 규칙 위키](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/all.html)으로도 볼 수 있다.
 - 링크는 상대 경로다. raw URL로 읽는 AI는 AGENTS.md URL 기준으로 상대 경로를 정규화해 같은 raw 경로로 바꿔 읽는다(팩 `rules/packs/<팩>.md`, 상세 `rules/<파일>.md`, 레퍼런스 HTML도 같은 방식). 팩을 가져오지 못하면 코어만으로 진행하지 말고 `rules/all.md` 전체를 읽거나 중단해 알린다.
 - 이 저장소 안에서는 `CLAUDE.md`가 `@AGENTS.md`로 자동으로 불러오므로 붙여 넣을 필요가 없다.
