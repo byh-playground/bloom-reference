@@ -14,6 +14,8 @@
 
 2026-11-12 알고리즘 레퍼런스에 A085 화면 공간 쇼크웨이브 왜곡(렌더·표현)을 추가하고, 타격감 종합 가이드 3장에 덧그림 가림의 측정·구조적 방지 절(`#overdraw-occlusion`)을 추가했습니다. 모두 bloom-takraw 0.17.4(PR #131, 커밋 bc4134f) 발배구 사례의 구현 사실이며, 실기기 비용은 측정하지 않았습니다.
 
+2026-12-27 게임 기획 대화에서 제안한 농부·달팽이·무기상인 소재를 `rules/game-design.html`의 콘셉트와 통합 설계 예시로 정리했다. 개연성의 정의는 재미 용어 ★C, 작성 항목은 게임 스펙 양식에서 관리한다. 예시는 플레이 검증 전의 가설이다.
+
 ## 수록 원본
 
 2026-10-07에 수록한 자료와 이후 추가한 공통·운영 레퍼런스를 아래 고정 경로에서 관리합니다. 기존 원본의 수정일은 UTC 기준이며 새 운영 레퍼런스는 조사·작성일을 표시합니다.
@@ -29,7 +31,7 @@
 | `rules/project-management.md` → `rules/project-management.html` (생성물) | `common_project_management_rules.html` (원본 무빌드 배포·main/Nightly·Stable 기준선 갱신, 2026-10-30 Markdown 원본으로 전환, 규칙 줄 추가) | 2026-10-30 |
 | `rules/visual-ux.html` | 공통 UI/UX 레퍼런스 (기존 시각·UX 확장, 2026-12-19 마스터 프롬프트 5절 중 누락 권장안 보완) | 2026-12-19 |
 | `rules/graphics-production.html` | 그래픽 제작 가이드 (쌀콩팡! 수박 SVG 사례, 작업 중 목업 공유와 검증·통합 절차) | 2026-11-08 |
-| `rules/game-design.html` | 게임 기획 가이드 (이 저장소에서 작성) | 2026-10-14 |
+| `rules/game-design.html` | 게임 기획 가이드 (콘셉트·통합 설계 보완) | 2026-12-27 |
 | `rules/stats.html` | 공통 STAT 의미·계약 사전 (이 저장소에서 작성) | 2026-10-10 |
 | `algorithms/terrain-generation.html` | FastNoise 공식 원문 기반 지형 생성 조사 (이 저장소에서 작성) | 2026-10-10 |
 | `rules/scheduled-bug-qa.html` | 예약 버그 탐지·자동 수정 운영 조사 (이 저장소에서 작성) | 2026-10-08 |

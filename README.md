@@ -81,7 +81,7 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [공개 IO 방 입장·퇴장·복구](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/visual-ux.html#io-room-recovery) | 좌석과 개인 저장, 일시 단절과 명시적 퇴장, 실제 온라인 검수 | [원본](rules/visual-ux.html#io-room-recovery) |
 | [그래픽 제작 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/graphics-production.html) | 그래픽·파츠·목업 제작 | [원본](rules/graphics-production.html) |
 | [도트 개발규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/pixel-art.html) | Aseprite 원화·아틀라스·조명·가림·실사용 검수 | [원본](rules/pixel-art.md) |
-| [게임 기획 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-design.html) | 핵심 재미·해금·규칙·수치 설계 | [원본](rules/game-design.html) |
+| [게임 기획 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-design.html) | 캐릭터·초기 시나리오·첫 플레이 통합 설계 · 연쇄·해금·규칙·수치 · [게임 스펙 양식](quality/templates/game-spec.md) | [원본](rules/game-design.html) |
 | [조작감 설계 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/game-feel.html) | 입력·제약·에너지 방출·보행 | [원본](rules/game-feel.md) |
 | [타격감 종합 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/impact-feel.html) | 접촉·피격·반동·롤백 | [원본](rules/impact-feel.html) |
 | [공통 STAT 사전](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/stats.html) | 수치 의미·단위·계산 | [원본](rules/stats.html) |
