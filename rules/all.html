@@ -129,8 +129,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <header class="doc-header">
         <div class="kicker">All Rules</div>
         <h1>BLOOM 전체 규칙 목록</h1>
-        <p class="subtitle">공통 규칙 99개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.</p>
-        <div class="meta"><span class="badge core">전체 99개</span><span class="badge">코어 18개</span><span class="badge">팩 13개</span></div>
+        <p class="subtitle">공통 규칙 100개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.</p>
+        <div class="meta"><span class="badge core">전체 100개</span><span class="badge">코어 18개</span><span class="badge">팩 13개</span></div>
       </header>
 <div class="notice"><strong>전체 규칙 목록</strong><br>평소에는 <a href="index.html">AGENTS.md</a> 코어와 팩만 읽는다. 분류 불가·전체 검색용 폴백. 생성물.</div>
 <section class="section" id="pack-core" data-search>
@@ -195,6 +195,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="DEV-008" data-priority="P1"><span class="rule-id">DEV-008</span><span class="rule-priority">P1</span><strong>CQS (Command-Query Separation)</strong> — 값을 읽는 함수는 상태를 바꾸지 않는다. 위반 판별: get<em>/is</em> 함수 안에 대입이나 재계산 호출이 있다. <a class="rule-detail" href="development.html#cqs">상세</a></li>
 <li class="rule-line" id="DEV-009" data-priority="P1"><span class="rule-id">DEV-009</span><span class="rule-priority">P1</span><strong>Encapsulation</strong> — 외부에서 다른 객체의 내부 자료구조를 직접 조작하지 않고 의미 있는 메서드를 거친다. 위반 판별: 다른 객체의 Map/Array 필드를 외부에서 직접 add/delete한다. <a class="rule-detail" href="development.html#encapsulation">상세</a></li>
 <li class="rule-line" id="DEV-010" data-priority="P1"><span class="rule-id">DEV-010</span><span class="rule-priority">P1</span><strong>Semantic API · Intention-Revealing Name</strong> — API 이름은 구현 방법이 아니라 도메인 의미를 나타낸다. 위반 판별: 함수 이름에 자료구조나 알고리즘 단계(updateArrayAndCalculate…)가 들어 있다. <a class="rule-detail" href="development.html#semantic">상세</a></li>
+<li class="rule-line" id="DEV-040" data-priority="P1"><span class="rule-id">DEV-040</span><span class="rule-priority">P1</span><strong>REST · Safe Methods · Idempotency</strong> — 관리·서비스 HTTP API는 리소스와 메서드로 설계한다. 비동기 변경은 상태 조회 주소를 반환하고, 웹훅이 있는 서비스는 이를 검증해 변경을 확정한다. 조회는 읽기 전용이다. 위반 판별: 상태 조회가 병합을 실행하거나, 중복 이벤트가 변경을 반복하거나, 브라우저를 닫으면 처리가 멈춘다. <a class="rule-detail" href="development.html#service-http">상세</a></li>
 <li class="rule-line" id="DEV-011" data-priority="P1"><span class="rule-id">DEV-011</span><span class="rule-priority">P1</span><strong>Locality of Change · Open-Closed</strong> — 기능 하나를 추가·변경할 때 수정 위치를 최소로 하고, 새 capability는 구현 + 등록으로 끝낸다. 위반 판별: 기능 하나를 추가하려고 3개 이상 파일의 switch/if 분기를 고친다. <a class="rule-detail" href="development.html#locality">상세</a></li>
 <li class="rule-line" id="DEV-012" data-priority="P1"><span class="rule-id">DEV-012</span><span class="rule-priority">P1</span><strong>SRP · High Cohesion / Low Coupling</strong> — 변경 이유가 다른 코드(판정·VFX·사운드·네트워크)는 한 함수에 섞지 않고 각자 책임에서 반응한다. 위반 판별: 한 함수가 게임 판정과 표현·전송 호출을 함께 가진다. <a class="rule-detail" href="development.html#srp">상세</a></li>
 <li class="rule-line" id="DEV-013" data-priority="P1"><span class="rule-id">DEV-013</span><span class="rule-priority">P1</span><strong>Data-Driven Design</strong> — behavior는 코드로, 그 behavior의 수치(시간·거리·개수)는 설정 데이터로 둔다. 설정에 없는 독립 행동을 임의 플래그로 흉내 내지 않는다. 위반 판별: 타입별 if문 안에 수치 상수가 박혀 있다. <a class="rule-detail" href="development.html#data-driven">상세</a></li>
