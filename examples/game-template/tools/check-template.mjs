@@ -87,6 +87,14 @@ if (!staged) {
     const entryText = entry ? read(entry) : null;
     checkPlaceholders(entry ?? 'src/entry.js', entryText);
     if (entryText !== null) {
+        if (
+            !entryText.includes('bloom-gamekit-release') ||
+            !entryText.includes('data-gamekit-loader') ||
+            !entryText.includes('data-gamekit-preload') ||
+            !entryText.includes('.github.io')
+        ) {
+            fail('공통 빌드 없는 Pages 실행 차단 누락');
+        }
         if (!entryText.includes('bootCommunityGame')) fail('진입점에 커뮤니티 SDK 선언(bootCommunityGame) 누락');
         if (!entryText.includes('showcase')) fail('진입점에 쇼케이스 선언 누락');
         // src/ready는 SDK 기본값이다. 게임이 다시 선언하면 규약이 갈라진다.

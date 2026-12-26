@@ -122,6 +122,7 @@ case_('쇼케이스 ready 재선언', (d) => edit(d, 'src/entry.js', 'tips: [', 
 case_('쇼케이스 누락', (d) => editJson(d, 'bloom-game.json', (v) => delete v.showcase), false);
 case_('버전 배지 누락', (d) => edit(d, 'index.html', 'data-bloom-version="0.1.0"', ''), false);
 case_('버전 불일치(package.json)', (d) => edit(d, 'package.json', '"version": "0.1.0"', '"version": "0.2.0"'), false);
+case_('Pages 실행 보호 누락', (d) => edit(d, 'src/entry.js', 'data-gamekit-loader', 'incorrect-loader'), false);
 const workflow = '.github/workflows/pages.yml';
 case_('배포 워크플로 전체 누락', (d) => rmSync(join(d, workflow)), false);
 case_(
