@@ -123,16 +123,17 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li class="sub"><a href="#cqs">2.1 읽기와 쓰기를 분리</a></li>
       <li class="sub"><a href="#encapsulation">2.2 내부 자료구조를 외부에서 직접 만지지 않기</a></li>
       <li class="sub"><a href="#semantic">2.3 구현 방법이 아니라 의미를 API로 표현</a></li>
-      <li class="sub"><a href="#locality">2.4 기능 하나의 변경은 가능한 적은 위치에서 끝내기</a></li>
-      <li class="sub"><a href="#srp">2.5 변경 이유가 다른 코드는 분리</a></li>
-      <li class="sub"><a href="#data-driven">2.6 Behavior는 코드, Parameters는 데이터</a></li>
-      <li class="sub"><a href="#lifecycle">2.7 생성·활성·종료·정리를 명확히</a></li>
-      <li class="sub"><a href="#exception">2.8 예외는 원본 그대로 올린다</a></li>
-      <li class="sub"><a href="#preload">2.9 플레이 중 처음 쓰는 순간에 로드하지 않는다</a></li>
-      <li class="sub"><a href="#draw-call-visibility">2.10 렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다</a></li>
-      <li class="sub"><a href="#count-independent-draw-calls">2.11 드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다</a></li>
-      <li class="sub"><a href="#time-in-ms">2.12 시간은 ms로 적고 틱 수는 한 곳에서만 정한다</a></li>
-      <li class="sub"><a href="#performance-optimization-loop">2.13 성능 최적화 루프</a></li>
+      <li class="sub"><a href="#service-http">2.4 관리·서비스 HTTP API와 비동기 변경</a></li>
+      <li class="sub"><a href="#locality">2.5 기능 하나의 변경은 가능한 적은 위치에서 끝내기</a></li>
+      <li class="sub"><a href="#srp">2.6 변경 이유가 다른 코드는 분리</a></li>
+      <li class="sub"><a href="#data-driven">2.7 Behavior는 코드, Parameters는 데이터</a></li>
+      <li class="sub"><a href="#lifecycle">2.8 생성·활성·종료·정리를 명확히</a></li>
+      <li class="sub"><a href="#exception">2.9 예외는 원본 그대로 올린다</a></li>
+      <li class="sub"><a href="#preload">2.10 플레이 중 처음 쓰는 순간에 로드하지 않는다</a></li>
+      <li class="sub"><a href="#draw-call-visibility">2.11 렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다</a></li>
+      <li class="sub"><a href="#count-independent-draw-calls">2.12 드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다</a></li>
+      <li class="sub"><a href="#time-in-ms">2.13 시간은 ms로 적고 틱 수는 한 곳에서만 정한다</a></li>
+      <li class="sub"><a href="#performance-optimization-loop">2.14 성능 최적화 루프</a></li>
       <li><a href="#p2">3. P2 — 방치하면 쌓이는 구조 부채</a></li>
       <li class="sub"><a href="#dead">3.1 사용하지 않는 코드·설정·필드 제거</a></li>
       <li class="sub"><a href="#legacy">3.2 이관 완료 후 구 구현을 fallback으로 남기지 않기</a></li>
@@ -770,7 +771,25 @@ refreshBuffs() {
 </code></pre></div>
 <div class="example good"><div class="example-title">좋은 예</div><pre><code class="language-text">applyDamage(target, payload)
 </code></pre></div>
-<h3 id="locality"><span class="anchor-no">2.4.</span>기능 하나의 변경은 가능한 적은 위치에서 끝내기</h3>
+<h3 id="service-http"><span class="anchor-no">2.4.</span>관리·서비스 HTTP API와 비동기 변경</h3>
+<ul>
+<li class="rule-line" id="DEV-040" data-priority="P1"><span class="rule-id">DEV-040</span><span class="rule-priority">P1</span><strong>REST · Safe Methods · Idempotency</strong> — 관리·서비스 HTTP API는 리소스와 메서드로 설계한다. 비동기 변경은 상태 조회 주소를 반환하고, 웹훅이 있는 서비스는 이를 검증해 변경을 확정한다. 조회는 읽기 전용이다. 위반 판별: 상태 조회가 병합을 실행하거나, 중복 이벤트가 변경을 반복하거나, 브라우저를 닫으면 처리가 멈춘다.</li>
+</ul>
+<p>게임의 실시간 입력·동기화·롤백 프로토콜은 적용 범위에서 제외한다. OAuth 로그인과 콜백은 인증 프로토콜이 정한 경로를 따른다.</p>
+<ol>
+<li><strong>리소스와 메서드.</strong> URL에는 도메인 명사를 사용한다. 목록·상세·상태 조회는 <code>GET</code>, 새 요청은 컬렉션에 <code>POST</code>, 세션 종료는 <code>DELETE /api/session</code>으로 표현한다. 클라이언트와 서버를 함께 이관하고 이전 동작형 경로·별칭·폴백을 제거한다.</li>
+<li><strong>비동기 변경.</strong> 요청을 수락하면 <code>202 Accepted</code>와 <code>Location</code>에 상태 리소스 주소를 반환한다. 응답 본문에는 요청 ID와 상태를 담는다. 요청자·작업·내용을 구분하는 멱등성 기준으로 재전송과 동시 요청이 같은 변경을 두 번 만들지 않게 한다. 수락한 요청의 식별자와 같은 상태 조회 주소를 다시 돌려준다. 같은 식별자로 다른 내용을 제출하면 충돌로 거부한다.</li>
+<li><strong>읽기 전용 조회.</strong> <code>GET</code>은 조회 권한으로 현재 상태만 읽는다. 변경 요청 생성·재처리·웹훅 재전송·병합을 실행하지 않는다. 화면이 보일 때만 대기 간격을 늘리며 한 번에 하나씩 조회한다. 화면 복귀 시 즉시 재확인하고 완료·실패·충돌·종료·취소 또는 횟수·시간 상한에 도달하면 멈춘다.</li>
+<li><strong>웹훅 전담.</strong> 웹훅을 지원하는 서비스에서는 서명과 발신 대상·이벤트 종류·작업 식별자를 검증한다. 병합은 웹훅 처리 경로에서만 수행한다. 병합 직전 원본 저장소에서 권한·변경 파일·기준 커밋·대상 커밋과 필수 검사 결과를 다시 확인한다. 중복·역순·지연 이벤트가 완료 상태를 되돌리거나 다른 커밋을 병합하지 못하게 한다.</li>
+<li><strong>누락 복구.</strong> 브라우저가 닫혀도 서버가 누락·전송 실패를 탐지하고, 재전송이나 신뢰한 원본 이벤트 재조회로 동일한 검증 경로에 다시 전달한다. 복구 작업이 직접 병합하거나 외부에서 인증되지 않은 이벤트를 받아들이지 않는다. 재시도에는 간격과 상한을 두고 복구되지 않은 건을 운영자에게 드러낸다.</li>
+<li><strong>오류 계약.</strong> 실패 원인에 맞는 HTTP 상태와 <a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457</a>의 <code>application/problem+json</code> 형식을 사용한다. <code>type</code>, <code>title</code>, <code>status</code>를 일관되게 반환하고 필요한 경우 <code>detail</code>에 안전한 조치를 적는다. 토큰·개인키·내부 스택을 노출하지 않는다. 상태 조회가 성공하면 요청한 작업이 실패한 경우에도 조회 응답과 작업 상태를 구분한다.</li>
+</ol>
+<p><strong>적용 예시</strong></p>
+<p>월드에서 <code>POST /api/lifecycle-changes</code>로 등급 변경을 접수하면 <code>Location: /api/lifecycle-changes/32</code>를 반환한다. 관리 화면은 그 주소를 <code>GET</code>으로 조회한다. 관리자가 탭을 닫아도 웹훅이 검사를 확인하고 한 번만 병합한다. 이력 복원은 과거 요청을 삭제하지 않고 별도의 변경 요청으로 접수한다.</p>
+<p><strong>검증 기준</strong></p>
+<p>조회 반복 중 쓰기 0건, 동일 요청·웹훅 재전송 시 변경 1건, 서명 오류·검사 실패·기준 변경 시 병합 0건, 웹훅 누락 후 복구·탭 종료 시 서버 처리, 숨김·복귀·종료 시 조회 제어를 각각 확인한다.</p>
+<p>참고 문서 · <a href="https://www.rfc-editor.org/rfc/rfc9110.html">HTTP 메서드와 응답 의미</a> · <a href="https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries">GitHub 웹훅 검증</a> · <a href="https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/handling-failed-webhook-deliveries">웹훅 전송 실패 처리</a></p>
+<h3 id="locality"><span class="anchor-no">2.5.</span>기능 하나의 변경은 가능한 적은 위치에서 끝내기</h3>
 <ul>
 <li class="rule-line" id="DEV-011" data-priority="P1"><span class="rule-id">DEV-011</span><span class="rule-priority">P1</span><strong>Locality of Change · Open-Closed</strong> — 기능 하나를 추가·변경할 때 수정 위치를 최소로 하고, 새 capability는 구현 + 등록으로 끝낸다. 위반 판별: 기능 하나를 추가하려고 3개 이상 파일의 switch/if 분기를 고친다.</li>
 </ul>
@@ -792,7 +811,7 @@ abilities.register(
   new BurrowAbility(...)
 );
 </code></pre></div>
-<h3 id="srp"><span class="anchor-no">2.5.</span>변경 이유가 다른 코드는 분리</h3>
+<h3 id="srp"><span class="anchor-no">2.6.</span>변경 이유가 다른 코드는 분리</h3>
 <ul>
 <li class="rule-line" id="DEV-012" data-priority="P1"><span class="rule-id">DEV-012</span><span class="rule-priority">P1</span><strong>SRP · High Cohesion / Low Coupling</strong> — 변경 이유가 다른 코드(판정·VFX·사운드·네트워크)는 한 함수에 섞지 않고 각자 책임에서 반응한다. 위반 판별: 한 함수가 게임 판정과 표현·전송 호출을 함께 가진다.</li>
 </ul>
@@ -812,7 +831,7 @@ abilities.register(
 // VFX/Sound/Network는
 // 각자 자기 책임에서 반응
 </code></pre></div>
-<h3 id="data-driven"><span class="anchor-no">2.6.</span>Behavior는 코드, Parameters는 데이터</h3>
+<h3 id="data-driven"><span class="anchor-no">2.7.</span>Behavior는 코드, Parameters는 데이터</h3>
 <ul>
 <li class="rule-line" id="DEV-013" data-priority="P1"><span class="rule-id">DEV-013</span><span class="rule-priority">P1</span><strong>Data-Driven Design</strong> — behavior는 코드로, 그 behavior의 수치(시간·거리·개수)는 설정 데이터로 둔다. 설정에 없는 독립 행동을 임의 플래그로 흉내 내지 않는다. 위반 판별: 타입별 if문 안에 수치 상수가 박혀 있다.</li>
 </ul>
@@ -843,7 +862,7 @@ if (type === &quot;B&quot;) damage = 25;
   B: { damage: 25 }
 };
 </code></pre></div>
-<h3 id="lifecycle"><span class="anchor-no">2.7.</span>생성·활성·종료·정리를 명확히</h3>
+<h3 id="lifecycle"><span class="anchor-no">2.8.</span>생성·활성·종료·정리를 명확히</h3>
 <ul>
 <li class="rule-line" id="DEV-014" data-priority="P1"><span class="rule-id">DEV-014</span><span class="rule-priority">P1</span><strong>Lifecycle · Dispose Pattern</strong> — 객체·효과는 생성·활성·종료·정리 단계를 명시하고, dispose에서 타이머·구독·registry 참조를 모두 해제한다. 위반 판별: active=false만 바꾸고 구독·타이머가 남아 있다.</li>
 </ul>
@@ -857,7 +876,7 @@ if (type === &quot;B&quot;) damage = 25;
 // signal unsubscribe
 // registry 제거
 </code></pre></div>
-<h3 id="exception"><span class="anchor-no">2.8.</span>예외는 원본 그대로 올린다</h3>
+<h3 id="exception"><span class="anchor-no">2.9.</span>예외는 원본 그대로 올린다</h3>
 <ul>
 <li class="rule-line" id="DEV-027" data-priority="P1"><span class="rule-id">DEV-027</span><span class="rule-priority">P1</span><strong>Fail Fast · Preserve the Original Exception</strong> — 발생한 예외는 원본 그대로 호출 스택 위로 올리고, 새 Error로 감싸 던지거나 이벤트·콜백에 문자열로 바꿔 알리거나 삼키지 않는다. 새 예외는 내 로직이 직접 오류 조건을 판정한 경우에만 던지고, catch는 그 자리에서 실제로 복구할 수 있을 때만 쓴다. 위반 판별: catch나 이벤트 처리에서 원본 예외 대신 <code>new Error(...)</code>를 만들어 올렸거나, 원본의 이름·메시지·스택이 최상위 로그에 남지 않는다.</li>
 </ul>
@@ -906,7 +925,7 @@ onEvent(event) {
 }
 </code></pre></div>
 <p><code>cause</code>로 원본을 붙여 감싸는 것도 같은 규칙으로 막는다. 감싼 스택이 로그의 맨 앞에 오기 때문이다. 사례: 도장깨기 경기 중 단계 예외가 <code>Error: fatal</code>로 감싸져 원인을 알 수 없었다(bloom-takraw v0.15.9에서 감싸기를 제거).</p>
-<h3 id="preload"><span class="anchor-no">2.9.</span>플레이 중 처음 쓰는 순간에 로드하지 않는다</h3>
+<h3 id="preload"><span class="anchor-no">2.10.</span>플레이 중 처음 쓰는 순간에 로드하지 않는다</h3>
 <ul>
 <li class="rule-line" id="DEV-032" data-priority="P1"><span class="rule-id">DEV-032</span><span class="rule-priority">P1</span><strong>Preload Before Play · No In-game First-use Load</strong> — 플레이 중 처음 쓰이는 순간에 셰이더 프로그램 컴파일·링크, 텍스처 GPU 업로드, 오디오 디코딩, GPU 자원(렌더 타깃·복사 텍스처) 할당이 일어나지 않게 한다. 플레이에 쓰이는 것은 로딩 단계에서 실제 사용 상태(조명·그림자·안개·톤 매핑 등 변종 키가 같은 조건)로 미리 컴파일·업로드·할당하고, 플레이 중 재질의 define을 바꿔 재컴파일이 일어나게 하지 않고 uniform으로 바꾼다. 화면 크기 변경 같은 플레이 밖 동작의 재할당은 예외다. 변경이 경기 중 컴파일·업로드를 만들 수 있으면 왜 만들지 않는지(예: 새 재질이 미리 준비 목록에 들어가는 위치)를 코드로 PR에 적고, 게임에 이미 있는 진단 수단으로 한 번 읽을 수 있을 때만 실제 횟수를 덧붙인다. 반복 측정은 요청받았을 때만 한다. 위반 판별: 로딩 완료 이후 플레이 중에 새 셰이더 프로그램이 컴파일되거나(렌더러의 프로그램 목록이 늘거나 <code>linkProgram</code> 호출이 생긴다), 새 이펙트의 첫 사용 프레임이 이후 프레임보다 눈에 띄게 길다.</li>
 </ul>
@@ -968,7 +987,7 @@ onFirstContact() {
 </ul>
 <p>이 확인은 영구 성능 시험으로 넣지 않는다. 게임의 영구 회귀 시험은 고정 시나리오 E2E만 두고(<a href="project-management.html#verification-policy">PM-009</a>), 성능·프레임 시간을 재는 로직은 머지 전 검사에 넣지 않는다(<a href="project-management.html#verification-policy">PM-014</a>). 기능 검증과 성능 검증을 구분하는 이유는 <a href="ai-development.html#simulation-cadence">AI-012</a>와 같다.</p>
 <p>사례: bloom-takraw 0.17.4에서 화면 왜곡 쇼크웨이브 후처리 패스를 넣으면서 그 셰이더가 경기 중 첫 접촉 때 처음 컴파일되게 두었고, 성능은 평균 프레임 시간만 재서 첫 사용 프레임은 보지 않은 채 통과시켰다. 이후 휴대폰에서 렉이 제보됐다. 원인은 조사 중이며 이 컴파일이 주원인인지는 아직 확정되지 않았다.</p>
-<h3 id="draw-call-visibility"><span class="anchor-no">2.10.</span>렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다</h3>
+<h3 id="draw-call-visibility"><span class="anchor-no">2.11.</span>렌더 제출량(드로우콜)을 언제든 읽을 수 있게 한다</h3>
 <ul>
 <li class="rule-line" id="DEV-033" data-priority="P1"><span class="rule-id">DEV-033</span><span class="rule-priority">P1</span><strong>Draw Call Visibility · Submission Count First</strong> — 실행 중인 게임에서 프레임당 렌더 제출량(드로우콜 수, 가능하면 셰이더 프로그램 수·텍스처 수·삼각형 수)을 디버그 수단으로 언제든 읽을 수 있게 유지한다. 새 재질·메시·입자·후처리·UI 레이어나 배칭 조건처럼 렌더 경로에 영향을 주는 변경은 새 물체가 어느 묶음(인스턴스·병합·배치)에 들어가고 왜 드로우콜이 늘지 않는지(또는 얼마나 느는지)를 코드로 PR 본문에 적는다. 같은 진단 수단으로 대표 장면의 전후 값을 한 번 읽을 수 있을 때만 덧붙이고 의무는 아니며, 반복 측정·분포·프레임 시간·전용 하네스는 요청받았을 때만 한다. 정적 분석으로 판단이 안 되면 먼저 그렇게 말하고 동의를 받는다. 보고에는 "코드로 판단, 미측정"과 "측정함"을 구분해 적는다. 성능 문제를 조사할 때는 원인을 추측하기 전에 제출량을 먼저 읽고 개편 전 값과 비교한다. 드로우콜을 줄이는 구현은 공통 모듈(bloom-gamekit)의 수단을 쓰고 게임마다 새로 만들지 않는다. 위반 판별: 실행 중인 게임에서 드로우콜 수를 읽을 방법이 없거나, 렌더 변경 PR에 묶음 위치·증감의 코드 근거가 없거나, 성능 문제 보고에 제출량 수치 없이 원인이 단정돼 있다.</li>
 </ul>
@@ -1033,7 +1052,7 @@ onFirstContact() {
 <p><strong>PR에 적는 모양.</strong> 기본은 코드 근거 한 줄이다. 새 물체가 들어가는 묶음과 드로우콜이 늘지 않는(또는 느는) 이유를 적는다. 예: <code>새 이펙트 입자는 기존 이펙트 InstancedMesh(effects.js)의 인스턴스로 들어가 드로우콜 변화 없음. 코드로 판단, 미측정</code>. 위 수단으로 한 번 읽을 수 있으면 읽은 값을 덧붙인다(의무 아님). 예: <code>측정함: 대표 장면 3곳 드로우콜 41→42, 프로그램 12→13, 삼각형 변화 없음</code>. 반복 측정·분포·프레임 시간·전용 하네스는 요청받았을 때만 하고, 정적 분석으로 판단이 안 되면 먼저 그렇게 말하고 동의를 받는다.</p>
 <p>이 확인에서 드로우콜 수 상한을 영구 시험이나 합격 기준으로 넣지 않는다. 게임의 영구 회귀 시험은 고정 시나리오 E2E만 두고(<a href="project-management.html#verification-policy">PM-009</a>), 성능 수치를 재는 로직은 머지 전 검사에 넣지 않는다(<a href="project-management.html#verification-policy">PM-014</a>). 기능 검증과 성능 검증을 구분하는 이유는 <a href="ai-development.html#simulation-cadence">AI-012</a>와 같다.</p>
 <p>사례: bloom-takraw 0.17.4에서 화면 왜곡 후처리 패스(풀스크린 패스 1회)를 포함한 이펙트 개편을 넣은 뒤 휴대폰에서 렉이 제보됐고, 원인은 조사 중이다. 드로우콜이 원인이라는 근거는 없다. 다만 조사 시점의 main에서 게임 안에서 <code>renderer.info</code>를 읽는 화면이 없어, 개편 전후의 제출량을 같은 장면에서 맞대 볼 수 없었다. 제출량을 읽을 수 없으면 이런 제보에서 첫 단계인 범위 좁히기부터 추측에 의존하게 된다.</p>
-<h3 id="count-independent-draw-calls"><span class="anchor-no">2.11.</span>드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다</h3>
+<h3 id="count-independent-draw-calls"><span class="anchor-no">2.12.</span>드로우콜은 개체 수·종류 수가 아니라 렌더 상태 묶음 수로 정한다</h3>
 <ul>
 <li class="rule-line" id="DEV-034" data-priority="P1"><span class="rule-id">DEV-034</span><span class="rule-priority">P1</span><strong>Count-independent Draw Calls · Batch by Render State</strong> — 수량·종류가 늘어나는 배치 가능한 표현의 드로우콜은 개체 수나 콘텐츠 종류 수가 아니라 실제 렌더 호환 상태 묶음(지오메트리·셰이더·블렌드·레이어·패스 등)과 용량 한계에 따라 정해지게 한다. GameKit의 텍스처 배열 경로 같은 호환 자산은 한 묶음으로 관리하고, 종류의 차이는 레이어·아틀라스 영역·인스턴스 속성 등의 데이터로 표현한다. 기술·하드웨어상 필요한 비호환 상태는 아래 허용 조건으로 판단한다. 위반 판별: 같은 호환 묶음의 개체/종류/이미지가 늘 때 불필요하게 개별 드로우콜이 늘거나 개체마다 고유 재질·텍스처·캔버스를 만들어 그린다.</li>
 </ul>
@@ -1108,7 +1127,7 @@ onFirstContact() {
 </ol>
 <p>구현은 공통 모듈(bloom-gamekit)의 수단을 쓰고 게임마다 새로 만들지 않는다. 배칭·인스턴싱의 기법과 비용은 <a href="../algorithms/index.html">A072</a> GPU Instancing과 <a href="../algorithms/index.html">A064</a> Render Batching에 있다. 드로우콜 감소만으로 GPU 비용이 줄었다고 판정하지 않는다(A064의 주의).</p>
 <p>사례: budmori-io <code>docs/performance-diagnostics.md</code>의 기록에서 <code>orderedMeshQuads</code>를 켜기 전후 드로우콜 평균이 밀 882마리 장면에서 1765 → 17, 혼합 1,000마리 장면에서 608 → 18이 됐다. Chromium·SwiftShader(소프트웨어 GPU)의 한 환경에서 잰 값이고, 같은 기록에서 GPU 시간은 이 환경에서 크게 줄지 않았다.</p>
-<h3 id="time-in-ms"><span class="anchor-no">2.12.</span>시간은 ms로 적고 틱 수는 한 곳에서만 정한다</h3>
+<h3 id="time-in-ms"><span class="anchor-no">2.13.</span>시간은 ms로 적고 틱 수는 한 곳에서만 정한다</h3>
 <ul>
 <li class="rule-line" id="DEV-035" data-priority="P1"><span class="rule-id">DEV-035</span><span class="rule-priority">P1</span><strong>Time in Milliseconds · Tick Rate Is One Knob</strong> — 시간의 뜻을 가진 값(지속·주기·지연·창·쿨다운·유지 시간)은 틱·프레임 개수가 아니라 ms로 적고 이름 끝에 <code>Ms</code>를 붙인다(<a href="#hierarchical-naming">DEV-020</a>). 시뮬레이션 틱 수는 설정 한 곳에서만 정하고, ms 값을 틱 개수로 반올림하지 않고 경과 시간을 정수 단위로 쌓아 나머지를 이월한다. 이 누적·이월·경계 올림은 계산 자리마다 직접 구현하지 않고 공통 도우미(GameKit <code>deterministic</code>의 <code>tickTime</code>, GameKit을 쓰지 않는 코드는 같은 규칙의 도우미 하나를 한 곳에 둔다)를 쓴다. <code>1/60</code>·<code>60</code>·"N틱마다"·"N프레임 동안"처럼 틱 수를 전제한 리터럴을 코드에 쓰지 않고, 스텝마다 곱하는 감쇠·보간 계수는 dt로 계산한다. 틱 번호 자체가 뜻인 값(롤백 틱 인덱스, 리플레이의 틱 위치, 결정론 재현용 장면 파라미터 <code>tick=</code>)과 프로토콜이 틱 단위로 정한 필드는 예외다. 위반 판별: 누적·환산 코드를 계산 자리마다 따로 구현한 곳이 있거나, 틱 수 설정 하나만 바꿨을 때 지속·주기·지연의 실제 시간이 달라지는 곳이 있거나, 시간 값을 틱·프레임 개수로 적은 설정이 있거나, ms 값을 틱 개수로 반올림해 쓰는 곳이 있다(경계 예외 제외).</li>
 </ul>
@@ -1140,7 +1159,7 @@ createSession({ rollbackWindowTicks: time.ceilTicks(profile.rollbackWindowMs) })
 </ul>
 <p><strong>확인 방법.</strong> 코드 근거로 한다. 시간 값을 담은 설정 이름이 <code>Ms</code>로 끝나는지, <code>1/60</code>·<code>60</code>·<code>Ticks</code>·<code>Frames</code> 리터럴이 경계 환산 밖에 없는지, <code>Math.round</code>·<code>Math.floor</code>로 ms를 틱 개수로 바꾸는 곳이 없는지 검색하고, 누적·환산을 직접 구현한 곳이 없는지(<code>+= 1000</code>, <code>* tickRate</code>, <code>% Math.round(</code>, <code>Math.ceil(.*tickRate</code> 검색), 주기 판정의 누적값이 정수이며 스냅샷·상태 해시에 들어 있는지, 틱 수 설정이 한 곳인지 본다. 틱 수를 바꾸는 PR은 바뀐 줄이 설정 한 줄뿐이라는 점을 PR에 적는다. 실제 시간이 유지되는지의 반복 측정은 요청받았을 때만 한다. 논리 틱과 물리 하위 단계의 주기 소유는 <a href="ai-development.html#simulation-cadence">AI-012</a>를 따른다.</p>
 <p>사례: bloom-takraw에서 시뮬레이션 틱을 60에서 20으로 낮추려 했으나 AI 판단 주기(4틱마다)·짧은 점프 유지(1틱)·온라인 롤백 창(24틱)·하이라이트 길이·따라잡기 한도가 틱 개수로 적혀 있고 물리에 <code>1/60</code> 리터럴이 있어 설정 한 줄 변경이 되지 않았다.</p>
-<h3 id="performance-optimization-loop"><span class="anchor-no">2.13.</span>성능 최적화 루프</h3>
+<h3 id="performance-optimization-loop"><span class="anchor-no">2.14.</span>성능 최적화 루프</h3>
 <ul>
 <li class="rule-line" id="DEV-037" data-priority="P1"><span class="rule-id">DEV-037</span><span class="rule-priority">P1</span><strong>Performance Profiling · Performance Budget</strong> — 사용자가 최적화 루프를 요청하면 현재 실행 구조와 설정값을 코드에서 확인해 표로 보여준다. 기존 게임의 주기를 가져올 때는 설계 목적을 달성하는 데 필요한 작업 범위까지 확인한다. 명시된 의도와 참고 구현으로도 입력 반영이나 전송에 영향을 주는 선택을 정할 수 없으면 바꾸기 전에 개발자에게 묻는다. 기준선을 잰 뒤 병목 하나를 개선하고 같은 조건의 성능과 동작을 검증해 채택한 변경을 Git에 반영한다. 위반 판별: 코드 근거 없이 적용값을 적었거나, 목적 달성에 필요한 단계를 빼고 주기만 옮겼거나, 같은 조건의 전후 결과 없이 개선을 주장했다.</li>
 </ul>

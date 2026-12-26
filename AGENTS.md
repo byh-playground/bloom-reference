@@ -1,7 +1,7 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 18개와 팩 라우터 (전체 99개).
+subtitle: 코어 18개와 팩 라우터 (전체 100개).
 brand_small: 진입 문서
 badges: AGENTS.md*, 코어 18개, 팩 13개
 search_placeholder: 코어 검색 (전체는 전체 목록)
@@ -69,7 +69,7 @@ footer: BLOOM Reference · 진입 문서
 
 | 표면 | 추가 팩 |
 | --- | --- |
-| 새 API·상태·네이밍·소유권 | [structure](rules/packs/structure.md) |
+| 새 API·HTTP·웹훅·상태·네이밍·소유권 | [structure](rules/packs/structure.md) |
 | 전투·쿨다운·틱·시간·캡처 | [sim-combat](rules/packs/sim-combat.md) |
 | 시뮬레이션 실행 장소·Worker·어댑터·inline 강등 | [structure](rules/packs/structure.md) · [sim-combat](rules/packs/sim-combat.md) |
 | 멀티·롤백·재연결 | [sim-combat](rules/packs/sim-combat.md) · [docs-release](rules/packs/docs-release.md) |
