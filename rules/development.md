@@ -133,7 +133,28 @@ unit.applyDamage(damage);
 
 ### 관계의 종류에 따라 구현 방식을 구분한다 {#composition}
 
-- [DEV-003][P0] **IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 객체 관계를 IS-A(상속)·HAS-A(composition)·CAN-BE(mixin/trait)로 먼저 구분하고 그 관계에 맞는 구현을 쓴다. CAN-BE capability는 자기 상태와 로직을 mixin이 직접 소유하고, Host가 이미 소유한 HAS-A 객체를 다시 만들지 않는다. 위반 판별: 기능 조합을 상속 계층으로 표현했거나, 단순 capability를 component 배열·registry를 거쳐 호출하거나, mixin이 Host 소유 객체를 중복 생성한다.
+- [DEV-003][P0] **Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다.
+**필수 구현 계약 (MUST)** — 상태와 행동을 소유하는 객체는 class로 구현하고 상태 변경은 소유 객체의 메서드를 거친다. 순수 계산·변환, DTO·스냅샷, Mixin factory는 함수 또는 데이터로 표현할 수 있다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조는 실제 성능 또는 플랫폼 요구 근거를 PR에 기록하고 관리 책임을 명확히 한다. 단순히 기존 함수형 코드라는 이유는 예외가 아니다.
+
+```js
+class Unit {
+    hp = 100;
+    velocity = { x: 0, y: 0 };
+    damage(amount) { this.hp -= amount; }
+}
+class Weapon {}
+const Jumpable = Base => class extends Base {
+    jumpPower = 10;
+    jump() { this.velocity.y = this.jumpPower; }
+};
+// GameKit의 mixin helper 사용
+class Warrior extends mixin(Unit, Jumpable) {
+    weapon = new Weapon();
+}
+```
+
+Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: `damage(unit, amount)`가 외부에서 `unit.hp`를 직접 수정하거나, `JumpingWarrior` 같은 능력 조합 전용 상속 계층을 추가하거나, `components.get('jump').execute()`로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 객체별 관계·상태 소유자·구현 형태를 대조하고 위반을 수정한 뒤 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.
+
 
 태그: #IS_A_HAS_A_CAN_BE #CompositionOverInheritance #Mixin #CapabilityOwnership
 
@@ -143,9 +164,9 @@ unit.applyDamage(damage);
 
 | 관계       | 질문                                         | 기본 구현                                   | 대표 예                |
 |------------|----------------------------------------------|---------------------------------------------|------------------------|
-| **IS-A**   | “이것은 본질적으로 저것의 한 종류인가?”      | 상속 / 공통 base type                       | `Dragon IS-A Unit`     |
+| **IS-A**   | “이것은 본질적으로 저것의 한 종류인가?”      | Class Inheritance                       | `Dragon IS-A Unit`     |
 | **HAS-A**  | “이것이 독립적인 부품/객체를 가지고 있는가?” | Composition                                 | `Unit HAS-A Weapon`    |
-| **CAN-BE** | “필요하면 이 능력/성질을 가질 수 있는가?”    | Mixin / Trait / capability method injection | `Unit CAN-BE Jumpable` |
+| **CAN-BE** | “필요하면 이 능력/성질을 가질 수 있는가?”    | Class Mixin | `Unit CAN-BE Jumpable` |
 
 > **핵심:** Composition은 기본값이 아니라 **HAS-A 관계의 기본값**이다. CAN-BE까지 전부 component 배열로 밀어 넣으면 호출 깊이와 간접성이 커져 코드가 오히려 비직관적일 수 있다.
 
