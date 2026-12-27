@@ -71,6 +71,8 @@ PACK_TEMPLATE = ROOT / "tools" / "rule-packs.md.in"
 AGENTS_MAX_BYTES = 17500
 # 프리셋 합집합이 기존 전체 읽기(56,201바이트)에 근접하지 않게 막는다.
 PRESET_MAX_BYTES = 48000
+DEVELOPMENT_CORE = frozenset({"DEV-001", "DEV-002", "DEV-003", "DEV-004", "DEV-006", "DEV-007", "DEV-009"})
+CODE_PRESETS = frozenset({"design", "gameplay", "render-ui", "multiplayer", "performance", "bugfix", "refactor", "tooling-ci"})
 AGGREGATE_PAGES = {"AGENTS.md", "rules/all.md"}
 GENERATED_MD: set[str] = set()  # entry_document가 채운다. 아직 디스크에 없는 생성물 링크 허용용
 RULE_SLOT_RE = re.compile(r"^\{\{RULE ([A-Z]{2,3}-\d{3})\}\}$", re.M)
@@ -144,7 +146,7 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
     # 팩·프리셋·골드 케이스 정의 파싱 (tools/rule-packs.md.in)
     packs: dict[str, dict] = {}
     presets: dict[str, dict] = {}
-    golds: list[tuple[str, str, list[str]]] = []
+    golds: list[tuple[str, str, list[str], bool]] = []
     triggers: list[tuple[str, list[str]]] = []
     current_pack = None
     in_comment = False
@@ -172,9 +174,9 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
                 raise BuildError(f"프리셋 {pid}: 팩 목록이 비었거나 중복")
             presets[pid] = {"name": name, "packs": pack_ids, "when": match[4].strip()}
             current_pack = None
-        elif match := re.fullmatch(r"## gold: ([a-z0-9-]+) \| ([^|]+) \| (.+)", line):
+        elif match := re.fullmatch(r"## gold: ([a-z0-9-]+) \| ([^|]+) \| ([^|]+?)( \| code)?", line):
             golds.append((match[1], match[2].strip(),
-                          [r.strip() for r in match[3].split(",") if r.strip()]))
+                          [r.strip() for r in match[3].split(",") if r.strip()], bool(match[4])))
             current_pack = None
         elif match := re.fullmatch(r"## trigger: ([^|]+) \| (.+)", line):
             triggers.append((match[1].strip(),
@@ -188,6 +190,14 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
             raise BuildError(f"팩 정의 형식 오류: {line}")
     if "core" not in packs:
         raise BuildError("core 팩 누락")
+    if set(packs.get("development-core", {}).get("rules", [])) != DEVELOPMENT_CORE:
+        raise BuildError("개발 코어 필수 규칙 불일치")
+    for pid in CODE_PRESETS:
+        if "development-core" not in presets.get(pid, {}).get("packs", []):
+            raise BuildError(f"{pid}: 개발 코어 누락")
+    if not any("development-core" in ids and surface == "코드 작성·수정 (모든 유형)"
+               for surface, ids in triggers):
+        raise BuildError("모든 코드 변경 표면 트리거 누락")
     if not presets or not golds or not triggers:
         raise BuildError("프리셋, 골드 케이스 또는 표면 트리거 누락")
 
@@ -226,25 +236,32 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
         raise BuildError(f"표면 트리거에 없는 팩: {untriggered}")
 
     core_rules = set(packs["core"]["rules"])
-    gold_presets = {preset_id for preset_id, _, _ in golds}
+    gold_presets = {preset_id for preset_id, _, _, _ in golds}
+    if not {"docs", "release"} <= {pid for pid, _, _, code in golds if code}:
+        raise BuildError("문서/배포 중 코드 변경 골드 케이스 누락")
     if gold_presets != set(presets):
         raise BuildError(
             f"골드 케이스 없는 프리셋: {sorted(set(presets) - gold_presets)}")
-    for preset_id, case, required in golds:
-        if not required:
-            raise BuildError(f"골드 케이스 {case}: 필수 규칙이 비어 있다")
-        represented = {pid for pid in presets[preset_id]["packs"]
-                       if set(packs[pid]["rules"]) & set(required)}
-        if represented != set(presets[preset_id]["packs"]):
-            raise BuildError(
-                f"골드 케이스 {case}({preset_id}): 대표 규칙 없는 팩 "
-                f"{sorted(set(presets[preset_id]['packs']) - represented)}")
+    for preset_id, case, required, code in golds:
         if preset_id not in presets:
             raise BuildError(f"골드 케이스 {case}: 알 수 없는 프리셋 {preset_id}")
+        if not required:
+            raise BuildError(f"골드 케이스 {case}: 필수 규칙이 비어 있다")
+        loaded_packs = set(presets[preset_id]["packs"])
+        if code:
+            loaded_packs.add("development-core")
+            if not DEVELOPMENT_CORE <= set(required):
+                raise BuildError(f"골드 케이스 {case}: 개발 코어 필수 규칙 누락")
+        represented = {pid for pid in loaded_packs
+                       if set(packs[pid]["rules"]) & set(required)}
+        if represented != loaded_packs:
+            raise BuildError(
+                f"골드 케이스 {case}({preset_id}): 대표 규칙 없는 팩 "
+                f"{sorted(loaded_packs - represented)}")
         unknown = sorted(set(required) - common)
         if unknown:
             raise BuildError(f"골드 케이스 {case}: 알 수 없는 규칙 {unknown}")
-        loaded = core_rules | {rid for pid in presets[preset_id]["packs"]
+        loaded = core_rules | {rid for pid in loaded_packs
                                 for rid in packs[pid]["rules"]}
         missed = sorted(set(required) - loaded)
         if missed:
@@ -272,7 +289,7 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
 
     router_rows = ["| 작업 유형 | 추가로 읽을 팩 | 적용 조건 |", "| --- | --- | --- |"]
     for preset in presets.values():
-        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in preset["packs"])
+        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in preset["packs"] if pid != "development-core")
         router_rows.append(f"| {preset['name']} | {links} | {preset['when']} |")
 
     trigger_rows = ["| 표면 | 추가 팩 |", "| --- | --- |"]
@@ -320,7 +337,7 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
         "footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.\n"
         "---\n\n"
         "> [!NOTE] **전체 규칙 목록**\n"
-        "> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 팩만 읽는다. "
+        "> 평소에는 [AGENTS.md](../AGENTS.md) 공통 코어와 해당 팩을 읽고, 모든 코드 변경 전 개발 코어를 읽는다. "
         "분류 불가·전체 검색용 폴백. 생성물.\n\n"
         + "\n\n".join(all_sections) + "\n"
     )
@@ -339,6 +356,11 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
     for pid, preset in presets.items():
         sizes[f"preset:{pid}"] = sizes["AGENTS.md"] + sum(
             sizes[f"rules/packs/{p}.md"] for p in preset["packs"])
+        code_packs = set(preset["packs"]) | {"development-core"}
+        sizes[f"code:{pid}"] = sizes["AGENTS.md"] + sum(
+            sizes[f"rules/packs/{p}.md"] for p in code_packs)
+        if sizes[f"code:{pid}"] > PRESET_MAX_BYTES:
+            raise BuildError(f"코드 변경 {pid} 크기 예산 초과: {sizes[f'code:{pid}']} > {PRESET_MAX_BYTES}바이트")
         if sizes[f"preset:{pid}"] > PRESET_MAX_BYTES:
             raise BuildError(
                 f"프리셋 {pid} 크기 예산 초과: {sizes[f'preset:{pid}']} > {PRESET_MAX_BYTES}바이트")

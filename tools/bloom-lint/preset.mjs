@@ -428,27 +428,60 @@ const requireExpansionLadder = rule(
     }),
 );
 
+function statefulObject(value, visitorKeys) {
+    if (value?.type !== 'ObjectExpression') return false;
+    const fields = new Set(value.properties.filter((p) =>
+        p.type === 'Property' && !p.computed && !p.method && p.kind === 'init' &&
+        !isFunction(p.value)).map((p) => exportedName(p.key)));
+    const writesField = (node) => {
+        if (!node || isFunction(node) || ['ClassDeclaration', 'ClassExpression'].includes(node.type))
+            return false;
+        const target = node.type === 'AssignmentExpression' ? node.left :
+            node.type === 'UpdateExpression' ? node.argument : null;
+        if (target?.type === 'MemberExpression' && target.object.type === 'ThisExpression' &&
+            (!target.computed || target.property.type === 'Literal') && fields.has(property(target)))
+            return true;
+        return (visitorKeys[node.type] ?? []).some((key) => {
+            const child = node[key];
+            return Array.isArray(child) ? child.some(writesField) : writesField(child);
+        });
+    };
+    return value.properties.some((p) => p.type === 'Property' &&
+        p.value?.type === 'FunctionExpression' && writesField(p.value.body));
+}
+
 function ownedPublicApi(legacy) {
     return rule(
         '공개 도메인 동작에 소유자를 드러냅니다',
         {
+            literal: '상태와 행동을 소유한 공개 객체 리터럴 {{name}}. 의도: 도메인 상태의 소유자를 Class로 명확히 합니다. 해결: class의 필드와 메서드로 옮기세요.',
             owner: '독립 공개 함수 {{name}}. 의도: 호출부에서 동작과 상태의 소유자를 식별합니다. 해결: 무상태는 Domain.action(), 앱 공유 상태는 Service.instance().action(), 월드별 상태는 객체 메서드를 사용하세요.',
         },
         (context) => ({
             'Program:exit'(node) {
                 const bindings = new Map(topLevelBindings(node.body));
+                const stableBindings = new Map(topLevelBindings(node.body.filter((item) => {
+                    const declaration = item.declaration ?? item;
+                    return declaration.type === 'VariableDeclaration' && declaration.kind === 'const';
+                })));
                 const seen = new Set();
-                function resolveFunction(value) {
+                function resolveBinding(value, source = bindings) {
                     seen.clear();
                     while (value?.type === 'Identifier' && !seen.has(value.name)) {
                         seen.add(value.name);
-                        value = bindings.get(value.name);
+                        value = source.get(value.name);
                     }
-                    return isFunction(value);
+                    return value;
                 }
                 const check = (value, name, where) => {
-                    if (resolveFunction(value) && !legacy.has(name))
+                    if (legacy.has(name)) return;
+                    const target = resolveBinding(value);
+                    if (isFunction(target))
                         context.report({ node: where, messageId: 'owner', data: { name } });
+                    else if (where.declaration?.type !== 'VariableDeclaration' || where.declaration.kind === 'const') {
+                        if (statefulObject(resolveBinding(value, stableBindings), context.sourceCode.visitorKeys))
+                            context.report({ node: where, messageId: 'literal', data: { name } });
+                    }
                 };
                 for (const item of node.body) {
                     if (item.type === 'ExportDefaultDeclaration') {

@@ -115,6 +115,28 @@ test('owned public API checks declarations, local export aliases and default fun
     assert.deepEqual((await inspect(good)).messages, []);
     assert.deepEqual((await inspect(snippets[0], ui)).messages, []);
 });
+test('Class-first lint detects only direct self state mutation in owned public literals', async () => {
+    const id = 'bloom/owned-public-api';
+    for (const code of [
+        'export const unit = { hp: 10, damage() { this.hp--; } };',
+        'const unit = { hp: 10, damage(n) { this["hp"] -= n; } }; export { unit as fighter };',
+        'export default { hp: 10, damage(n) { if (n) this.hp -= n; } };',
+    ]) {
+        assert.equal(count((await inspect(code)).messages, id), 1);
+        assert.deepEqual((await inspect(code, ui)).messages, []);
+    }
+    for (const code of [
+        'export class Unit { hp = 10; damage() { this.hp--; } }',
+        'export const dto = { hp: 10 };',
+        'export const math = { scale: 2, apply(x) { return x * this.scale; } };',
+        'export const stateless = { apply(x) { x.hp--; } };',
+        'export const builder = { hp: 10, make() { return function() { this.hp--; }; } };',
+        'export const vertices = new Float32Array(12); function calc(x) { return x*x; }',
+        'export const existing = { hp: 10, damage() { this.hp--; } };',
+        'let unit = {hp:10, damage(){this.hp--}}; unit = new class {hp=10; damage(){this.hp--}}; export {unit};',
+        'export let unit = {hp:10, damage(){this.hp--}}; unit = new class {hp=10; damage(){this.hp--}};',
+    ]) assert.deepEqual((await inspect(code)).messages, []);
+});
 test('LOC 500/80 are errors and skip comments, blank lines and designated data', async () => {
     const body = 'x++;\n'.repeat(502);
     const code = 'function sample() {\n' + body + '}';
