@@ -228,10 +228,39 @@ hud.hp -= 10;
 <p>검은콩은 행군·복귀·탑승·대기 중 하나의 상태를 가진다. 탑승은 포구가 비어 있을 때만 할 수 있고, 발사 시각은 탑승 상태에만 있다. 탑승과 대기는 같은 포구 점유를 이어받으며, 한 포구를 동시에 점유하는 검은콩은 최대 한 마리다. 복원할 때도 한 포구에 두 마리가 들어 있는 저장값을 거부한다. <a href="https://github.com/byh-playground/rally-frontier/pull/447">검은콩 포구 점유 수정 PR</a></p>
 <h3 id="composition"><span class="anchor-no">1.3.</span>관계의 종류에 따라 구현 방식을 구분한다</h3>
 <ul>
-<li class="rule-line" id="DEV-003" data-priority="P0"><span class="rule-id">DEV-003</span><span class="rule-priority">P0</span><strong>Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance</strong> — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다.</li>
+<li class="rule-line" id="DEV-003" data-priority="P0"><span class="rule-id">DEV-003</span><span class="rule-priority">P0</span><strong>Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance</strong> — 도메인 행동은 책임별 class에 둔다. 상태 변경은 소유 객체의 instance method, 무상태 순수 계산·판정도 해당 도메인 class의 static method로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin이다. Mixin은 자기 상태·행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. DTO·스냅샷, 언어·플랫폼 계약 또는 근거 있는 데이터 지향 예외를 허용한다. 위반 판별: 독립 도메인 함수, 외부 상태 변경, 능력의 상속 계층·registry 우회, 의미 없는 class 분할·포장 또는 정당화되지 않은 예외. diff에서 위반하면 검수 실패다.</li>
 </ul>
-<p><strong>필수 구현 계약 (MUST)</strong> — 상태와 행동을 소유하는 객체는 class로 구현하고 상태 변경은 소유 객체의 메서드를 거친다. 순수 계산·변환, DTO·스냅샷, Mixin factory는 함수 또는 데이터로 표현할 수 있다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조는 실제 성능 또는 플랫폼 요구 근거를 PR에 기록하고 관리 책임을 명확히 한다. 단순히 기존 함수형 코드라는 이유는 예외가 아니다.</p>
-<pre><code class="language-js">class Unit {
+<p><strong>필수 구현 계약 (MUST)</strong></p>
+<ul>
+<li>상태가 있는 도메인은 Class instance가 상태·행동·불변식을 소유한다. 다른 객체나 외부 함수가 직접 상태를 수정하지 않는다.</li>
+<li>상태 없는 순수 계산·변환·판정도 도메인 책임이 있다면 의미 있는 Class의 static method로 구현한다. 호출부에서 <code>HitRules.calculateDamage(...)</code>, <code>HitRules.canHit(...)</code>처럼 어떤 도메인이 판정을 소유하는지 드러나야 한다. 파일 내부에서만 쓰는 도메인 로직도 같다. 단, 객체의 현재 상태나 다른 instance method를 필요로 하면 static이 아니라 그 객체의 instance method다.</li>
+<li>책임과 수명이 같은 연산을 응집도 높은 Class에 묶는다. 함수마다 Class를 만들거나 모든 로직을 <code>Utils</code>에 몰거나, 실제 로직이 별도 함수에 있는데 static 메서드는 전달만 하는 포장을 만들지 않는다. 기존 GameKit 공통 모듈과 이미 권위를 소유한 Class가 있으면 재사용한다.</li>
+<li>예외: 행동 없는 DTO·스냅샷·데이터는 그대로 표현할 수 있다. 표준/API가 요구하는 진입점, 콜백, Mixin Subclass Factory, 외부 함수형 인터페이스를 맞추는 얇은 Adapter는 함수 자체가 계약상 필요한 부분만 허용한다. 독립 도메인 로직까지 해당 함수에 밀어 넣지 않는다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조 또는 측정으로 입증한 hot path는 실제 성능·플랫폼 근거와 관리 책임 및 범위를 PR에 기록하고 허용할 수 있다. 단순히 기존 함수형 코드이거나 순수하다는 이유만으로는 예외가 아니다.</li>
+</ul>
+<div class="example good"><div class="example-title">좋은 예 — 도메인 Class의 정적 계산과 상태 소유자 메서드</div><pre><code class="language-js">class HitRules {
+    static calculateDamage(base, armor) { return Math.max(0, base - armor); }
+    static canHit(distance, range) { return distance &lt;= range; }
+}
+
+class CombatUnit {
+    #hp = 100;
+    get hp() { return this.#hp; }
+    receiveHit(base, armor) {
+        this.#hp = Math.max(0, this.#hp - HitRules.calculateDamage(base, armor));
+    }
+}
+
+const target = new CombatUnit();
+if (HitRules.canHit(4, 5)) target.receiveHit(20, 3);
+// target.hp === 83
+</code></pre></div>
+<div class="example bad"><div class="example-title">나쁜 예 — 순수하더라도 책임 스코프 없는 독립 도메인 함수</div><pre><code class="language-js">export function calculateDamage(base, armor) {
+    return Math.max(0, base - armor);
+}
+export const canHit = (distance, range) =&gt; distance &lt;= range;
+</code></pre></div>
+<p>두 계산은 서로 같은 전투 판정 책임이므로 하나의 <code>HitRules</code> Class로 묶는다. 기존 권위 구현이 있다면 신규 Class를 추가하지 않고 그 Class 안의 메서드로 정합한다.</p>
+<div class="example good"><div class="example-title">좋은 예 — IS-A / HAS-A / CAN-BE와 상태 소유자 메서드</div><pre><code class="language-js">class Unit {
     hp = 100;
     velocity = { x: 0, y: 0 };
     damage(amount) { this.hp -= amount; }
@@ -246,8 +275,8 @@ const Jumpable = Base =&gt; class extends Base {
 class Warrior extends mixin(Unit, Jumpable) {
     weapon = new Weapon();
 }
-</code></pre>
-<p>Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: <code>damage(unit, amount)</code>가 외부에서 <code>unit.hp</code>를 직접 수정하거나, <code>JumpingWarrior</code> 같은 능력 조합 전용 상속 계층을 추가하거나, <code>components.get('jump').execute()</code>로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 객체별 관계·상태 소유자·구현 형태를 대조하고 위반을 수정한 뒤 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.</p>
+</code></pre></div>
+<p>Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: <code>damage(unit, amount)</code>가 외부에서 <code>unit.hp</code>를 직접 수정하거나, <code>JumpingWarrior</code> 같은 능력 조합 전용 상속 계층을 추가하거나, <code>components.get('jump').execute()</code>로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 행동의 책임 스코프, 상태 소유자, instance/static 구분, 객체 관계, 예외 근거를 diff에서 대조하고 위반을 수정해야 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.</p>
 <p>태그: #IS_A_HAS_A_CAN_BE #CompositionOverInheritance #Mixin #CapabilityOwnership</p>
 <p class="meta-line">빈도: 높음 · 나중 수정비용: 매우 큼</p>
 <p>모든 재사용을 composition 하나로 해결하지 않는다. 객체 관계의 의미를 먼저 구분하고, 그 의미에 가장 자연스러운 구현 방식을 사용한다.</p>
@@ -2147,7 +2176,7 @@ Host가 이미 소유한 객체가 필요하다 → 소유권은 Host에 두고 
 </tr>
 <tr>
 <td>3</td>
-<td>DEV-003: 관계별 Class 구현·상태 소유자 메서드·정당한 데이터 지향 예외를 diff에서 확인했나? CAN-BE를 내부 component로 우회하거나 Host가 중복 소유하지 않나?</td>
+<td>DEV-003: 관계별 Class 구현·상태 소유자 instance method·무상태 도메인 static method·예외 근거를 diff에서 확인했나? CAN-BE를 내부 component로 우회하거나 Host가 중복 소유하지 않나?</td>
 <td>#IS_A_HAS_A_CAN_BE #Mixin #CapabilityOwnership</td>
 </tr>
 <tr>
