@@ -3,7 +3,7 @@ title: BLOOM 전체 규칙 목록
 kicker: All Rules
 subtitle: 공통 규칙 104개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 104개*, 코어 18개, 팩 13개
+badges: 전체 104개*, 코어 19개, 팩 13개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -88,7 +88,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 
 - [DEV-001][P0] **SSOT · Single Ownership** — 같은 의미의 권위 상태·공식·판정 로직은 한 곳에서만 정의하고, 해당 상태를 생성·수정·삭제하는 책임 주체는 1개만 둔다. 같은 소유자의 여러 유효 전이와 읽기 전용 파생값·스냅샷은 별도 권위 정의가 아니다. 위반 판별: 서로 다른 책임 주체가 같은 권위 상태를 독립 수정하거나 같은 공식이 2개 이상 모듈에 정의된다. [상세](development.md#ownership)
 - [DEV-002][P0] **Make Illegal States Unrepresentable · State Machine** — 동시에 성립할 수 있는 독립 상태는 boolean으로, 상호배타 상태는 하나의 상태명과 상태별 유효 데이터로 표현한다. 요구사항을 탐색하는 동안에는 확정한 동작에 필요한 최소 상태와 전이를 둔다. 상태를 다루는 리팩토링은 가능한 상태·허용 전이·불변식부터 점검하고, 상태 소유자가 허용 조건을 만족한 전이만 적용하도록 한다. 위반 판별: 배타 상태를 여러 boolean으로 표현하거나, 상태에 맞지 않는 데이터나 허용되지 않은 전이가 실행·복원·재시도 중 생길 수 있다. [상세](development.md#state-machine)
-- [DEV-003][P0] **IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 객체 관계를 IS-A(상속)·HAS-A(composition)·CAN-BE(mixin/trait)로 먼저 구분하고 그 관계에 맞는 구현을 쓴다. CAN-BE capability는 자기 상태와 로직을 mixin이 직접 소유하고, Host가 이미 소유한 HAS-A 객체를 다시 만들지 않는다. 위반 판별: 기능 조합을 상속 계층으로 표현했거나, 단순 capability를 component 배열·registry를 거쳐 호출하거나, mixin이 Host 소유 객체를 중복 생성한다. [상세](development.md#composition)
+- [DEV-003][P0] **Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다. [상세](development.md#composition)
 - [DEV-004][P0] **Capability-based Design** — 로직 분기는 유닛명·타입명·ID·맵 이름이 아니라 capability 보유 여부와 데이터로 한다. 위반 판별: `type === "..."` 또는 맵 이름 비교로 행동이 갈린다. [상세](development.md#capability)
 - [DEV-005][P0] **Instance Configuration** — 같은 behavior를 쓰는 인스턴스마다 독립된 parameter를 가질 수 있어야 한다. 위반 판별: 정적 필드나 공유 객체 하나로 모든 인스턴스의 값이 강제된다. [상세](development.md#instance)
 - [DEV-006][P0] **Dependency Inversion** — 도메인/게임 로직은 네트워크·렌더러·저장소·프레임워크 API를 직접 호출하지 않고 교체 가능한 경계(transport 등)를 거친다. 위반 판별: 게임 로직 파일이 peer/renderer/storage API를 직접 import하거나 호출한다. [상세](development.md#dependency)
