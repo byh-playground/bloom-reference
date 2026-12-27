@@ -91,6 +91,8 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE DEV-035}}
 {{RULE DEV-036}}
 {{RULE DEV-038}}
+{{RULE DEV-041}}
+{{RULE DEV-042}}
 
 ## pack: render | 렌더·그래픽 자산 | 프리로드·드로우콜·배칭·스프라이트/SVG 자산. 렌더 경로, 그래픽, UI 표현을 건드릴 때 읽는다.
 
@@ -178,7 +180,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## preset: quality | 퀄리티 검수·콘텐츠 확장 | quality-visual, quality-fun, quality-expansion | 표준·출시 등급. 작업 프리셋 병행
 
 ## trigger: 새 API·HTTP·웹훅·상태·네이밍·소유권 | structure
-## trigger: 전투·쿨다운·틱·시간·캡처 | sim-combat
+## trigger: 전투·쿨다운·틱·시간·캡처·수학·리플레이 | sim-combat
 ## trigger: 시뮬레이션 실행 장소·Worker·어댑터·inline 강등 | structure, sim-combat
 ## trigger: 멀티·롤백·재연결 | sim-combat, docs-release
 ## trigger: 커밋·버전·태그·핸드오프·GameKit 고정 | docs-release

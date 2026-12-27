@@ -1,9 +1,9 @@
 ---
 title: BLOOM 전체 규칙 목록
 kicker: All Rules
-subtitle: 공통 규칙 100개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
+subtitle: 공통 규칙 102개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 100개*, 코어 18개, 팩 13개
+badges: 전체 102개*, 코어 18개, 팩 13개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -134,6 +134,8 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [DEV-035][P1] **Time in Milliseconds · Tick Rate Is One Knob** — 시간의 뜻을 가진 값(지속·주기·지연·창·쿨다운·유지 시간)은 틱·프레임 개수가 아니라 ms로 적고 이름 끝에 `Ms`를 붙인다([DEV-020](development.md#hierarchical-naming)). 시뮬레이션 틱 수는 설정 한 곳에서만 정하고, ms 값을 틱 개수로 반올림하지 않고 경과 시간을 정수 단위로 쌓아 나머지를 이월한다. 이 누적·이월·경계 올림은 계산 자리마다 직접 구현하지 않고 공통 도우미(GameKit `deterministic`의 `tickTime`, GameKit을 쓰지 않는 코드는 같은 규칙의 도우미 하나를 한 곳에 둔다)를 쓴다. `1/60`·`60`·"N틱마다"·"N프레임 동안"처럼 틱 수를 전제한 리터럴을 코드에 쓰지 않고, 스텝마다 곱하는 감쇠·보간 계수는 dt로 계산한다. 틱 번호 자체가 뜻인 값(롤백 틱 인덱스, 리플레이의 틱 위치, 결정론 재현용 장면 파라미터 `tick=`)과 프로토콜이 틱 단위로 정한 필드는 예외다. 위반 판별: 누적·환산 코드를 계산 자리마다 따로 구현한 곳이 있거나, 틱 수 설정 하나만 바꿨을 때 지속·주기·지연의 실제 시간이 달라지는 곳이 있거나, 시간 값을 틱·프레임 개수로 적은 설정이 있거나, ms 값을 틱 개수로 반올림해 쓰는 곳이 있다(경계 예외 제외). [상세](development.md#time-in-ms)
 - [DEV-036][P0] **Damage–Impulse–Action Control–Hit Reaction Separation · Poise · Super Armor** — 전투·피격·공격을 설계하거나 변경할 때 피해·물리 충격·행동 제어·피격 표현을 독립 판정하고 타격감 가이드의 공통 피격 계약을 적용한다. 작은 충격·단순 피격 연출만으로 공격을 취소하거나 무한 경직을 만들지 않으며, 강인함·행동 단계·중단 조건·재경직 보호를 병종/행동 설정으로 정의한다. 위반 판별: HP 피해나 시각 흔들림이 곧 행동 취소이고, 물리 충격 크기·행동 단계와 무관하게 공격을 중단하거나 재경직 상한이 없다. [상세](development.md#impact-control)
 - [DEV-038][P0] **Rollback Netcode · B-2** — GameKit 롤백은 정상 전진에서만 절대 틱 간격으로 임시본을 만들고, 입력이 맞으면 복사·재실행 없이 확정한다. 첫 불일치 입력 직전 경계까지 보존하고 이후 임시본을 폐기한다. 실제 보정 한 번에 확정본만 최대 한 번 보충한다. 위반 판별: 저장을 위해 되감거나, 재실행 중 임시본을 만들거나, 합류용 저장을 따로 돌리거나, 과거 저장 경로를 옵션·폴백으로 되살린다. [상세](development.md#confirmed-snapshots)
+- [DEV-041][P0] **Deterministic Simulation · Reproducible Builds** — 권위 상태와 입력을 만드는 수치 연산은 구현과 버전을 고정한다. 브라우저마다 결과가 달라질 수 있는 함수는 GameKit 결정론 모듈을 쓴다. 위반 판별: 같은 환경의 반복 성공만으로 재현성을 판단하거나, 호스트 Math를 다시 부르는 래퍼로 끝내거나, 다른 엔진에서 실패한 검증을 생략한다. [상세](development.md#deterministic-math)
+- [DEV-042][P0] **Single Source of Truth · Replay · Idempotency** — 리플레이 지원 게임은 GameKit 재생 규격으로 빌드별 모듈을 게시한다. 경기 원본은 비공개 R2 객체 한 건으로 확정하고 D1 리플레이 색인은 복원할 수 있어야 한다. 위반 판별: 월드가 게임별 판독이나 물리 빌드를 소유하거나, 원본을 두 곳에서 독립 수정하거나, 검증되지 않은 장면을 재생한다. [상세](development.md#replay-ownership)
 
 <a name="pack-render"></a><!-- bloom-anchor -->
 

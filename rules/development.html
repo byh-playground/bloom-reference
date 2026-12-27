@@ -117,8 +117,10 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li class="sub"><a href="#dependency">1.6 Core가 구체 기술을 직접 알지 않게</a></li>
       <li class="sub"><a href="#signal">1.7 Signal은 사건을 발생시키는 당사자가 소유</a></li>
       <li class="sub"><a href="#impact-control">1.8 피해·물리·행동·표현을 독립적으로 판정한다</a></li>
-      <li class="sub"><a href="#confirmed-snapshots">1.9 롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다</a></li>
-      <li class="sub"><a href="#simulation-off-main-thread">1.10 권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다</a></li>
+      <li class="sub"><a href="#deterministic-math">1.9 브라우저가 바뀌어도 같은 판정을 재현한다</a></li>
+      <li class="sub"><a href="#replay-ownership">1.10 리플레이 원본과 재생 책임을 구분한다</a></li>
+      <li class="sub"><a href="#confirmed-snapshots">1.11 롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다</a></li>
+      <li class="sub"><a href="#simulation-off-main-thread">1.12 권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다</a></li>
       <li><a href="#p1">2. P1 — 자주 발생하는 개발 작업</a></li>
       <li class="sub"><a href="#cqs">2.1 읽기와 쓰기를 분리</a></li>
       <li class="sub"><a href="#encapsulation">2.2 내부 자료구조를 외부에서 직접 만지지 않기</a></li>
@@ -612,7 +614,29 @@ unit.onDied.on(vfxSystem.handle);
 <li>물리적 충격을 받는 몸이 곧 행동 불능인 것은 아니다. 약한 충격은 밀리면서 공격을 계속할 수 있고, 실제 사거리·표적·시야 조건이 깨진 경우는 정상적인 공격 실패로 구분한다.</li>
 <li>HP/방어, 질량/넉백 저항, 강인함/슈퍼아머/CC 저항, 표현 시계는 각각 하나의 상태 소유자를 갖는다. 권위 판정은 정수 tick·고정 소수점 등의 결정론적 규칙을 쓰며, 국소 연출은 별도의 표현 시계에서 실행한다.</li>
 </ul>
-<h3 id="confirmed-snapshots"><span class="anchor-no">1.9.</span>롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다</h3>
+<h3 id="deterministic-math"><span class="anchor-no">1.9.</span>브라우저가 바뀌어도 같은 판정을 재현한다</h3>
+<ul>
+<li class="rule-line" id="DEV-041" data-priority="P0"><span class="rule-id">DEV-041</span><span class="rule-priority">P0</span><strong>Deterministic Simulation · Reproducible Builds</strong> — 권위 상태와 입력을 만드는 수치 연산은 구현과 버전을 고정한다. 브라우저마다 결과가 달라질 수 있는 함수는 GameKit 결정론 모듈을 쓴다. 위반 판별: 같은 환경의 반복 성공만으로 재현성을 판단하거나, 호스트 Math를 다시 부르는 래퍼로 끝내거나, 다른 엔진에서 실패한 검증을 생략한다.</li>
+</ul>
+<p><strong>왜 직접 계산 구현을 관리하는가</strong></p>
+<p>같은 기기와 브라우저에서 같은 입력을 반복하면 일치해도, 사용자의 브라우저 종류·버전과 자동 업데이트 시점은 게임이 통제할 수 없다. 초월 함수는 구현별로 마지막 비트가 달라질 수 있다. 그 차이가 관절 목표, 충돌 순서와 다음 틱의 판정을 바꾸며 롤백과 과거 경기 재생에서 누적된다. 함수 이름만 바꿔 내부에서 호스트 <code>Math.tanh</code>를 호출하면 원인은 그대로 남는다.</p>
+<p>발배구 0.31.23 실경기 표본은 Chromium 156에서 일치하고 Chrome 159에서 달랐다. 진단 환경에서 같은 입력에 156의 <code>tanh</code> 반환값만 적용하자 최종 상태가 다시 일치했다. 별도 합성 경기에서는 발차기 동작의 계산 차이가 51틱째 물리 상태에 전파됐다. 이 사례의 결과표를 다른 경기에서 재사용하지 않는다.</p>
+<p><strong>적용 경계와 검증</strong></p>
+<ul>
+<li>초기 상태, 입력 변환, AI, 신경망 활성화, 물리 엔진에 넘기는 힘·회전, 공통 라이브러리의 간접 호출까지 추적한다. 삼각·역삼각·쌍곡·지수·로그·비정수 거듭제곱 등 구현에 따라 달라지는 연산은 고정된 알고리즘과 상수로 계산한다. 전역 Math를 교체하지 않는다. 표시 전용 카메라·효과나 명세상 결과가 고정된 기본 연산까지 일괄 치환하지 않는다.</li>
+<li>물리 엔진은 배포 변형, 버전, 바이너리와 기능 플래그를 고정하고 해당 조합의 결정론 보장 범위를 확인한다. <a href="https://rapier.rs/docs/user_guides/javascript/determinism/">Rapier JS/WASM</a>도 동일한 초기 조건과 생성 순서가 필요하다. 입력, 난수 시드, 고정 틱, 순회 순서와 직렬화가 일치하는지 함께 확인한다.</li>
+<li>동일한 경기의 초기 상태와 확정 입력을 다른 브라우저 종류 또는 버전에서 실행하고 중간 틱과 최종 해시를 비교한다. 특수값과 경계값, 해시가 처음 달라진 틱, 재실행한 엔진 버전을 기록한다. 수치 구현 변경은 시뮬레이션 호환성 변경으로 판정하고 과거 빌드는 당시 계약으로만 읽는다.</li>
+</ul>
+<h3 id="replay-ownership"><span class="anchor-no">1.10.</span>리플레이 원본과 재생 책임을 구분한다</h3>
+<ul>
+<li class="rule-line" id="DEV-042" data-priority="P0"><span class="rule-id">DEV-042</span><span class="rule-priority">P0</span><strong>Single Source of Truth · Replay · Idempotency</strong> — 리플레이 지원 게임은 GameKit 재생 규격으로 빌드별 모듈을 게시한다. 경기 원본은 비공개 R2 객체 한 건으로 확정하고 D1 리플레이 색인은 복원할 수 있어야 한다. 위반 판별: 월드가 게임별 판독이나 물리 빌드를 소유하거나, 원본을 두 곳에서 독립 수정하거나, 검증되지 않은 장면을 재생한다.</li>
+<li>
+<p>게임은 고유한 제품 빌드, 시뮬레이션과 연산 버전, 초기 상태와 확정 입력, 명령, 검증값을 연결한다. 같은 온라인 경기는 하나의 경기 ID를 쓴다. 중도 종료와 잘린 기록을 구분한다. 테스트와 쇼케이스는 운영 수집에서 격리한다.</p>
+</li>
+<li>월드 재생 규격(<code>bloom-world/management/replay.md</code>)에 따라 게임은 과거 규칙과 입력 해석, 결과 검증과 그리기를 소유한다. 월드는 인증과 선택, 격리된 실행과 공통 제어를 맡는다. 원본·개인정보·운영 키를 공개 배포물에 넣지 않는다.</li>
+<li>R2 원본에는 재생과 색인 복구에 필요한 버전, 경기 ID, 시간, 모드, 불투명 세션 참조를 함께 둔다. 조건부 생성과 멱등적인 색인 갱신을 사용한다. 중복, 충돌, 원본만 저장된 경우, 고아 색인, 재시도와 복원을 검증한다. 세션과 일반 지표의 소유권은 D1에 유지한다. 이관 전후 건수와 내용이 일치하는지 확인한 뒤 읽기 경로를 전환한다.</li>
+</ul>
+<h3 id="confirmed-snapshots"><span class="anchor-no">1.11.</span>롤백 스냅샷은 정상 전진에서 만들고 일치하면 승격한다</h3>
 <ul>
 <li class="rule-line" id="DEV-038" data-priority="P0"><span class="rule-id">DEV-038</span><span class="rule-priority">P0</span><strong>Rollback Netcode · B-2</strong> — GameKit 롤백은 정상 전진에서만 절대 틱 간격으로 임시본을 만들고, 입력이 맞으면 복사·재실행 없이 확정한다. 첫 불일치 입력 직전 경계까지 보존하고 이후 임시본을 폐기한다. 실제 보정 한 번에 확정본만 최대 한 번 보충한다. 위반 판별: 저장을 위해 되감거나, 재실행 중 임시본을 만들거나, 합류용 저장을 따로 돌리거나, 과거 저장 경로를 옵션·폴백으로 되살린다.</li>
 </ul>
@@ -695,7 +719,7 @@ unit.onDied.on(vfxSystem.handle);
 <li><strong>명시적 작업.</strong> 과거 해시 조회, 내보내기, 복구 전 백업과 후보 검증, 리플레이 절단점의 상태 구성은 자동 저장과 분리해 계측한다. 이 작업을 매 프레임 호출하지 않는다. 실패한 복구 후 기존 상태와 이력이 유지되는지도 확인한다.</li>
 </ul>
 <p><a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/README.md">GameKit P2P 사용 예제</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/CONTRACT.md">복구 계약</a> · <a href="https://github.com/byh-playground/bloom-gamekit/blob/main/modules/rollback/tests/confirmed-interval.e2e.mjs">저장·복구 고정 시나리오</a></p>
-<h3 id="simulation-off-main-thread"><span class="anchor-no">1.10.</span>권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다</h3>
+<h3 id="simulation-off-main-thread"><span class="anchor-no">1.12.</span>권위 시뮬레이션은 Worker에서 실행하고 Main은 입력·표현만 맡는다</h3>
 <ul>
 <li class="rule-line" id="DEV-039" data-priority="P0"><span class="rule-id">DEV-039</span><span class="rule-priority">P0</span><strong>Simulation Off Main Thread · Load Isolation</strong> — GameKit으로 개발하는 게임의 권위 시뮬레이션(게임 규칙·물리·AI·롤백·상태 갱신)은 싱글/멀티와 무관하게 Worker에서 실행하고, Main은 입력·렌더·UI·오디오·보간만 담당해 시뮬레이션 부하가 렌더링과 입력 반응성에 전파되지 않게 한다. 게임 규칙은 싱글과 멀티에서 동일한 원본(SSOT)을 쓰고, 전송 어댑터는 SAB → Transferable → inline 순서로 선택하며 inline은 실행 환경 폴백이지 동등한 선택지가 아니고 강등 사실은 진단에 기록하며, 진단 기록이 있는 환경 폴백은 예외 절차 대상이 아니다. GameKit을 쓰지 않는 목업·장난감 단계에서는 이 규칙을 요구하지 않으며, GameKit 기반 개발로 넘어가는 시점부터 적용한다. 예외는 기본 허용하지 않으며, 의도적으로 Main 실행을 선택하려면 왜 Worker가 불가하거나 과한지·측정된 시뮬레이션 부하·규칙 SSOT와 Worker 전환 가능 경계 유지 여부·전환 조건과 시점을 선제 보고해 사용자 허용을 받고, 허용 기록은 해당 PR이나 게임 아키텍처 문서에 남긴다. 위반 판별: GameKit 기반 게임의 권위 시뮬레이션을 의도적으로 Main에서 실행하는데 사용자 허용 기록이 없거나, 측정 기록만으로 예외를 자동 허용했거나, 싱글 전용 규칙 복사본이나 멀티 전용 판정이 있거나, 쓸 수 있는 상위 어댑터를 건너뛰고 하위 어댑터를 명시 선택했거나, inline 강등이 진단 기록 없이 일어났다.</li>
 </ul>
