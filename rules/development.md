@@ -133,9 +133,48 @@ unit.applyDamage(damage);
 
 ### 관계의 종류에 따라 구현 방식을 구분한다 {#composition}
 
-- [DEV-003][P0] **Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다.
+- [DEV-003][P0] **Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 도메인 행동은 책임별 class에 둔다. 상태 변경은 소유 객체의 instance method, 무상태 순수 계산·판정도 해당 도메인 class의 static method로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin이다. Mixin은 자기 상태·행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. DTO·스냅샷, 언어·플랫폼 계약 또는 근거 있는 데이터 지향 예외를 허용한다. 위반 판별: 독립 도메인 함수, 외부 상태 변경, 능력의 상속 계층·registry 우회, 의미 없는 class 분할·포장 또는 정당화되지 않은 예외. diff에서 위반하면 검수 실패다.
 
-**필수 구현 계약 (MUST)** — 상태와 행동을 소유하는 객체는 class로 구현하고 상태 변경은 소유 객체의 메서드를 거친다. 순수 계산·변환, DTO·스냅샷, Mixin factory는 함수 또는 데이터로 표현할 수 있다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조는 실제 성능 또는 플랫폼 요구 근거를 PR에 기록하고 관리 책임을 명확히 한다. 단순히 기존 함수형 코드라는 이유는 예외가 아니다.
+**필수 구현 계약 (MUST)**
+
+- 상태가 있는 도메인은 Class instance가 상태·행동·불변식을 소유한다. 다른 객체나 외부 함수가 직접 상태를 수정하지 않는다.
+- 상태 없는 순수 계산·변환·판정도 도메인 책임이 있다면 의미 있는 Class의 static method로 구현한다. 호출부에서 `HitRules.calculateDamage(...)`, `HitRules.canHit(...)`처럼 어떤 도메인이 판정을 소유하는지 드러나야 한다. 파일 내부에서만 쓰는 도메인 로직도 같다. 단, 객체의 현재 상태나 다른 instance method를 필요로 하면 static이 아니라 그 객체의 instance method다.
+- 책임과 수명이 같은 연산을 응집도 높은 Class에 묶는다. 함수마다 Class를 만들거나 모든 로직을 `Utils`에 몰거나, 실제 로직이 별도 함수에 있는데 static 메서드는 전달만 하는 포장을 만들지 않는다. 기존 GameKit 공통 모듈과 이미 권위를 소유한 Class가 있으면 재사용한다.
+- 예외: 행동 없는 DTO·스냅샷·데이터는 그대로 표현할 수 있다. 표준/API가 요구하는 진입점, 콜백, Mixin Subclass Factory, 외부 함수형 인터페이스를 맞추는 얇은 Adapter는 함수 자체가 계약상 필요한 부분만 허용한다. 독립 도메인 로직까지 해당 함수에 밀어 넣지 않는다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조 또는 측정으로 입증한 hot path는 실제 성능·플랫폼 근거와 관리 책임 및 범위를 PR에 기록하고 허용할 수 있다. 단순히 기존 함수형 코드이거나 순수하다는 이유만으로는 예외가 아니다.
+
+**좋은 예 — 도메인 Class의 정적 계산과 상태 소유자 메서드**
+
+```js
+class HitRules {
+    static calculateDamage(base, armor) { return Math.max(0, base - armor); }
+    static canHit(distance, range) { return distance <= range; }
+}
+
+class CombatUnit {
+    #hp = 100;
+    get hp() { return this.#hp; }
+    receiveHit(base, armor) {
+        this.#hp = Math.max(0, this.#hp - HitRules.calculateDamage(base, armor));
+    }
+}
+
+const target = new CombatUnit();
+if (HitRules.canHit(4, 5)) target.receiveHit(20, 3);
+// target.hp === 83
+```
+
+**나쁜 예 — 순수하더라도 책임 스코프 없는 독립 도메인 함수**
+
+```js
+export function calculateDamage(base, armor) {
+    return Math.max(0, base - armor);
+}
+export const canHit = (distance, range) => distance <= range;
+```
+
+두 계산은 서로 같은 전투 판정 책임이므로 하나의 `HitRules` Class로 묶는다. 기존 권위 구현이 있다면 신규 Class를 추가하지 않고 그 Class 안의 메서드로 정합한다.
+
+**좋은 예 — IS-A / HAS-A / CAN-BE와 상태 소유자 메서드**
 
 ```js
 class Unit {
@@ -155,7 +194,7 @@ class Warrior extends mixin(Unit, Jumpable) {
 }
 ```
 
-Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: `damage(unit, amount)`가 외부에서 `unit.hp`를 직접 수정하거나, `JumpingWarrior` 같은 능력 조합 전용 상속 계층을 추가하거나, `components.get('jump').execute()`로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 객체별 관계·상태 소유자·구현 형태를 대조하고 위반을 수정한 뒤 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.
+Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: `damage(unit, amount)`가 외부에서 `unit.hp`를 직접 수정하거나, `JumpingWarrior` 같은 능력 조합 전용 상속 계층을 추가하거나, `components.get('jump').execute()`로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 행동의 책임 스코프, 상태 소유자, instance/static 구분, 객체 관계, 예외 근거를 diff에서 대조하고 위반을 수정해야 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.
 
 
 태그: #IS_A_HAS_A_CAN_BE #CompositionOverInheritance #Mixin #CapabilityOwnership
@@ -2003,7 +2042,7 @@ class Crate extends mixin(
 | --- | --- | --- |
 | 1    | 같은 상태의 진실/소유자가 여러 곳에 퍼져 있나?                                                                    | #SSOT #SingleOwnership                          |
 | 2    | 불가능한 상태 조합을 자료구조가 허용하나?                                                                         | #StateMachine #MakeIllegalStatesUnrepresentable |
-| 3    | DEV-003: 관계별 Class 구현·상태 소유자 메서드·정당한 데이터 지향 예외를 diff에서 확인했나? CAN-BE를 내부 component로 우회하거나 Host가 중복 소유하지 않나?        | #IS_A_HAS_A_CAN_BE #Mixin #CapabilityOwnership |
+| 3    | DEV-003: 관계별 Class 구현·상태 소유자 instance method·무상태 도메인 static method·예외 근거를 diff에서 확인했나? CAN-BE를 내부 component로 우회하거나 Host가 중복 소유하지 않나?        | #IS_A_HAS_A_CAN_BE #Mixin #CapabilityOwnership |
 | 4    | 객체 이름으로 behavior를 분기하나?                                                                                | #CapabilityBasedDesign                           |
 | 5    | 같은 behavior의 인스턴스가 다른 값을 가질 수 있나?                                                                | #InstanceConfiguration                           |
 | 6    | Core가 구체 라이브러리를 직접 알고 있나?                                                                          | #DependencyInversion                             |

@@ -29,7 +29,7 @@
 | `bloom/browser-boundary` | [DEV-006](../../rules/development.md#dependency) | `browser` (simulation 제외) | 서버 구현 직접 참조 및 계산형 import. |
 | `bloom/core-boundary` | [DEV-006](../../rules/development.md#dependency) | `simulation` | UI·서버 및 지정 금지 경로 직접 참조, 계산형 import. 간접 의존성이나 실제 워커 격리는 증명하지 않는다. |
 | `bloom/no-ambient-time` | [AI-017](../../rules/ai-development.md#verification) | `simulation` | 환경 시계·난수 직접 참조. 틱 시간과 시드 RNG를 사용한다. 간접 호출·결정론 전체는 검증하지 않는다. |
-| `bloom/owned-public-api` | [DEV-001](../../rules/development.md#ownership), [DEV-003](../../rules/development.md#composition), [DEV-010](../../rules/development.md#semantic) | `ownedApi` | 독립 공개 도메인 함수·로컬 별칭, 자기 필드에 직접 쓰는 메서드를 가진 공개 객체 리터럴(직접 export/const 별칭만). 명시된 도메인 API 범위만 검사한다. 순수 함수·DTO·별도 데이터 구조를 일괄 금지하지 않는다. 의미 관계와 간접 변경은 diff 검수 대상이다. |
+| `bloom/owned-public-api` | [DEV-001](../../rules/development.md#ownership), [DEV-003](../../rules/development.md#composition), [DEV-010](../../rules/development.md#semantic) | `ownedApi` | 독립 공개 도메인 함수·로컬 별칭, 자기 필드에 직접 쓰는 메서드를 가진 공개 객체 리터럴(직접 export/const 별칭만). 명시된 도메인 API 범위에서 순수 도메인 공개 함수도 정적 Class 메서드로 유도한다. 함수형 경계·콜백·Mixin factory·DTO·데이터 지향 예외를 일괄 금지하지 않는다. 내부 도메인 함수, 의미 관계와 간접 변경은 diff 검수 대상이다. |
 | `sonarjs/cognitive-complexity` | [DEV-012](../../rules/development.md#srp), [DEV-021](../../rules/development.md#abstraction) | `files` | 인지 복잡도 15 초과. 책임 분리의 보조 지표이지 SRP 증명이 아니다. |
 | `max-lines` | [DEV-012](../../rules/development.md#srp) | `files` (data 제외) | 파일 500줄 초과(빈 줄·주석 제외). 숫자를 맞추기 위한 임의 분리는 하지 않는다. |
 | `max-lines-per-function` | [DEV-021](../../rules/development.md#abstraction) | `files` (data 제외) | 함수 80줄 초과(빈 줄·주석 제외). 독립 단계만 분리한다. |
@@ -43,7 +43,7 @@
 - SSOT, 상태 전이, SRP, 실제 렌더/시뮬레이션 분리, 첫 사용 렉 등 의미·실행 계약은 코드 리뷰나 해당 기능 검수로 확인한다. 린트 통과만으로 이 규칙을 만족했다고 보고하지 않는다.
 - 반복되는 위반을 정적으로 판별할 수 있으면 공통 프리셋에 자산화하고 정상·위반 fixture를 함께 갱신한다. 상위 규칙과 검사 ID의 연결은 이 표에 한 번만 기록한다. 규칙 ID/절 링크는 문서 생성기, 프리셋 검사 ID의 누락·중복은 fixture가 검증한다.
 
-`instance()`는 초기화나 부작용 없이 이미 만들어진 앱 스코프 객체를 반환한다. 로컬 헬퍼·콜백·GameKit 기존 API는 공개 도메인 검사로 일괄 전환하지 않는다.
+`instance()`는 초기화나 부작용 없이 이미 만들어진 앱 스코프 객체를 반환한다. 로컬 헬퍼는 자동 검사만 하지 않을 뿐 DEV-003의 도메인 static 책임 스코프를 diff로 검수한다. 콜백·언어/외부 API 계약·정당화된 데이터 지향 예외는 도메인 API와 분리한다(불가피한 공개 함수 경계는 좁게 근거와 함께 지정).
 공개 함수 검사는 해당 파일 안의 선언과 로컬 export 별칭을 추적한다. 외부 모듈의 심벌 종류를 파고들어 재노출까지 판정하지 않는다.
 
 ## 결정론 모듈 경계

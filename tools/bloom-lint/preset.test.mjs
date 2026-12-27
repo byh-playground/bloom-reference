@@ -115,6 +115,18 @@ test('owned public API checks declarations, local export aliases and default fun
     assert.deepEqual((await inspect(good)).messages, []);
     assert.deepEqual((await inspect(snippets[0], ui)).messages, []);
 });
+test('stateless domain API uses static class methods without banning other functions', async () => {
+    const id = 'bloom/owned-public-api';
+    const bad = 'export function calculateDamage(base, armor) { return Math.max(0, base - armor); }';
+    const good = 'export class Damage { static calculate(base, armor) { return Math.max(0, base - armor); } static canHit(distance, range) { return distance <= range; } }';
+    assert.equal(count((await inspect(bad)).messages, id), 1);
+    assert.deepEqual((await inspect(good)).messages, []);
+    assert.deepEqual((await inspect(bad, ui)).messages, []);
+    const callback = 'export class Damage { static calculateAll(inputs) { return inputs.map(value => Math.max(0, value)); } }';
+    assert.deepEqual((await inspect(callback)).messages, []);
+    const dto = 'export const snapshot = { hp: 100 }; export const vertices = new Float32Array(12);';
+    assert.deepEqual((await inspect(dto)).messages, []);
+});
 test('Class-first lint detects only direct self state mutation in owned public literals', async () => {
     const id = 'bloom/owned-public-api';
     for (const code of [
