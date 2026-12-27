@@ -107,6 +107,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE AI-011}}
 {{RULE AI-019}}
 {{RULE DEV-037}}
+{{RULE DEV-043}}
 
 ## pack: verify | 검증 정책 | 증거 보존, 전달물, 시나리오 E2E, 머지 전 검사 범위. 검증·테스트·전달 방식을 정하거나 바꿀 때 읽는다.
 
