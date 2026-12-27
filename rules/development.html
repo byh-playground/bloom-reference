@@ -624,7 +624,7 @@ unit.onDied.on(vfxSystem.handle);
 <p><strong>적용 경계와 검증</strong></p>
 <ul>
 <li>초기 상태, 입력 변환, AI, 신경망 활성화, 물리 엔진에 넘기는 힘·회전, 공통 라이브러리의 간접 호출까지 추적한다. 삼각·역삼각·쌍곡·지수·로그·비정수 거듭제곱 등 구현에 따라 달라지는 연산은 고정된 알고리즘과 상수로 계산한다. 전역 Math를 교체하지 않는다. 표시 전용 카메라·효과나 명세상 결과가 고정된 기본 연산까지 일괄 치환하지 않는다.</li>
-<li>물리 엔진은 배포 변형, 버전, 바이너리와 기능 플래그를 고정하고 해당 조합의 결정론 보장 범위를 확인한다. <a href="https://rapier.rs/docs/user_guides/javascript/determinism/">Rapier JS/WASM</a>은 동일한 초기 조건과 생성 순서가 필요하다. <a href="https://github.com/dimforge/rapier.js/blob/b716d375efc0201003f0cd9ef7168eee0b62c177/rapier-compat/build-rust.sh">배포 설정</a>에서 <code>compat</code>은 WASM 포함 방식을 가리킨다. 예를 들어 0.21.0의 <code>@dimforge/rapier3d-compat</code>과 <code>@dimforge/rapier3d-deterministic-compat</code>은 별개의 바이너리다. 전자의 이름만 보고 결정론을 가정하지 않는다. 엔진을 교체할 때에는 새 호환 버전을 발급하고 과거 재생에는 원래 바이너리를 사용한다. 입력, 난수 시드, 고정 틱, 순회 순서와 직렬화가 일치하는지 함께 확인한다.</li>
+<li>물리 엔진은 배포 변형, 버전, 바이너리와 기능 플래그를 고정하고 해당 조합의 결정론 보장 범위를 확인한다. <a href="https://rapier.rs/docs/user_guides/javascript/determinism/">Rapier JS/WASM</a>은 동일한 초기 조건과 생성 순서가 필요하다. <a href="https://github.com/dimforge/rapier/blob/b716d375efc0201003f0cd9ef7168eee0b62c177/bindings/typescript/rapier-compat/build-rust.sh">배포 설정</a>에서 <code>compat</code>은 WASM 포함 방식을 가리킨다. 예를 들어 0.21.0의 <code>@dimforge/rapier3d-compat</code>과 <code>@dimforge/rapier3d-deterministic-compat</code>은 별개의 바이너리다. 전자의 이름만 보고 결정론을 가정하지 않는다. 엔진을 교체할 때에는 새 호환 버전을 발급하고 과거 재생에는 원래 바이너리를 사용한다. 입력, 난수 시드, 고정 틱, 순회 순서와 직렬화가 일치하는지 함께 확인한다.</li>
 <li>동일한 경기의 초기 상태와 확정 입력을 다른 브라우저 종류 또는 버전에서 실행하고 중간 틱과 최종 해시를 비교한다. 특수값과 경계값, 해시가 처음 달라진 틱, 재실행한 엔진 버전을 기록한다. 수치 구현 변경은 시뮬레이션 호환성 변경으로 판정하고 과거 빌드는 당시 계약으로만 읽는다.</li>
 </ul>
 <h3 id="replay-ownership"><span class="anchor-no">1.10.</span>리플레이 원본과 재생 책임을 구분한다</h3>
