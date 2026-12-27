@@ -3,7 +3,7 @@ title: BLOOM 전체 규칙 목록
 kicker: All Rules
 subtitle: 공통 규칙 104개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 104개*, 코어 18개, 팩 13개
+badges: 전체 104개*, 코어 18개, 팩 14개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -14,6 +14,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [공통 필수 코어 (core)](#공통-필수-코어-core-pack-core)
 - [작업 설계 (work-design)](#작업-설계-work-design-pack-work-design)
 - [명시 호출 루프 (loops)](#명시-호출-루프-loops-pack-loops)
+- [개발 필수 코어 (development-core)](#개발-필수-코어-development-core-pack-development-core)
 - [코드 구조 (structure)](#코드-구조-structure-pack-structure)
 - [리팩토링·Mixin (refactor-mixin)](#리팩토링mixin-refactor-mixin-pack-refactor-mixin)
 - [시뮬레이션·전투·롤백 (sim-combat)](#시뮬레이션전투롤백-sim-combat-pack-sim-combat)
@@ -28,7 +29,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 <!-- bloom-toc:end -->
 
 > [!NOTE] **전체 규칙 목록**
-> 평소에는 [AGENTS.md](../AGENTS.md) 코어와 팩만 읽는다. 분류 불가·전체 검색용 폴백. 생성물.
+> 평소에는 [AGENTS.md](../AGENTS.md) 공통 코어와 해당 팩을 읽고, 모든 코드 변경 전 개발 코어를 읽는다. 분류 불가·전체 검색용 폴백. 생성물.
 
 <a name="pack-core"></a><!-- bloom-anchor -->
 
@@ -46,7 +47,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [AI-018][-] **Cognitive Fit · Media Richness · Executable Specification** — 소통 포맷은 내용 유형에 맞춘다: 느낌·방향처럼 해석이 갈리는 것일수록 풍부한 매체(무드보드·참고 작품·이미지)로, 규칙·계약·설정·API처럼 확정된 것일수록 간결한 매체(코드·스키마·실행 가능한 목업 그대로 + 의도·제약 1~2줄)로 한다. 시각 결과는 이미지, 시간에 따른 변화는 스토리보드·키프레임·영상과 상태 다이어그램, 구조·관계는 코드로 그린 다이어그램, 개별 값 조회는 표, 패턴·추세는 차트, 절차는 번호 목록이다. 한 메시지에 여러 유형이 있으면 유형마다 나눠 쓴다. 위반 판별: 코드로 적을 수 있는 규칙·계약을 산문으로 적었거나, 시각 결과·구조·느낌을 문단으로만 설명했다. [상세](ai-development.md#media)
 - [AI-009][-] **Upstream First · Rule of Three** — 공통 모듈의 한계·버그를 만나면 원인과 최소 재현을 확보하고, 재사용성·API 책임 범위·하위 호환·비용을 기준으로 공통 개선 여부를 스스로 판단해 끝까지 반영한다. 공통이면 모듈 수정 → 회귀 검증 → 버전 판정·배포 → 요청 범위의 소비 게임 반영·검증, 게임 고유면 제품 계층에 두고 근거를 기록한다. 위반 판별: 제약만 보고하고 멈췄거나 게임 쪽 임시 우회로 끝냈다. [상세](ai-development.md#shared-modules)
 - [AI-021][-] **Reuse Before Build · Don't Reinvent the Wheel** — 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전에 공통 모듈(bloom-gamekit)의 "하려는 일 → 모듈" 색인에서 같은 일을 하는 모듈을 먼저 찾아 쓰고, 작업 보고에 확인한 모듈을 적는다. 모듈이 모자라면 게임에서 우회하거나 새로 짜지 않고 AI-009로 모듈을 고친다. 같은 일을 하는 모듈이 없을 때만 새로 만들고, 다른 게임에도 쓰일 일이면 AI-009의 Rule of Three로 모듈화를 판단한다. 위반 판별: 공통 모듈에 같은 기능이 있는데 게임 코드나 임시 스크립트에 같은 일을 하는 구현이 새로 생겼거나, 작업 보고에 확인한 모듈이 없다. [상세](ai-development.md#module-first)
-- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬은 메타데이터에 사용 조건을, SKILL.md에 핵심 절차와 직접 연결된 참고 자료의 선택 기준을 둔다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 앞에 목차를 두고, 50줄 미만은 선택으로 둔다. 목차가 있어도 필수 지시는 생략하지 않는다. BLOOM 규칙은 진입 문서의 공통 필수 코어를 항상 적용하고, 작업 시작 전에 작업 유형 프리셋과 표면 트리거에 해당하는 규칙 팩의 합집합을 읽는다. 복합 작업·범위 확장은 팩을 추가하고, 분류가 애매하면 관련 팩을 모두 추가하며, 그래도 특정할 수 없으면 전체 규칙 목록을 읽는다. 명시적으로 전체 읽기를 요구한 문서(건틀렛·스텝백 루프 등)는 끝까지 읽는다. 위반 판별: 긴 참고 문서에 목차가 없거나, 코어만 읽고 해당 팩을 읽지 않았거나, 애매한 분류에서 관련 팩을 추가하지 않았거나, 특정할 수 없는데 전체 목록으로 폴백하지 않았거나, 필수 지시를 건너뛴다. [상세](ai-development.md#skill-documents)
+- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬 메타데이터에는 사용 조건, SKILL.md에는 핵심 절차와 참고 자료 선택 기준을 둔다. 메타데이터·목차 제외 본문 50줄 이상은 목차 필수, 미만은 선택. 목차로 필수 지시를 생략하지 않는다. BLOOM은 공통 코어를 항상 읽고 모든 코드 변경 전 개발 코어를 읽는다. 시작 전 프리셋·표면 팩의 합집합을 읽고 복합·확장·애매한 작업에 관련 팩을 추가한다. 특정 불가 시 전체 규칙, 전체 읽기 명시 문서는 끝까지 읽는다. 위반 판별: 필수 목차·지시·코어·해당 팩·폴백 누락. [상세](ai-development.md#skill-documents)
 - [PM-003][-] **SSOT · Baseline** — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. [상세](project-management.md#ssot)
 - [PM-006][-] **Branch-PR Flow · Merge on Verified** — 작업 브랜치에서 `main` 대상 PR을 만들고, 일반 개발은 검증을 마치면 별도 승인을 묻지 않고 머지한다. 사용자가 검토 후 머지를 요구했거나 [작업 권한·승인 경계](ai-development.md#execution-authority)의 별도 승인/검수 조건이 있으면 그 조건을 먼저 충족한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 권한과 검증 조건을 충족한 일반 PR 머지를 불필요하게 미뤘거나, 필수 승인·검증 없이 머지했거나, Git 상태 확인 없이 브랜치를 만들었다. [상세](project-management.md#git)
 - [PM-010][-] **Evidence-based Verification · Done ≠ Released** — 검증 기록에는 환경(커밋·브라우저/기기·로드한 라이브러리·mock/fallback 여부), 실패 단계, PASS·FAIL·미실행·환경 차단 범위를 적고, mock·소프트웨어 renderer 통과를 실제 경로의 성공으로 보고하지 않는다. 구현 완료·검증 완료·Stable 승격·배포 완료를 같은 것으로 취급하지 않는다. 위반 판별: 미실행 범위 없이 전체 PASS로 보고했다. [상세](project-management.md#verification-evidence)
@@ -80,22 +81,29 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [AI-026][-] **Maker–Checker Review Loop · 완벽한 검증이 아니라 할 수 있는 데까지** — 애니메이션·이펙트·소리·화면처럼 느낌으로 판단하는 개선, 또는 사용자가 "검수 루프"(검수루프)를 돌려 달라고 한 작업은 방향 확인 → 비교 시안 → 사용자 승인 → 적용 → 구현자와 분리된 새 컨텍스트 검수자의 승인 → 머지 → 사용자 확인·다음 후보 순서로 하며, 검수자는 승인한 시안을 품질 기준으로 직접 본 문제만 승인 조건과 함께 반려한다. 독립 검수 자체나 필수 승인 기준을 확인하지 못했다면 완료·머지를 선언하지 않으며, 독립 승인 범위 밖의 미확인 부가 항목은 표시하고 진행을 막지 않는다. 요청이 없으면 버그 수정·리팩터링·수치 변경·한 줄 수정에는 적용하지 않는다. 위반 판별: 승인한 기준 없이 적용했거나, 검수자 승인 없이 머지했거나, 구현자가 스스로 합격을 줬거나, 독립 검수의 승인 범위 밖 미확인 부가 항목만으로 승인된 개선이 머지되지 않았다. [상세](ai-development.md#review-loop)
 - [AI-027][-] **Step-Back Loop · First Principles** — 사용자가 스텝백 루프를 명시적으로 요청하면 사용자 원문·교정 이력과 실제 작업을 대조해 의도를 복원하고 사용자와 정합한 뒤, 외부 조사·목표 재검토·To-Be 설계·복잡성 검토·메트릭과 격리 실험으로 근거를 확보해 번호가 붙은 우선순위별 개선안을 제안한다. 개선 결정 및 실제 적용은 사용자에게 맡긴다. 위반 판별: 의도 정합·외부 조사·실증 없이 결론을 단정하거나, 제안의 우선순위·번호가 없거나, 명시적 승인 없이 개선을 적용·머지했다. [상세](step-back-loop.md#scope)
 
+<a name="pack-development-core"></a><!-- bloom-anchor -->
+
+## 개발 필수 코어 (`development-core`) {#pack-development-core}
+
+모든 코드 작성·수정 전 필수. 작업 유형과 무관하게 읽는다.
+
+- [DEV-001][P0] **SSOT · Single Ownership** — 같은 의미의 권위 상태·공식·판정 로직은 한 곳에서만 정의하고, 해당 상태를 생성·수정·삭제하는 책임 주체는 1개만 둔다. 같은 소유자의 여러 유효 전이와 읽기 전용 파생값·스냅샷은 별도 권위 정의가 아니다. 위반 판별: 서로 다른 책임 주체가 같은 권위 상태를 독립 수정하거나 같은 공식이 2개 이상 모듈에 정의된다. [상세](development.md#ownership)
+- [DEV-002][P0] **Make Illegal States Unrepresentable · State Machine** — 동시에 성립할 수 있는 독립 상태는 boolean으로, 상호배타 상태는 하나의 상태명과 상태별 유효 데이터로 표현한다. 요구사항을 탐색하는 동안에는 확정한 동작에 필요한 최소 상태와 전이를 둔다. 상태를 다루는 리팩토링은 가능한 상태·허용 전이·불변식부터 점검하고, 상태 소유자가 허용 조건을 만족한 전이만 적용하도록 한다. 위반 판별: 배타 상태를 여러 boolean으로 표현하거나, 상태에 맞지 않는 데이터나 허용되지 않은 전이가 실행·복원·재시도 중 생길 수 있다. [상세](development.md#state-machine)
+- [DEV-003][P0] **Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다. [상세](development.md#composition)
+- [DEV-004][P0] **Capability-based Design** — 로직 분기는 유닛명·타입명·ID·맵 이름이 아니라 capability 보유 여부와 데이터로 한다. 위반 판별: `type === "..."` 또는 맵 이름 비교로 행동이 갈린다. [상세](development.md#capability)
+- [DEV-006][P0] **Dependency Inversion** — 도메인/게임 로직은 네트워크·렌더러·저장소·프레임워크 API를 직접 호출하지 않고 교체 가능한 경계(transport 등)를 거친다. 위반 판별: 게임 로직 파일이 peer/renderer/storage API를 직접 import하거나 호출한다. [상세](development.md#dependency)
+- [DEV-007][P0] **Signal Ownership · Observer** — "내게 이런 일이 일어났다"는 통지는 발생 주체가 소유한 public Signal로 노출하고, 발신자는 구독자를 모른다. 위반 판별: 전역 이벤트 버스에 문자열 이벤트명으로 emit하거나, 발생 주체가 점수·VFX·UI 시스템을 직접 호출한다. [상세](development.md#signal)
+- [DEV-009][P1] **Encapsulation** — 외부에서 다른 객체의 내부 자료구조를 직접 조작하지 않고 의미 있는 메서드를 거친다. 위반 판별: 다른 객체의 Map/Array 필드를 외부에서 직접 add/delete한다. [상세](development.md#encapsulation)
+
 <a name="pack-structure"></a><!-- bloom-anchor -->
 
 ## 코드 구조 (`structure`) {#pack-structure}
 
 소유권·상태·경계·API·수명주기 등 나중 수정 비용이 큰 구조 규칙(P0/P1 중심). 코드를 만들거나 고치는 작업에서 읽는다.
 
-- [DEV-001][P0] **SSOT · Single Ownership** — 같은 의미의 권위 상태·공식·판정 로직은 한 곳에서만 정의하고, 해당 상태를 생성·수정·삭제하는 책임 주체는 1개만 둔다. 같은 소유자의 여러 유효 전이와 읽기 전용 파생값·스냅샷은 별도 권위 정의가 아니다. 위반 판별: 서로 다른 책임 주체가 같은 권위 상태를 독립 수정하거나 같은 공식이 2개 이상 모듈에 정의된다. [상세](development.md#ownership)
-- [DEV-002][P0] **Make Illegal States Unrepresentable · State Machine** — 동시에 성립할 수 있는 독립 상태는 boolean으로, 상호배타 상태는 하나의 상태명과 상태별 유효 데이터로 표현한다. 요구사항을 탐색하는 동안에는 확정한 동작에 필요한 최소 상태와 전이를 둔다. 상태를 다루는 리팩토링은 가능한 상태·허용 전이·불변식부터 점검하고, 상태 소유자가 허용 조건을 만족한 전이만 적용하도록 한다. 위반 판별: 배타 상태를 여러 boolean으로 표현하거나, 상태에 맞지 않는 데이터나 허용되지 않은 전이가 실행·복원·재시도 중 생길 수 있다. [상세](development.md#state-machine)
-- [DEV-003][P0] **IS-A / HAS-A / CAN-BE · Composition over Inheritance** — 객체 관계를 IS-A(상속)·HAS-A(composition)·CAN-BE(mixin/trait)로 먼저 구분하고 그 관계에 맞는 구현을 쓴다. CAN-BE capability는 자기 상태와 로직을 mixin이 직접 소유하고, Host가 이미 소유한 HAS-A 객체를 다시 만들지 않는다. 위반 판별: 기능 조합을 상속 계층으로 표현했거나, 단순 capability를 component 배열·registry를 거쳐 호출하거나, mixin이 Host 소유 객체를 중복 생성한다. [상세](development.md#composition)
-- [DEV-004][P0] **Capability-based Design** — 로직 분기는 유닛명·타입명·ID·맵 이름이 아니라 capability 보유 여부와 데이터로 한다. 위반 판별: `type === "..."` 또는 맵 이름 비교로 행동이 갈린다. [상세](development.md#capability)
 - [DEV-005][P0] **Instance Configuration** — 같은 behavior를 쓰는 인스턴스마다 독립된 parameter를 가질 수 있어야 한다. 위반 판별: 정적 필드나 공유 객체 하나로 모든 인스턴스의 값이 강제된다. [상세](development.md#instance)
-- [DEV-006][P0] **Dependency Inversion** — 도메인/게임 로직은 네트워크·렌더러·저장소·프레임워크 API를 직접 호출하지 않고 교체 가능한 경계(transport 등)를 거친다. 위반 판별: 게임 로직 파일이 peer/renderer/storage API를 직접 import하거나 호출한다. [상세](development.md#dependency)
-- [DEV-007][P0] **Signal Ownership · Observer** — "내게 이런 일이 일어났다"는 통지는 발생 주체가 소유한 public Signal로 노출하고, 발신자는 구독자를 모른다. 위반 판별: 전역 이벤트 버스에 문자열 이벤트명으로 emit하거나, 발생 주체가 점수·VFX·UI 시스템을 직접 호출한다. [상세](development.md#signal)
 - [DEV-039][P0] **Simulation Off Main Thread · Load Isolation** — GameKit으로 개발하는 게임의 권위 시뮬레이션(게임 규칙·물리·AI·롤백·상태 갱신)은 싱글/멀티와 무관하게 Worker에서 실행하고, Main은 입력·렌더·UI·오디오·보간만 담당해 시뮬레이션 부하가 렌더링과 입력 반응성에 전파되지 않게 한다. 게임 규칙은 싱글과 멀티에서 동일한 원본(SSOT)을 쓰고, 전송 어댑터는 SAB → Transferable → inline 순서로 선택하며 inline은 실행 환경 폴백이지 동등한 선택지가 아니고 강등 사실은 진단에 기록하며, 진단 기록이 있는 환경 폴백은 예외 절차 대상이 아니다. GameKit을 쓰지 않는 목업·장난감 단계에서는 이 규칙을 요구하지 않으며, GameKit 기반 개발로 넘어가는 시점부터 적용한다. 예외는 기본 허용하지 않으며, 의도적으로 Main 실행을 선택하려면 왜 Worker가 불가하거나 과한지·측정된 시뮬레이션 부하·규칙 SSOT와 Worker 전환 가능 경계 유지 여부·전환 조건과 시점을 선제 보고해 사용자 허용을 받고, 허용 기록은 해당 PR이나 게임 아키텍처 문서에 남긴다. 위반 판별: GameKit 기반 게임의 권위 시뮬레이션을 의도적으로 Main에서 실행하는데 사용자 허용 기록이 없거나, 측정 기록만으로 예외를 자동 허용했거나, 싱글 전용 규칙 복사본이나 멀티 전용 판정이 있거나, 쓸 수 있는 상위 어댑터를 건너뛰고 하위 어댑터를 명시 선택했거나, inline 강등이 진단 기록 없이 일어났다. [상세](development.md#simulation-off-main-thread)
 - [DEV-008][P1] **CQS (Command-Query Separation)** — 값을 읽는 함수는 상태를 바꾸지 않는다. 위반 판별: get*/is* 함수 안에 대입이나 재계산 호출이 있다. [상세](development.md#cqs)
-- [DEV-009][P1] **Encapsulation** — 외부에서 다른 객체의 내부 자료구조를 직접 조작하지 않고 의미 있는 메서드를 거친다. 위반 판별: 다른 객체의 Map/Array 필드를 외부에서 직접 add/delete한다. [상세](development.md#encapsulation)
 - [DEV-010][P1] **Semantic API · Intention-Revealing Name** — API 이름은 구현 방법이 아니라 도메인 의미를 나타낸다. 위반 판별: 함수 이름에 자료구조나 알고리즘 단계(updateArrayAndCalculate…)가 들어 있다. [상세](development.md#semantic)
 - [DEV-040][P1] **REST · Safe Methods · Idempotency** — 관리·서비스 HTTP API는 리소스와 메서드로 설계한다. 비동기 변경은 상태 조회 주소를 반환하고, 웹훅이 있는 서비스는 이를 검증해 변경을 확정한다. 조회는 읽기 전용이다. 위반 판별: 상태 조회가 병합을 실행하거나, 중복 이벤트가 변경을 반복하거나, 브라우저를 닫으면 처리가 멈춘다. [상세](development.md#service-http)
 - [DEV-011][P1] **Locality of Change · Open-Closed** — 기능 하나를 추가·변경할 때 수정 위치를 최소로 하고, 새 capability는 구현 + 등록으로 끝낸다. 위반 판별: 기능 하나를 추가하려고 3개 이상 파일의 switch/if 분기를 고친다. [상세](development.md#locality)

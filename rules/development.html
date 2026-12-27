@@ -228,8 +228,26 @@ hud.hp -= 10;
 <p>검은콩은 행군·복귀·탑승·대기 중 하나의 상태를 가진다. 탑승은 포구가 비어 있을 때만 할 수 있고, 발사 시각은 탑승 상태에만 있다. 탑승과 대기는 같은 포구 점유를 이어받으며, 한 포구를 동시에 점유하는 검은콩은 최대 한 마리다. 복원할 때도 한 포구에 두 마리가 들어 있는 저장값을 거부한다. <a href="https://github.com/byh-playground/rally-frontier/pull/447">검은콩 포구 점유 수정 PR</a></p>
 <h3 id="composition"><span class="anchor-no">1.3.</span>관계의 종류에 따라 구현 방식을 구분한다</h3>
 <ul>
-<li class="rule-line" id="DEV-003" data-priority="P0"><span class="rule-id">DEV-003</span><span class="rule-priority">P0</span><strong>IS-A / HAS-A / CAN-BE · Composition over Inheritance</strong> — 객체 관계를 IS-A(상속)·HAS-A(composition)·CAN-BE(mixin/trait)로 먼저 구분하고 그 관계에 맞는 구현을 쓴다. CAN-BE capability는 자기 상태와 로직을 mixin이 직접 소유하고, Host가 이미 소유한 HAS-A 객체를 다시 만들지 않는다. 위반 판별: 기능 조합을 상속 계층으로 표현했거나, 단순 capability를 component 배열·registry를 거쳐 호출하거나, mixin이 Host 소유 객체를 중복 생성한다.</li>
+<li class="rule-line" id="DEV-003" data-priority="P0"><span class="rule-id">DEV-003</span><span class="rule-priority">P0</span><strong>Class-First · IS-A / HAS-A / CAN-BE · Composition over Inheritance</strong> — 상태와 행동을 소유하는 도메인 객체는 class로 구현한다. IS-A는 class 상속, HAS-A는 객체 composition, CAN-BE는 class mixin으로 구현한다. Mixin은 자기 상태와 행동을 소유하고 Host 소유 객체를 중복 생성하지 않는다. 순수 함수·데이터 전송 객체·근거 있는 데이터 지향 저장 구조는 허용한다. 위반 판별: 상태 객체를 외부 변경 함수 집합으로 구현하거나, 능력을 상속 계층 또는 component registry로 우회하거나, 관계에 맞지 않는 구현을 사용한다. 변경 diff에서 관계·소유권 위반이 있으면 검수 실패로 처리한다.</li>
 </ul>
+<p><strong>필수 구현 계약 (MUST)</strong> — 상태와 행동을 소유하는 객체는 class로 구현하고 상태 변경은 소유 객체의 메서드를 거친다. 순수 계산·변환, DTO·스냅샷, Mixin factory는 함수 또는 데이터로 표현할 수 있다. TypedArray/SoA/GPU 버퍼 등 데이터 지향 구조는 실제 성능 또는 플랫폼 요구 근거를 PR에 기록하고 관리 책임을 명확히 한다. 단순히 기존 함수형 코드라는 이유는 예외가 아니다.</p>
+<pre><code class="language-js">class Unit {
+    hp = 100;
+    velocity = { x: 0, y: 0 };
+    damage(amount) { this.hp -= amount; }
+    setVerticalVelocity(value) { this.velocity.y = value; }
+}
+class Weapon {}
+const Jumpable = Base =&gt; class extends Base {
+    jumpPower = 10;
+    jump() { this.setVerticalVelocity(this.jumpPower); }
+};
+// GameKit의 mixin helper 사용
+class Warrior extends mixin(Unit, Jumpable) {
+    weapon = new Weapon();
+}
+</code></pre>
+<p>Warrior는 Unit의 한 종류(IS-A), Weapon을 소유(HAS-A), Jumpable 능력을 조합(CAN-BE)한다. 반례: <code>damage(unit, amount)</code>가 외부에서 <code>unit.hp</code>를 직접 수정하거나, <code>JumpingWarrior</code> 같은 능력 조합 전용 상속 계층을 추가하거나, <code>components.get('jump').execute()</code>로 단순 능력을 우회하면 실패다. 검수 시 변경된 도메인 객체별 관계·상태 소유자·구현 형태를 대조하고 위반을 수정한 뒤 통과시킨다. 정적 검사로 의미 관계를 확정할 수 없는 경우 diff 검수로 판정한다.</p>
 <p>태그: #IS_A_HAS_A_CAN_BE #CompositionOverInheritance #Mixin #CapabilityOwnership</p>
 <p class="meta-line">빈도: 높음 · 나중 수정비용: 매우 큼</p>
 <p>모든 재사용을 composition 하나로 해결하지 않는다. 객체 관계의 의미를 먼저 구분하고, 그 의미에 가장 자연스러운 구현 방식을 사용한다.</p>
@@ -246,7 +264,7 @@ hud.hp -= 10;
 <tr>
 <td><strong>IS-A</strong></td>
 <td>“이것은 본질적으로 저것의 한 종류인가?”</td>
-<td>상속 / 공통 base type</td>
+<td>Class Inheritance</td>
 <td><code>Dragon IS-A Unit</code></td>
 </tr>
 <tr>
@@ -258,7 +276,7 @@ hud.hp -= 10;
 <tr>
 <td><strong>CAN-BE</strong></td>
 <td>“필요하면 이 능력/성질을 가질 수 있는가?”</td>
-<td>Mixin / Trait / capability method injection</td>
+<td>Class Mixin</td>
 <td><code>Unit CAN-BE Jumpable</code></td>
 </tr>
 </tbody>
@@ -298,8 +316,8 @@ class Dragon extends Unit {
   }
 }
 </code></pre></div>
-<h4 id="can-be-mixin-trait">CAN-BE → Mixin / Trait</h4>
-<p>객체의 본질적인 타입도 아니고, 독립 부품을 소유하는 것도 아니지만 선택적으로 “할 수 있는 것”이라면 mixin/trait 계열이 더 직접적일 수 있다.</p>
+<h4 id="can-be-class-mixin">CAN-BE → Class Mixin</h4>
+<p>객체의 본질적인 타입도 아니고, 독립 부품을 소유하는 것도 아니지만 선택적으로 “할 수 있는 것”이라면 Class Mixin으로 구현한다. 독립 객체의 소유 관계라면 HAS-A로 다시 분류한다.</p>
 <div class="example bad"><div class="example-title">나쁜 예 — 모든 능력을 component 배열 순회로 처리</div><pre><code class="language-text">unit.components = [
   movement,
   jump,
@@ -316,22 +334,26 @@ for (const c of unit.components) {
 // registry → component → handler를 계속 따라가야 함
 </code></pre></div>
 <div class="example good"><div class="example-title">좋은 예 — 능력이 객체 API에 직접 드러남</div><pre><code class="language-js">const Jumpable = Base =&gt; class extends Base {
+  jumpState = { power: 12 };
   jump() {
-    this.velocity.z = this.jump.power;
+    this.setVerticalVelocity(this.jumpState.power);
   }
 };
 
 class Unit {
+  velocity = { z: 0 };
+  setVerticalVelocity(value) { this.velocity.z = value; }
   move() {}
 }
 
-class Flea extends Jumpable(Unit) {}
+class Flea extends mixin(Unit, Jumpable) {}
 
+const flea = new Flea();
 flea.jump();
 </code></pre></div>
 <p>이 방식의 장점은 호출부가 <code>unit.jump()</code>처럼 평평하고 직관적이라는 것이다. 능력 하나를 실행하기 위해 <code>components[]</code>를 찾고 순회하거나 중간 registry를 통과할 필요가 없다.</p>
-<h4 id="can-be를-composition으로-써도-되는-경우">CAN-BE를 Composition으로 써도 되는 경우</h4>
-<p>Mixin을 무조건 쓰는 것도 아니다. 다음 조건이면 composition이 더 적합하다.</p>
+<h4 id="독립-객체의-has-a-composition으로-재분류하는-경우">독립 객체의 HAS-A Composition으로 재분류하는 경우</h4>
+<p>다음 조건에서 독립 객체의 소유 관계임이 확인되면 HAS-A로 분류하여 Composition을 사용한다. 단순 capability를 우회하기 위한 예외는 아니다.</p>
 <ul>
 <li>능력 자체가 큰 상태를 가진다.</li>
 <li>별도의 lifecycle이 있다.</li>
@@ -353,37 +375,38 @@ flea.jump();
   constructor(...args) {
     super(...args);
 
-    this.jump.power = 12;
-    this.jump.cooldown.durationMs = 800;
-    this.jump.cooldown.leftMs = 0;
+    this.jumpState = { power: 12, cooldown: { durationMs: 800, leftMs: 0 } };
   }
 
   jump() {
-    if (this.jump.cooldown.leftMs &gt; 0) return false;
+    if (this.jumpState.cooldown.leftMs &gt; 0) return false;
 
-    this.velocity.z = this.jump.power;
-    this.jump.cooldown.leftMs = this.jump.cooldown.durationMs;
+    this.setVerticalVelocity(this.jumpState.power);
+    this.jumpState.cooldown.leftMs = this.jumpState.cooldown.durationMs;
     return true;
   }
 
   updateJump(dt) {
-    this.jump.cooldown.leftMs = Math.max(
+    this.jumpState.cooldown.leftMs = Math.max(
       0,
-      this.jump.cooldown.leftMs - dt
+      this.jumpState.cooldown.leftMs - dt
     );
   }
 };
 
 class Unit {
+  velocity = { z: 0 };
+  setVerticalVelocity(value) { this.velocity.z = value; }
   move() {}
 }
 
-class Flea extends Jumpable(Unit) {}
+class Flea extends mixin(Unit, Jumpable) {}
 
+const flea = new Flea();
 flea.jump();
 </code></pre></div>
 <p>점프 자체가 하나의 capability이므로 별도 <code>JumpAbility</code> component를 만들지 않는다. 점프 전용 상태와 로직은 <code>Jumpable</code> 안에 바로 둔다.</p>
-<p><strong>규칙:</strong> CAN-BE capability는 가능한 한 <strong>자기 상태와 로직을 Mixin/Trait 자체에 직접 가진다.</strong> 단순 capability 안에 또 capability용 component를 만들어 한 단계 더 감싸지 않는다.</p>
+<p><strong>규칙:</strong> CAN-BE capability는 가능한 한 <strong>자기 상태와 로직을 Class Mixin 자체에 직접 가진다.</strong> 단순 capability 안에 또 capability용 component를 만들어 한 단계 더 감싸지 않는다.</p>
 <pre><code class="language-text">Jumpable Mixin
  ├─ jump.power
  ├─ jump.cooldown.durationMs
@@ -392,7 +415,7 @@ flea.jump();
 
 // Jumpable 안에 JumpAbility를 또 넣지 않음
 </code></pre>
-<p>Mixin이 커져서 내부를 다시 component로 쪼개고 싶어질 정도라면, 우선 그 Mixin 자체가 여러 capability를 떠안고 있는지 본다. 그렇다면 <strong>하위 composition을 추가하기보다 capability를 더 작은 Mixin/Trait으로 분리</strong>한다.</p>
+<p>Mixin이 커져서 내부를 다시 component로 쪼개고 싶어질 정도라면, 우선 그 Mixin 자체가 여러 capability를 떠안고 있는지 본다. 그렇다면 <strong>하위 composition을 추가하기보다 capability를 더 작은 Class Mixin으로 분리</strong>한다.</p>
 <div class="example bad"><div class="example-title">나쁜 예 — 비대해진 Mixin 안에 다시 내부 component 계층 생성</div><pre><code class="language-text">Jumpable
  ├─ JumpPhysics
  ├─ JumpCooldown
@@ -463,7 +486,7 @@ const SwordMastery = Base =&gt; class extends Base {
   }
 };
 
-class SwordMaster extends SwordMastery(Unit) {}
+class SwordMaster extends mixin(Unit, SwordMastery) {}
 
 const unit = new SwordMaster(new Sword());
 unit.iaiSlash(enemy);
@@ -479,14 +502,14 @@ unit.iaiSlash(enemy);
    → YES: HAS-A → Composition
 
 3. 선택적으로 가질 수 있는 능력/성질인가?
-   → YES: CAN-BE → Mixin / Trait 우선 검토
+   → YES: CAN-BE → Class Mixin
 
 4. CAN-BE 자체가 단순한 capability인가?
-   → YES: Mixin/Trait이 상태와 로직을 직접 소유
+   → YES: Class Mixin이 상태와 로직을 직접 소유
    → 내부에 같은 의미의 Ability component를 또 만들지 않음
 
 5. Mixin이 너무 커져 내부 하위 계층이 필요해졌는가?
-   → YES: 먼저 capability 자체를 더 작은 Mixin/Trait으로 분리
+   → YES: 먼저 capability 자체를 더 작은 Class Mixin으로 분리
    → 내부 component nesting은 최후 수단
 
 6. CAN-BE가 기존 HAS-A 객체를 이용하는가?
@@ -1778,13 +1801,13 @@ rect.height
 </code></pre>
 <p>단위가 중요한 값은 <code>Ms</code>, <code>Rad</code>, <code>Px</code>처럼 leaf 이름에 단위를 남긴다. 계층을 만든다고 단위 정보를 숨기지 않는다.</p>
 <h4 id="mixin-소유권과도-맞춘다">Mixin 소유권과도 맞춘다</h4>
-<p>Mixin이 소유하는 상태는 해당 Mixin의 namespace 아래에 둔다.</p>
+<p>Mixin이 소유하는 상태는 해당 Mixin의 namespace 아래에 둔다. 상태명과 메서드명이 충돌하지 않게 하고, 예시의 Host는 setVerticalVelocity(value) 메서드를 제공한다.</p>
 <pre><code class="language-js">const Jump = Base =&gt;
   class Jump extends Base {
     constructor(...args) {
       super(...args);
 
-      this.jump = {
+      this.jumpState = {
         power: 12,
         cooldown: {
           durationMs: 800,
@@ -1794,13 +1817,13 @@ rect.height
     }
 
     jump() {
-      if (this.jump.cooldown.leftMs &gt; 0) {
+      if (this.jumpState.cooldown.leftMs &gt; 0) {
         return false;
       }
 
-      this.velocity.z = this.jump.power;
-      this.jump.cooldown.leftMs =
-        this.jump.cooldown.durationMs;
+      this.setVerticalVelocity(this.jumpState.power);
+      this.jumpState.cooldown.leftMs =
+        this.jumpState.cooldown.durationMs;
 
       return true;
     }
@@ -1812,7 +1835,7 @@ rect.height
   .Movement.Velocity.Current.x
 </code></pre></div>
 <div class="example good"><div class="example-title">좋은 예 — 실제 의미 경계까지만</div><pre><code class="language-text">linear.velocity.x
-jump.cooldown.leftMs
+jumpState.cooldown.leftMs
 Weapon.reload.leftMs
 </code></pre></div>
 <p><strong>규칙:</strong> 계층은 기능/소유권/하위 개념을 구분하는 데 필요한 만큼만 만든다. 단순히 “정리돼 보이게” 하기 위한 wrapper 계층은 추가하지 않는다.</p>
@@ -2124,7 +2147,7 @@ Host가 이미 소유한 객체가 필요하다 → 소유권은 Host에 두고 
 </tr>
 <tr>
 <td>3</td>
-<td>관계를 IS-A / HAS-A / CAN-BE로 구분했나? CAN-BE의 내부 component까지 Host가 소유하거나 중계하고 있지 않나?</td>
+<td>DEV-003: 관계별 Class 구현·상태 소유자 메서드·정당한 데이터 지향 예외를 diff에서 확인했나? CAN-BE를 내부 component로 우회하거나 Host가 중복 소유하지 않나?</td>
 <td>#IS_A_HAS_A_CAN_BE #Mixin #CapabilityOwnership</td>
 </tr>
 <tr>

@@ -25,3 +25,5 @@ jobs:
       - run: pip install -r tools/requirements.txt
       - name: Markdown 목차와 위키 HTML 읽기 전용 검수
         run: python3 tools/build-rules.py --check
+      - name: Rule routing regression fixtures
+        run: python3 tools/test-rule-loading.py

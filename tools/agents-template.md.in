@@ -9,7 +9,7 @@ footer: BLOOM Reference · 진입 문서
 ---
 
 > [!NOTE] **이 문서 사용법**
-> 코어는 필수다. 시작 전 해당 프리셋·표면 팩의 합집합을 읽고 애매하면 관련 팩, 특정 불가 시 [전체 목록](rules/all.md)을 읽는다. 적용·위반은 ID로 보고한다. 원문은 상세 링크, 배치는 `tools/rule-packs.md.in`에서 고친다. P0~P2는 수정 비용 순이다.
+> 공통 코어는 항상, [개발 코어](rules/packs/development-core.md)는 모든 코드 작성·수정 전에 필수다(문서·배포·복합 작업 중 변경 포함). 작업 도중 코드 변경이 생기면 변경 전에 추가로 읽는다. 프리셋·표면 팩도 읽고 분류 불가 시 [전체 목록](rules/all.md)을 읽는다. 적용·위반은 ID로 보고한다. 원문은 상세 링크, 배치는 `tools/rule-packs.md.in`에서 고친다. P0~P2는 수정 비용 순이다.
 
 ## 목차 {#contents}
 
@@ -27,7 +27,7 @@ footer: BLOOM Reference · 진입 문서
 
 ## 작업 유형 라우터 {#router}
 
-완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
+개발 코어 별도 로딩. 완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
 {{ROUTER_TABLE}}
 

@@ -29,7 +29,7 @@
 | `bloom/browser-boundary` | [DEV-006](../../rules/development.md#dependency) | `browser` (simulation 제외) | 서버 구현 직접 참조 및 계산형 import. |
 | `bloom/core-boundary` | [DEV-006](../../rules/development.md#dependency) | `simulation` | UI·서버 및 지정 금지 경로 직접 참조, 계산형 import. 간접 의존성이나 실제 워커 격리는 증명하지 않는다. |
 | `bloom/no-ambient-time` | [AI-017](../../rules/ai-development.md#verification) | `simulation` | 환경 시계·난수 직접 참조. 틱 시간과 시드 RNG를 사용한다. 간접 호출·결정론 전체는 검증하지 않는다. |
-| `bloom/owned-public-api` | [DEV-001](../../rules/development.md#ownership), [DEV-010](../../rules/development.md#semantic) | `ownedApi` | 독립 공개 함수 및 로컬 별칭. 소유권·API 의미 자체가 올바른지까지 판정하지 않는다. |
+| `bloom/owned-public-api` | [DEV-001](../../rules/development.md#ownership), [DEV-003](../../rules/development.md#composition), [DEV-010](../../rules/development.md#semantic) | `ownedApi` | 독립 공개 도메인 함수·로컬 별칭, 자기 필드에 직접 쓰는 메서드를 가진 공개 객체 리터럴(직접 export/const 별칭만). 명시된 도메인 API 범위만 검사한다. 순수 함수·DTO·별도 데이터 구조를 일괄 금지하지 않는다. 의미 관계와 간접 변경은 diff 검수 대상이다. |
 | `sonarjs/cognitive-complexity` | [DEV-012](../../rules/development.md#srp), [DEV-021](../../rules/development.md#abstraction) | `files` | 인지 복잡도 15 초과. 책임 분리의 보조 지표이지 SRP 증명이 아니다. |
 | `max-lines` | [DEV-012](../../rules/development.md#srp) | `files` (data 제외) | 파일 500줄 초과(빈 줄·주석 제외). 숫자를 맞추기 위한 임의 분리는 하지 않는다. |
 | `max-lines-per-function` | [DEV-021](../../rules/development.md#abstraction) | `files` (data 제외) | 함수 80줄 초과(빈 줄·주석 제외). 독립 단계만 분리한다. |

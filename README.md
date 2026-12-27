@@ -16,7 +16,7 @@
 
 BLOOM 프로젝트에서 공통으로 사용하는 개발·운영 규칙, 게임 기획 및 UI/UX 가이드, 알고리즘 레퍼런스와 시각 실험을 모아 둔 저장소입니다.
 
-**[공통 규칙 위키](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)** · [알고리즘 레퍼런스](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/algorithms/index.html)
+**[공통 규칙 위키](https://byh-playground.github.io/bloom-reference/rules/index.html)** ([GitHub 미리보기](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/index.html)) · [알고리즘 레퍼런스](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/algorithms/index.html)
 
 ## 핵심 관점
 
@@ -36,7 +36,7 @@ BLOOM 프로젝트에서 공통으로 사용하는 개발·운영 규칙, 게임
 AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 아래 한 줄을 채팅 첫 메시지나 해당 저장소의 `AGENTS.md`/`CLAUDE.md` 첫 줄에 붙여 넣는다.
 
 ```text
-작업 전에 https://raw.githubusercontent.com/byh-playground/bloom-reference/main/AGENTS.md 를 받아 코어 규칙을 따르고, 라우터에서 작업 유형 프리셋을 골라 해당 규칙 팩(rules/packs/*.md)을 같은 raw 경로로 받아 모두 읽는다. 복합 작업은 팩 합집합을, 분류할 수 없으면 rules/all.md 전체를 읽는다. 상세는 각 줄 끝 [상세] 링크 절만 읽고, 규칙 적용·위반은 ID(예: DEV-001)로 보고한다.
+작업 전에 https://raw.githubusercontent.com/byh-playground/bloom-reference/main/AGENTS.md 를 받아 코어 규칙을 따르고, 모든 코드 작성·수정 전에 rules/packs/development-core.md를 읽고(문서·배포 중 코드 변경 포함), 라우터의 작업 유형 및 표면 팩(rules/packs/*.md)을 같은 raw 경로로 받아 모두 읽는다. 복합 작업은 팩 합집합을, 분류할 수 없으면 rules/all.md 전체를 읽는다. 상세는 각 줄 끝 [상세] 링크 절만 읽고, 규칙 적용·위반은 ID(예: DEV-001)로 보고한다.
 ```
 
 - 여러 게임에 공통 작업을 할 때는 [PM-017 운영 등급](rules/project-management.md#lifecycle)에 따라 개별 저장소를 조사하기 전에 [World](https://byh-playground.github.io/bloom-world/)에서 대상을 선정하고 병합 직전에 다시 확인한다.

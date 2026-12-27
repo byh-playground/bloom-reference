@@ -3,13 +3,13 @@ title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
 subtitle: 코어 18개와 팩 라우터 (전체 104개).
 brand_small: 진입 문서
-badges: AGENTS.md*, 코어 18개, 팩 13개
+badges: AGENTS.md*, 코어 18개, 팩 14개
 search_placeholder: 코어 검색 (전체는 전체 목록)
 footer: BLOOM Reference · 진입 문서
 ---
 
 > [!NOTE] **이 문서 사용법**
-> 코어는 필수다. 시작 전 해당 프리셋·표면 팩의 합집합을 읽고 애매하면 관련 팩, 특정 불가 시 [전체 목록](rules/all.md)을 읽는다. 적용·위반은 ID로 보고한다. 원문은 상세 링크, 배치는 `tools/rule-packs.md.in`에서 고친다. P0~P2는 수정 비용 순이다.
+> 공통 코어는 항상, [개발 코어](rules/packs/development-core.md)는 모든 코드 작성·수정 전에 필수다(문서·배포·복합 작업 중 변경 포함). 작업 도중 코드 변경이 생기면 변경 전에 추가로 읽는다. 프리셋·표면 팩도 읽고 분류 불가 시 [전체 목록](rules/all.md)을 읽는다. 적용·위반은 ID로 보고한다. 원문은 상세 링크, 배치는 `tools/rule-packs.md.in`에서 고친다. P0~P2는 수정 비용 순이다.
 
 <a name="contents"></a><!-- bloom-anchor -->
 
@@ -33,7 +33,7 @@ footer: BLOOM Reference · 진입 문서
 - [AI-018][-] **Cognitive Fit · Media Richness · Executable Specification** — 소통 포맷은 내용 유형에 맞춘다: 느낌·방향처럼 해석이 갈리는 것일수록 풍부한 매체(무드보드·참고 작품·이미지)로, 규칙·계약·설정·API처럼 확정된 것일수록 간결한 매체(코드·스키마·실행 가능한 목업 그대로 + 의도·제약 1~2줄)로 한다. 시각 결과는 이미지, 시간에 따른 변화는 스토리보드·키프레임·영상과 상태 다이어그램, 구조·관계는 코드로 그린 다이어그램, 개별 값 조회는 표, 패턴·추세는 차트, 절차는 번호 목록이다. 한 메시지에 여러 유형이 있으면 유형마다 나눠 쓴다. 위반 판별: 코드로 적을 수 있는 규칙·계약을 산문으로 적었거나, 시각 결과·구조·느낌을 문단으로만 설명했다. [상세](rules/ai-development.md#media)
 - [AI-009][-] **Upstream First · Rule of Three** — 공통 모듈의 한계·버그를 만나면 원인과 최소 재현을 확보하고, 재사용성·API 책임 범위·하위 호환·비용을 기준으로 공통 개선 여부를 스스로 판단해 끝까지 반영한다. 공통이면 모듈 수정 → 회귀 검증 → 버전 판정·배포 → 요청 범위의 소비 게임 반영·검증, 게임 고유면 제품 계층에 두고 근거를 기록한다. 위반 판별: 제약만 보고하고 멈췄거나 게임 쪽 임시 우회로 끝냈다. [상세](rules/ai-development.md#shared-modules)
 - [AI-021][-] **Reuse Before Build · Don't Reinvent the Wheel** — 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전에 공통 모듈(bloom-gamekit)의 "하려는 일 → 모듈" 색인에서 같은 일을 하는 모듈을 먼저 찾아 쓰고, 작업 보고에 확인한 모듈을 적는다. 모듈이 모자라면 게임에서 우회하거나 새로 짜지 않고 AI-009로 모듈을 고친다. 같은 일을 하는 모듈이 없을 때만 새로 만들고, 다른 게임에도 쓰일 일이면 AI-009의 Rule of Three로 모듈화를 판단한다. 위반 판별: 공통 모듈에 같은 기능이 있는데 게임 코드나 임시 스크립트에 같은 일을 하는 구현이 새로 생겼거나, 작업 보고에 확인한 모듈이 없다. [상세](rules/ai-development.md#module-first)
-- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬은 메타데이터에 사용 조건을, SKILL.md에 핵심 절차와 직접 연결된 참고 자료의 선택 기준을 둔다. 메타데이터와 목차를 뺀 Markdown 본문이 50줄 이상이면 앞에 목차를 두고, 50줄 미만은 선택으로 둔다. 목차가 있어도 필수 지시는 생략하지 않는다. BLOOM 규칙은 진입 문서의 공통 필수 코어를 항상 적용하고, 작업 시작 전에 작업 유형 프리셋과 표면 트리거에 해당하는 규칙 팩의 합집합을 읽는다. 복합 작업·범위 확장은 팩을 추가하고, 분류가 애매하면 관련 팩을 모두 추가하며, 그래도 특정할 수 없으면 전체 규칙 목록을 읽는다. 명시적으로 전체 읽기를 요구한 문서(건틀렛·스텝백 루프 등)는 끝까지 읽는다. 위반 판별: 긴 참고 문서에 목차가 없거나, 코어만 읽고 해당 팩을 읽지 않았거나, 애매한 분류에서 관련 팩을 추가하지 않았거나, 특정할 수 없는데 전체 목록으로 폴백하지 않았거나, 필수 지시를 건너뛴다. [상세](rules/ai-development.md#skill-documents)
+- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬 메타데이터에는 사용 조건, SKILL.md에는 핵심 절차와 참고 자료 선택 기준을 둔다. 메타데이터·목차 제외 본문 50줄 이상은 목차 필수, 미만은 선택. 목차로 필수 지시를 생략하지 않는다. BLOOM은 공통 코어를 항상 읽고 모든 코드 변경 전 개발 코어를 읽는다. 시작 전 프리셋·표면 팩의 합집합을 읽고 복합·확장·애매한 작업에 관련 팩을 추가한다. 특정 불가 시 전체 규칙, 전체 읽기 명시 문서는 끝까지 읽는다. 위반 판별: 필수 목차·지시·코어·해당 팩·폴백 누락. [상세](rules/ai-development.md#skill-documents)
 - [PM-003][-] **SSOT · Baseline** — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. [상세](rules/project-management.md#ssot)
 - [PM-006][-] **Branch-PR Flow · Merge on Verified** — 작업 브랜치에서 `main` 대상 PR을 만들고, 일반 개발은 검증을 마치면 별도 승인을 묻지 않고 머지한다. 사용자가 검토 후 머지를 요구했거나 [작업 권한·승인 경계](rules/ai-development.md#execution-authority)의 별도 승인/검수 조건이 있으면 그 조건을 먼저 충족한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 권한과 검증 조건을 충족한 일반 PR 머지를 불필요하게 미뤘거나, 필수 승인·검증 없이 머지했거나, Git 상태 확인 없이 브랜치를 만들었다. [상세](rules/project-management.md#git)
 - [PM-010][-] **Evidence-based Verification · Done ≠ Released** — 검증 기록에는 환경(커밋·브라우저/기기·로드한 라이브러리·mock/fallback 여부), 실패 단계, PASS·FAIL·미실행·환경 차단 범위를 적고, mock·소프트웨어 renderer 통과를 실제 경로의 성공으로 보고하지 않는다. 구현 완료·검증 완료·Stable 승격·배포 완료를 같은 것으로 취급하지 않는다. 위반 판별: 미실행 범위 없이 전체 PASS로 보고했다. [상세](rules/project-management.md#verification-evidence)
@@ -46,7 +46,7 @@ footer: BLOOM Reference · 진입 문서
 
 ## 작업 유형 라우터 {#router}
 
-완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
+개발 코어 별도 로딩. 완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
 | 작업 유형 | 추가로 읽을 팩 | 적용 조건 |
 | --- | --- | --- |
@@ -69,6 +69,7 @@ footer: BLOOM Reference · 진입 문서
 
 | 표면 | 추가 팩 |
 | --- | --- |
+| 코드 작성·수정 (모든 유형) | [development-core](rules/packs/development-core.md) |
 | 새 API·HTTP·웹훅·상태·네이밍·소유권 | [structure](rules/packs/structure.md) |
 | 전투·쿨다운·틱·시간·캡처·수학·리플레이 | [sim-combat](rules/packs/sim-combat.md) |
 | 시뮬레이션 실행 장소·Worker·어댑터·inline 강등 | [structure](rules/packs/structure.md) · [sim-combat](rules/packs/sim-combat.md) |
