@@ -1,9 +1,9 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 18개와 팩 라우터 (전체 104개).
+subtitle: 코어 20개와 팩 라우터 (전체 104개).
 brand_small: 진입 문서
-badges: AGENTS.md*, 코어 18개, 팩 14개
+badges: AGENTS.md*, 코어 20개, 팩 14개
 search_placeholder: 코어 검색 (전체는 전체 목록)
 footer: BLOOM Reference · 진입 문서
 ---
@@ -24,12 +24,14 @@ footer: BLOOM Reference · 진입 문서
 [관찰 절차](rules/ai-development.md#observation-procedure)
 
 - [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서를 쓸 때 사용자가 설명한 내용과 같은 뜻을 가진 통용 용어나 해시태그(SSOT, KISS, MECE, YAGNI 등)가 있으면 그 용어를 규칙 줄 앞에 함께 적는다. 용어가 뜻을 전부 덮지 못하면 용어 뒤에 차이를 한 절로 적는다. 위반 판별: 같은 뜻의 통용 용어가 있는데 규칙에 용어가 없거나, 뜻이 다른 용어를 붙였다. [상세](rules/ai-development.md#terminology)
-- [AI-001][-] **XY Problem 회피 · Specification by Example** — 작업 순서는 의도 정리 → 최소 한 번 검색·비교 → 구체 동작 확정 → 구현 → 같은 사례로 검증이며, 용어가 맞았다는 이유로 사용자 의도를 이해했다고 간주하지 않는다. 위반 판별: 검색·비교 기록이나 확정한 동작 사례 없이 구현을 시작했다. [상세](rules/ai-development.md#principle)
+- [AI-001][-] **XY Problem** — 예시에서 사용자 목표를 파악하고 명시한 범위 안에서 같은 불편을 찾는다. 현행을 확인하고 조사 후 개선 기준을 정해 구현한다. 위반 판별: 목표·기준 없이 착수. [상세](rules/ai-development.md#principle)
+- [AI-003][-] **Prior Art** — 기능·UX·버그 수정 등 구현 방법을 고를 때는 먼저 웹 검색으로 공식 문서·실제 사례 원문을 읽고 현행과 대조한다. 사용자가 검색을 금지했거나 오탈자 교정처럼 판단이 필요 없으면 생략한다. 위반 판별: 조사 대상인데 내부 검색·제목만 확인. [상세](rules/ai-development.md#prior-art)
+- [AI-004][-] **ADR** — 구현 전에 사용자 목표·제약에 비춰 대안을 비교하고 선택 이유와 출처 링크를 사용자에게 짧게 공유한다. 조회 기준과 가정도 남긴다. 위반 판별: 판단 근거 누락. [상세](rules/ai-development.md#decision-record)
 - [AI-006][-] **One-way / Two-way Door** — 일반 개발의 되돌릴 수 없는 결정(One-way Door)은 선택지와 차이를 붙여 묻는다. [작업 권한·승인 경계](rules/ai-development.md#execution-authority)의 의도 확인·검수·사용자 지정 승인 조건은 별도로 지킨다. 되돌릴 수 있는 결정(Two-way Door)은 해석이 갈리더라도 묻지 않고, 무엇을 어떻게 하기로 했는지 사용자가 바로 알아볼 수 있게 먼저 알린 뒤 진행한다. 이미 정한 내용을 반복 승인받지 않는다. 위반 판별: 별도 승인 조건 없는 일반 개발의 되돌릴 수 있는 결정을 질문으로 멈췄거나, 해석이 갈리는 선택을 알리지 않고 진행했거나, 되돌릴 수 없는 결정을 묻지 않고 정했다. [상세](rules/ai-development.md#two-way-door)
 - [AI-007][-] **Known Unknowns · Fail Loudly** — 검색이 막히거나 근거를 확보하지 못하면 검토 완료로 꾸미지 않고 미확인 범위와 영향을 먼저 알린다. 위반 판별: 미확인 범위 없이 "확인됨"으로 보고했다. [상세](rules/ai-development.md#known-unknowns)
-- [AI-013][-] **Acceptance Test · Moving the Goalposts 금지** — 구현 전 확정한 정상·반례 시나리오를 그대로 실행해 관찰 결과를 비교하고, 기대 동작·실제 결과·환경·커밋·실패·미실행 범위를 보고하며, 기대 결과를 구현에 맞춰 바꾸지 않는다. 위반 판별: 함수명·수식 확인만으로 검증 완료라고 보고했거나 미실행 범위 기록이 없다. [상세](rules/ai-development.md#verification)
+- [AI-013][-] **Acceptance Test** — 사용자 관점에서 정한 정상·반례를 같은 조건으로 전후 비교하고 기대·실제·환경·커밋·실패·미실행을 보고한다. 위반 판별: 결과에 맞춘 기준 변경·실행 누락. [상세](rules/ai-development.md#verification)
 - [AI-014][-] **Definition of Done** — 완료 보고 전에 [PM-012](rules/project-management.md#docs)의 문서 동기화와 계약 기록을 확인하고, [PM-010](rules/project-management.md#verification-evidence)에 따라 검증·병합·공개가 각각 실제로 완료됐는지 확인하여 상태를 구분한다. 위반 판별: 확인하지 않은 완료 단계를 완료로 보고했거나 필수 계약 기록을 확인하지 않았다. [상세](rules/ai-development.md#verification)
-- [AI-015][-] **Observable Evidence · Show, Don't Tell** — 완료의 기준은 코드를 쓴 것이 아니라 AI가 실제 실행 결과를 직접 본 것이다. 변경한 장면·파라미터를 실제로 실행해 관찰물(화면·연출은 스크린샷이나 키프레임, 로직·수치는 실행 로그나 출력값)을 얻어 기대 결과와 비교하고, 그 관찰물과 비교 결과를 보고에 첨부한다. 위반 판별: 관찰물 없이 "구현했다"고 보고했거나, 사용자가 직접 실행해야 결과를 알 수 있다. [상세](rules/ai-development.md#verification)
+- [AI-015][-] **Observable Evidence** — 변경 장면을 직접 실행하고 화면은 주 사용 기기·방향에서 조작한 전후 캡처, 로직은 재현 로그를 비교 결과와 첨부한다. 위반 판별: 관찰 없이 완료 보고. [상세](rules/ai-development.md#verification)
 - [AI-018][-] **Cognitive Fit · Media Richness · Executable Specification** — 소통 포맷은 내용 유형에 맞춘다: 느낌·방향처럼 해석이 갈리는 것일수록 풍부한 매체(무드보드·참고 작품·이미지)로, 규칙·계약·설정·API처럼 확정된 것일수록 간결한 매체(코드·스키마·실행 가능한 목업 그대로 + 의도·제약 1~2줄)로 한다. 시각 결과는 이미지, 시간에 따른 변화는 스토리보드·키프레임·영상과 상태 다이어그램, 구조·관계는 코드로 그린 다이어그램, 개별 값 조회는 표, 패턴·추세는 차트, 절차는 번호 목록이다. 한 메시지에 여러 유형이 있으면 유형마다 나눠 쓴다. 위반 판별: 코드로 적을 수 있는 규칙·계약을 산문으로 적었거나, 시각 결과·구조·느낌을 문단으로만 설명했다. [상세](rules/ai-development.md#media)
 - [AI-009][-] **Upstream First · Rule of Three** — 공통 모듈의 한계·버그를 만나면 원인과 최소 재현을 확보하고, 재사용성·API 책임 범위·하위 호환·비용을 기준으로 공통 개선 여부를 스스로 판단해 끝까지 반영한다. 공통이면 모듈 수정 → 회귀 검증 → 버전 판정·배포 → 요청 범위의 소비 게임 반영·검증, 게임 고유면 제품 계층에 두고 근거를 기록한다. 위반 판별: 제약만 보고하고 멈췄거나 게임 쪽 임시 우회로 끝냈다. [상세](rules/ai-development.md#shared-modules)
 - [AI-021][-] **Reuse Before Build · Don't Reinvent the Wheel** — 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전에 공통 모듈(bloom-gamekit)의 "하려는 일 → 모듈" 색인에서 같은 일을 하는 모듈을 먼저 찾아 쓰고, 작업 보고에 확인한 모듈을 적는다. 모듈이 모자라면 게임에서 우회하거나 새로 짜지 않고 AI-009로 모듈을 고친다. 같은 일을 하는 모듈이 없을 때만 새로 만들고, 다른 게임에도 쓰일 일이면 AI-009의 Rule of Three로 모듈화를 판단한다. 위반 판별: 공통 모듈에 같은 기능이 있는데 게임 코드나 임시 스크립트에 같은 일을 하는 구현이 새로 생겼거나, 작업 보고에 확인한 모듈이 없다. [상세](rules/ai-development.md#module-first)

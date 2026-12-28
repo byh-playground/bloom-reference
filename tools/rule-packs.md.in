@@ -16,6 +16,8 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 {{RULE AI-000}}
 {{RULE AI-001}}
+{{RULE AI-003}}
+{{RULE AI-004}}
 {{RULE AI-006}}
 {{RULE AI-007}}
 {{RULE AI-013}}
@@ -33,11 +35,9 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE PM-016}}
 {{RULE PM-017}}
 
-## pack: work-design | 작업 설계 | 요구 해석·조사·사례 확정·수치 초안·위임·인터뷰. 새 기능·정책·구조를 정하거나 범위가 큰 작업에서 읽는다.
+## pack: work-design | 작업 설계 | 요구 해석·사례 확정·수치 초안·위임·인터뷰. 새 기능·정책·구조를 정하거나 범위가 큰 작업에서 읽는다.
 
 {{RULE AI-002}}
-{{RULE AI-003}}
-{{RULE AI-004}}
 {{RULE AI-005}}
 {{RULE AI-008}}
 {{RULE AI-022}}
@@ -200,30 +200,30 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## trigger: 새 메커닉·재미 판정 | quality-fun
 ## trigger: 아트 방향·캐릭터·연출 | quality-visual
 
-## gold: design | 새 전투 시스템 기획 | AI-001, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018, DEV-003
+## gold: design | 새 전투 시스템 기획 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018, DEV-003
 
-## gold: gameplay | 쿨다운과 피격 경직 구현 | AI-012, AI-013, AI-002, DEV-002, DEV-013, DEV-035, DEV-036, DEV-039, PM-009, DEV-028, DEV-003
+## gold: gameplay | 쿨다운과 피격 경직 구현 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-012, AI-002, DEV-002, DEV-013, DEV-035, DEV-036, DEV-039, PM-009, DEV-028, DEV-003
 
-## gold: render-ui | 새 이펙트와 HUD 추가 | AI-015, AI-020, DEV-012, DEV-019, DEV-032, DEV-033, DEV-034, PM-014, DEV-028, DEV-003
+## gold: render-ui | 새 이펙트와 HUD 추가 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-020, DEV-012, DEV-019, DEV-032, DEV-033, DEV-034, PM-014, DEV-028, DEV-003
 
-## gold: multiplayer | 롤백 재연결 결함 수정 | AI-007, AI-003, DEV-006, DEV-035, DEV-038, DEV-039, PM-010, PM-015, PM-009, DEV-030, DEV-003
+## gold: multiplayer | 롤백 재연결 결함 수정 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-007, AI-005, DEV-006, DEV-035, DEV-038, DEV-039, PM-010, PM-015, PM-009, DEV-030, DEV-003
 
-## gold: performance | 프레임 드랍과 자동 저장 최적화 | DEV-039, DEV-012, AI-011, AI-019, AI-003, DEV-033, DEV-034, DEV-037, PM-014, DEV-028, DEV-003
+## gold: performance | 프레임 드랍과 자동 저장 최적화 | AI-001, AI-003, AI-004, AI-013, AI-015, DEV-039, DEV-012, AI-011, AI-019, AI-005, DEV-033, DEV-034, DEV-037, PM-014, DEV-028, DEV-003
 
-## gold: bugfix | 상태 전이 버그 수정 | AI-013, AI-015, DEV-002, DEV-027, PM-009, PM-010, DEV-030, DEV-003
+## gold: bugfix | 상태 전이 버그 수정 | AI-001, AI-003, AI-004, AI-013, AI-015, DEV-002, DEV-027, PM-009, PM-010, DEV-030, DEV-003
 
-## gold: refactor | 중복 판정 로직 통합과 구 경로 제거 | AI-003, DEV-001, DEV-015, DEV-017, DEV-022, PM-004, PM-012, PM-009, DEV-030, DEV-003
+## gold: refactor | 중복 판정 로직 통합과 구 경로 제거 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-005, DEV-001, DEV-015, DEV-017, DEV-022, PM-004, PM-012, PM-009, DEV-030, DEV-003
 
-## gold: docs | README와 핸드오프 작성 | AI-018, AI-024, PM-011, PM-012, PM-013, PM-008, DEV-028
+## gold: docs | README와 핸드오프 작성 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-018, AI-024, PM-011, PM-012, PM-013, PM-008, DEV-028
 
-## gold: docs | 문서 작업 중 생성기 코드 수정 | AI-018, AI-024, PM-011, PM-012, PM-013, PM-008, DEV-028, DEV-001, DEV-002, DEV-003, DEV-004, DEV-006, DEV-007, DEV-009 | code
+## gold: docs | 문서 작업 중 생성기 코드 수정 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-018, AI-024, PM-011, PM-012, PM-013, PM-008, DEV-028, DEV-001, DEV-002, DEV-003, DEV-004, DEV-006, DEV-007, DEV-009 | code
 
-## gold: release | Stable 태그와 전달 | PM-001, PM-005, PM-008, PM-010, PM-014, DEV-030
+## gold: release | Stable 태그와 전달 | AI-001, AI-003, AI-004, AI-013, AI-015, PM-001, PM-005, PM-008, PM-010, PM-014, DEV-030
 
-## gold: release | 배포 중 스크립트 수정 | PM-001, PM-005, PM-008, PM-010, PM-014, DEV-030, DEV-001, DEV-002, DEV-003, DEV-004, DEV-006, DEV-007, DEV-009 | code
+## gold: release | 배포 중 스크립트 수정 | AI-001, AI-003, AI-004, AI-013, AI-015, PM-001, PM-005, PM-008, PM-010, PM-014, DEV-030, DEV-001, DEV-002, DEV-003, DEV-004, DEV-006, DEV-007, DEV-009 | code
 
-## gold: tooling-ci | 공통 린트 규칙 추가 | AI-003, DEV-001, DEV-022, DEV-028, DEV-029, DEV-030, DEV-031, PM-009, PM-017, DEV-003, DEV-010
+## gold: tooling-ci | 공통 린트 규칙 추가 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-005, DEV-001, DEV-022, DEV-028, DEV-029, DEV-030, DEV-031, PM-009, PM-017, DEV-003, DEV-010
 
-## gold: explicit-loop | 스텝백 루프 조사 | AI-024, AI-026, AI-027, AI-028, AI-016, PM-003, PM-006, PM-009
+## gold: explicit-loop | 스텝백 루프 조사 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-024, AI-026, AI-027, AI-028, AI-016, PM-003, PM-006, PM-009
 
-## gold: quality | 콘텐츠 확장 퀄리티 검수 | QLT-001, QLT-003, QLT-006, QLT-009, QLT-010, QLT-012, QLT-014, QLT-015
+## gold: quality | 콘텐츠 확장 퀄리티 검수 | AI-001, AI-003, AI-004, AI-013, AI-015, QLT-001, QLT-003, QLT-006, QLT-009, QLT-010, QLT-012, QLT-014, QLT-015
