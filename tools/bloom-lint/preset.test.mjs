@@ -419,3 +419,24 @@ test('content files warn without an expansion ladder; ladder or non-content pass
         rmSync(withLadder, { recursive: true, force: true });
     }
 });
+
+test('owned APIs cannot conceal mutable state in a returned closure or frozen literal', async () => {
+    const id = 'bloom/owned-public-api';
+    for (const code of [
+        'export const counter = (() => { let n = 0; return Object.freeze({ next(){return ++n;} }); })();',
+        'export const counter = (() => { let n = 0; if (true) return () => ++n; })();',
+        'export const counter = (() => { const state = {n:0}; return () => ++state.n; })();',
+        'export const counter = (() => ({ n:0, next(){return ++this.n;} }))();',
+        'export const attack = (() => { let cooldown = 10; return () => --cooldown; })();',
+        'const counter = (function () { let n = 0; return { next() { return n++; } }; })(); export {counter};',
+        'export default Object.freeze({hp: 10, hit() { this.hp--; }});',
+    ]) {
+        assert.equal(count((await inspect(code)).messages, id), 1);
+        assert.deepEqual((await inspect(code, ui)).messages, []);
+    }
+    for (const code of [
+        'export const data = Object.freeze({ hp: 10 });',
+        'export const read = (() => { const n = 1; return () => n; })();',
+        'export const read = (() => { let n = 1; return () => { let n = 2; return ++n; }; })();',
+    ]) assert.equal(count((await inspect(code)).messages, id), 0);
+});
