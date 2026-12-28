@@ -450,6 +450,47 @@ function statefulObject(value, visitorKeys) {
         p.value?.type === 'FunctionExpression' && writesField(p.value.body));
 }
 
+function unwrapFrozen(value) {
+    return value?.type === 'CallExpression' && value.callee.type === 'MemberExpression' &&
+        value.callee.object.name === 'Object' && property(value.callee) === 'freeze'
+        ? value.arguments[0] : value;
+}
+
+function mutatesCaptured(ref) {
+    if (ref.isWrite() && !ref.init) return true;
+    let target = ref.identifier;
+    while (target.parent?.type === 'MemberExpression' && target.parent.object === target)
+        target = target.parent;
+    const parent = target.parent;
+    return target !== ref.identifier && ((parent.type === 'AssignmentExpression' && parent.left === target) ||
+        parent.type === 'UpdateExpression' || (parent.type === 'UnaryExpression' && parent.operator === 'delete'));
+}
+
+// Check each return path in this factory, excluding returns from nested callbacks.
+function returnsMutableClosure(value, source) {
+    if (value?.type !== 'CallExpression' || !isFunction(value.callee)) return false;
+    const factory = value.callee;
+    const captures = (method) => source.getScope(method).through.some(ref => {
+        const binding = ref.resolved?.scope.block;
+        return binding && binding.range[0] >= factory.range[0] && binding.range[1] <= factory.range[1] &&
+            mutatesCaptured(ref);
+    });
+    const owns = (result) => {
+        const target = unwrapFrozen(result);
+        if (isFunction(target)) return captures(target);
+        if (target?.type === 'ConditionalExpression') return owns(target.consequent) || owns(target.alternate);
+        return target?.type === 'ObjectExpression' && (statefulObject(target, source.visitorKeys) ||
+            target.properties.some(item => isFunction(item.value) && captures(item.value)));
+    };
+    const visit = node => {
+        if (!node || isFunction(node)) return false;
+        if (node.type === 'ReturnStatement') return owns(node.argument);
+        return (source.visitorKeys[node.type] ?? []).some(key =>
+            Array.isArray(node[key]) ? node[key].some(visit) : visit(node[key]));
+    };
+    return factory.body.type === 'BlockStatement' ? visit(factory.body) : owns(factory.body);
+}
+
 function ownedPublicApi(legacy) {
     return rule(
         '공개 도메인 동작에 소유자를 드러냅니다',
@@ -475,11 +516,13 @@ function ownedPublicApi(legacy) {
                 }
                 const check = (value, name, where) => {
                     if (legacy.has(name)) return;
-                    const target = resolveBinding(value);
-                    if (isFunction(target))
+                    const target = resolveBinding(unwrapFrozen(resolveBinding(value)));
+                    if (isFunction(target) || returnsMutableClosure(target, context.sourceCode))
                         context.report({ node: where, messageId: 'owner', data: { name } });
                     else if (where.declaration?.type !== 'VariableDeclaration' || where.declaration.kind === 'const') {
-                        if (statefulObject(resolveBinding(value, stableBindings), context.sourceCode.visitorKeys))
+                        const stable = resolveBinding(value, stableBindings);
+                        const literal = resolveBinding(unwrapFrozen(stable), stableBindings);
+                        if (statefulObject(literal, context.sourceCode.visitorKeys))
                             context.report({ node: where, messageId: 'literal', data: { name } });
                     }
                 };
