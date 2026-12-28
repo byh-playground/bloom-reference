@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Negative routing fixtures: execute the same validation used by build-rules.py."""
 import importlib.util
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +36,44 @@ class RuleLoadingTests(unittest.TestCase):
         for name in build.CODE_PRESETS:
             self.assertEqual(sizes[f"code:{name}"], sizes[f"preset:{name}"])
         self.assertLessEqual(sizes["AGENTS.md"], 17500)
+
+    def test_research_in_generated_entry(self):
+        entry, _, generated, _ = build.entry_document()
+        # Check the actual instructions available without opening a detail link.
+        core = entry.split('<a name="router">')[0]
+        for rid, phrases in {
+            "AI-001": ("사용자 목표", "같은 불편"),
+            "AI-003": ("웹 검색", "원문", "내부 검색", "금지", "오탈자"),
+            "AI-004": ("구현 전에", "선택 이유", "출처 링크", "사용자에게"),
+            "AI-013": ("같은 조건", "전후 비교"),
+            "AI-015": ("조작", "캡처", "로그"),
+        }.items():
+            with self.subTest(rule=rid):
+                line, = (line for line in core.splitlines() if line.startswith(f"- [{rid}]"))
+                for phrase in phrases:
+                    self.assertIn(phrase, line)
+                for path, text in generated.items():
+                    if path.parent == Path("rules/packs"):
+                        self.assertNotIn(f"- [{rid}]", text)
+
+    def test_research_cannot_move_to_optional_pack(self):
+        for rid in ("AI-001", "AI-003", "AI-004", "AI-013", "AI-015"):
+            with self.subTest(rule=rid):
+                slot = "{{RULE " + rid + "}}"
+                moved = self.original.replace(slot, "").replace("{{RULE AI-002}}", "{{RULE AI-002}}\n" + slot)
+                self.reject(moved, f"공통 코어 필수 규칙 누락.*{rid}")
+
+    def test_every_gold_requires_research(self):
+        cases = re.findall(r"^## gold: .+$", self.original, re.M)
+        self.assertTrue(cases)
+        for line in cases:
+            fields = line.split(" | ")
+            for rid in ("AI-001", "AI-003", "AI-004", "AI-013", "AI-015"):
+                with self.subTest(case=fields[1], rule=rid):
+                    ids = fields[2].split(", ")
+                    ids.remove(rid)
+                    changed = " | ".join([*fields[:2], ", ".join(ids), *fields[3:]])
+                    self.reject(self.original.replace(line, changed), f"조사·검증 필수 규칙 누락.*{rid}")
 
     def test_missing_core_rule(self):
         self.reject(self.original.replace("{{RULE DEV-003}}", ""), "개발 코어 필수 규칙 불일치")

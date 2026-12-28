@@ -71,6 +71,8 @@ PACK_TEMPLATE = ROOT / "tools" / "rule-packs.md.in"
 AGENTS_MAX_BYTES = 17500
 # 프리셋 합집합이 기존 전체 읽기(56,201바이트)에 근접하지 않게 막는다.
 PRESET_MAX_BYTES = 48000
+# 배치와 검사 목록을 함께 잘못 편집해도 필수 작업 순서는 빠질 수 없다.
+RESEARCH_AND_VERIFICATION = frozenset({"AI-001", "AI-003", "AI-004", "AI-013", "AI-015"})
 DEVELOPMENT_CORE = frozenset({"DEV-001", "DEV-002", "DEV-003", "DEV-004", "DEV-006", "DEV-007", "DEV-009"})
 CODE_PRESETS = frozenset({"design", "gameplay", "render-ui", "multiplayer", "performance", "bugfix", "refactor", "tooling-ci"})
 AGGREGATE_PAGES = {"AGENTS.md", "rules/all.md"}
@@ -236,6 +238,8 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
         raise BuildError(f"표면 트리거에 없는 팩: {untriggered}")
 
     core_rules = set(packs["core"]["rules"])
+    if missing_core := RESEARCH_AND_VERIFICATION - core_rules:
+        raise BuildError(f"공통 코어 필수 규칙 누락: {sorted(missing_core)}")
     gold_presets = {preset_id for preset_id, _, _, _ in golds}
     if not {"docs", "release"} <= {pid for pid, _, _, code in golds if code}:
         raise BuildError("문서/배포 중 코드 변경 골드 케이스 누락")
@@ -247,6 +251,8 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
             raise BuildError(f"골드 케이스 {case}: 알 수 없는 프리셋 {preset_id}")
         if not required:
             raise BuildError(f"골드 케이스 {case}: 필수 규칙이 비어 있다")
+        if missing_steps := RESEARCH_AND_VERIFICATION - set(required):
+            raise BuildError(f"골드 케이스 {case}({preset_id}): 조사·검증 필수 규칙 누락 {sorted(missing_steps)}")
         loaded_packs = set(presets[preset_id]["packs"])
         if code:
             loaded_packs.add("development-core")

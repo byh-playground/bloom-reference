@@ -112,6 +112,8 @@ HTML 자료는 위 링크로 열거나 파일을 내려받아 브라우저에서
 
 - 규칙 문장·우선순위는 각 상세 Markdown이 유일한 원본입니다. [진입 템플릿](tools/agents-template.md.in)은 진입 안내를, [팩 정의](tools/rule-packs.md.in)는 코어/팩 배치와 작업 유형 프리셋을 관리합니다.
 - `AGENTS.md`, `rules/packs/*.md`, `rules/all.md`, 위키 HTML은 자동 생성물입니다. 규칙을 바꿀 때는 상세 원본만 수정하고, 공통 규칙을 추가·삭제할 때는 팩 정의의 ID 배치도 갱신합니다. 도트 등 전용 규칙은 상세 문서에서만 관리합니다.
+- 모든 작업 유형에서 사용자 목표, 웹 조사 적용 조건, 구현 전 근거 공유, 전후 검증 규칙을 공통 코어로 읽습니다. [웹 조사 기준과 예외](rules/ai-development.md#prior-art)를 확인하세요.
+- `python3 tools/build-rules.py --check`는 원본과 생성물을 대조합니다. `python3 tools/test-rule-loading.py`는 공통 규칙을 선택 팩으로 옮기거나 대표 작업에서 누락했을 때 검사가 실패하는지 확인합니다. 개별 작업에서 원문을 읽고 판단에 반영했는지는 [구현 전 공유 기록](rules/ai-development.md#decision-record)과 [검증 결과](rules/ai-development.md#checklist)로 확인합니다.
 - 그 밖의 레퍼런스와 실험은 해당 HTML이 원본입니다.
 - 자료를 추가하거나 고치면 이 문서의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)를 갱신하고, 출처·등록 이력 변경은 [docs/source-history.md](docs/source-history.md)의 "수록 원본" 표에 기록합니다.
 - 역할 경계: `rules/`는 개발 원칙·리뷰 기준과 프로젝트 관리 규칙, `algorithms/`는 적용 조건·비용·대안이 있는 알고리즘 레퍼런스, `labs/`는 독립 HTML 실험입니다. 세계관은 bloom-world, 런타임 코드와 API는 bloom-gamekit이 원본입니다.
