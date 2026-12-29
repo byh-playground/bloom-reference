@@ -161,7 +161,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE QLT-011}}
 {{RULE QLT-012}}
 
-## preset: design | 기획·설계 | work-design, development-core, structure | 새 기능·시스템 방향·구조 결정
+## preset: design | 기획·설계 | work-design, development-core, structure | 새 기능·시스템 설계·구조 리뷰
 
 ## preset: gameplay | 게임플레이·시뮬레이션 | work-design, development-core, structure, sim-combat, verify, tooling | 게임 로직·전투·틱 구현/수정
 

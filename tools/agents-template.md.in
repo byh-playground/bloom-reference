@@ -27,7 +27,7 @@ footer: BLOOM Reference · 진입 문서
 
 ## 작업 유형 라우터 {#router}
 
-개발 코어 별도 로딩. 완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
+단순 조회(기존 위치·존재·값 확인)는 코어와 해당 색인·원본만 읽는다. 설계·리뷰·수정으로 확장하면 즉시 재분류한다. 완료 전 diff 대조. 명시된 루프는 [loops](rules/packs/loops.md)와 상세 전체를 먼저 읽는다.
 
 {{ROUTER_TABLE}}
 
@@ -36,6 +36,8 @@ footer: BLOOM Reference · 진입 문서
 ## 표면별 추가 팩 {#surface-triggers}
 
 {{TRIGGER_TABLE}}
+
+장면 전후 비교는 [AI-017](rules/packs/sim-combat.md), 모바일 UI는 [QLT-008](rules/packs/quality-visual.md) 해당 줄을 추가한다. 게임 출시·전체 품질 검수 요청은 퀄리티 3팩을 적용한다. 루프만으로 등급을 올리지 않는다.
 
 <a name="refs"></a><!-- bloom-anchor -->
 
