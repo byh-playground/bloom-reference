@@ -67,7 +67,7 @@ footer: BLOOM Reference · 스텝백 루프 규칙 · Markdown SSOT
 - 주장에 맞는 기준선을 실제로 잰다. 예: 중복 소유 상태 수, 분기·예외 수, 수정 파일 수, 드로우콜·틱 시간, 응답 성공률, 사용자 여정의 단계 수. 지표의 단위·측정 조건·표본·의미와 한계를 함께 적는다. 수치가 곧 품질이라고 가정하지 않는다.
 - 개선 후보의 효과를 비교해야 하면 격리된 임시 브랜치·worktree·목업 또는 재현 실험에서 가장 작은 판정 가능한 단위를 시험한다. 동일 조건으로 현재와 후보의 성능·동작·비용을 비교한다. 주관적 비교는 가능한 한 정체성을 숨긴 독립 평가로 편향을 줄이고 실제 독립성·미실행 범위를 기록한다.
 - 검증한 수치와 미측정 예상치, 관찰과 가설을 분리한다. 접근 또는 측정이 막힌 항목은 이유·영향·추가 검증 방법을 적고 확정 사실로 발표하지 않는다. 임의 표본 수, 합격률, 목표 감소율을 강제하지 않는다.
-- 기존 [관찰·재현·증거 폐기 원칙](ai-development.md#verification), [과검증 감사](ai-development.md#over-verification), [검증·벤치마크 분리](project-management.md#verification-policy), [검증 환경 기록](project-management.md#verification-evidence)을 사용한다. 임시 실험은 제품에 합치거나 공개하지 않는다.
+- 기존 [관찰·재현·증거 폐기 원칙](ai-development.md#verification), [검증·벤치마크 분리](project-management.md#verification-policy), [검증 환경 기록](project-management.md#verification-evidence)을 사용한다. 임시 실험은 제품에 합치거나 공개하지 않는다.
 
 <a name="report"></a><!-- bloom-anchor -->
 

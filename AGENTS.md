@@ -1,7 +1,7 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 22개와 팩 라우터 (전체 106개).
+subtitle: 코어 22개와 팩 라우터 (전체 105개).
 brand_small: 진입 문서
 badges: AGENTS.md*, 코어 22개, 팩 14개
 search_placeholder: 코어 검색 (전체는 전체 목록)
