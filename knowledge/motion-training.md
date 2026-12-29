@@ -47,6 +47,19 @@
 2. **학습 입력과 출력**을 비교한다. `source`는 게임 체형으로 옮긴 자세, `network`는 학습 출력, `physics`는 독립 물리 재생이다. 하나의 클립을 학습하고 같은 클립을 평가한 오차는 재현 정도만 보여 준다.
 3. **경기 속 실제 동작**을 따로 본다. 나래차기는 두 발 교대와 착지, 돌개차기는 도약과 회전, 뒤후리기는 뒤꿈치가 그리는 호를 확인한다. 접지 중 한 번만 도약하고 이미 점프한 선수에게는 추가 상승이 없어야 한다. [거리·높이·빗나감 검사](https://github.com/byh-playground/bloom-taekwondo/blob/main/tests/kick-aim.mjs)와 [동작 루브릭](../quality/rubric/motion.md)을 함께 쓴다.
 
+**같은 9개 기술을 다시 비교한 결과(2026-12-29)** · [GameKit 0.85.0](https://github.com/byh-playground/bloom-gamekit/pull/429)과 [태권도 공통 모듈 적용](https://github.com/byh-playground/bloom-taekwondo/pull/34)을 사용했다. 비교에는 비공개 실험에서 저장한 IK 클립 9개를 그대로 썼다. 새로 추적한 영상이나 별도 시험 영상의 정확도를 뜻하지 않는다.
+
+| 비교 조건 | 기준 방식 | 진행률 고정 방식 |
+| --- | ---: | ---: |
+| 기술별 단독 학습 후 물리 재생, 15개 강체 중심의 평균 오차 | 1.99cm | 0.57cm |
+| 위 단독 학습에서 마무리 발 중심의 평균 오차 | 3.39cm | 0.99cm |
+| 9개 통합 학습에서 목표 좌표로 올바른 동작을 고른 수 | 4/9 | 9/9 |
+| 통합 학습 후 마무리 발 중심 평균 오차, 오선택 포함 | 52.47cm | 2.06cm |
+
+단독 비교는 이전 저장 결과와 새 [실험 실행기](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/narae/trial.mjs)를 대조한 값이다. 양쪽 모두 폭 128, 잠재 차원 후보 12·20·28, 시드 42이고, 기술별 101개 시점에서 비교했다. 통합 비교에서는 폭 450, 잠재 차원 32, 시드 42와 구동 후보를 고정하고 `phaseLocked`만 바꿨다. 120Hz에서 기술별로 마무리 발 오차를 구한 뒤 9개 평균을 냈다. 진단에서는 오선택한 경우에도 다음 기술을 계속 기록했다. 채택 후보는 [정식 검증](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/train.mjs)도 별도로 통과했다.
+
+진행률을 고정한 통합 모델도 순간 오차는 최대 30.98cm였다. 입력 목표가 구별되는 시범에서는 이 방식을 우선 시험한다. 같은 위치를 다른 기술로 찰 수 있는 겨루기에서는 **연계로 기술을 고르고 입력 위치로 조준**한다. 이 실험으로 게임 모델을 자동 교체하지 않는다. [캐릭터 비교실 실행법](https://github.com/byh-playground/bloom-taekwondo/blob/main/docs/motion.md#review)
+
 ## 여섯 구간을 한 모델에 넣은 실험
 
 [태권도 #33의 측정표와 재현 명령](https://github.com/byh-playground/bloom-taekwondo/blob/697510f4b94c0e031cab260127efa707354a925a/docs/motion.md)은 앞의 9종과 별개다. [공개 품새 영상](https://doi.org/10.17632/bjy7vr4xkt.1)의 여섯 구간을 자체 골격(A), GNM(B), GNM을 자체 골격에 옮겨 양다리 IK를 적용한 경우(S)로 나눴다. 각 경로에서 여섯 구간을 함께 학습하고 **발 목표 좌표만** 줘서 선택과 재생을 검사했다. 같은 좌표를 다른 궤적으로 차야 한다면 기술 ID만 달리 붙여서는 선택할 수 없다. 접근 방향처럼 실제로 관측 가능한 구분값을 더 찾아야 한다.
