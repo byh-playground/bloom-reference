@@ -27,6 +27,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE AI-009}}
 {{RULE AI-021}}
 {{RULE AI-024}}
+{{RULE AI-029}}
 {{RULE PM-003}}
 {{RULE PM-006}}
 {{RULE PM-010}}

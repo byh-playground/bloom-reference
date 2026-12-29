@@ -524,7 +524,9 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <h2><span class="anchor-no">5.</span>스킬과 진입 문서 · 필요한 내용을 단계적으로 찾는다</h2>
 <ul>
 <li class="rule-line" id="AI-024" data-priority="-"><span class="rule-id">AI-024</span><strong>Progressive Disclosure · Table of Contents</strong> — 스킬 메타데이터에는 사용 조건, SKILL.md에는 핵심 절차와 참고 자료 선택 기준을 둔다. 메타데이터·목차 제외 본문 50줄 이상은 목차 필수, 미만은 선택. 목차로 필수 지시를 생략하지 않는다. BLOOM은 공통 코어를 항상 읽고 모든 코드 변경 전 개발 코어를 읽는다. 시작 전 프리셋·표면 팩의 합집합을 읽고 복합·확장·애매한 작업에 관련 팩을 추가한다. 특정 불가 시 전체 규칙, 전체 읽기 명시 문서는 끝까지 읽는다. 위반 판별: 필수 목차·지시·코어·해당 팩·폴백 누락.</li>
+<li class="rule-line" id="AI-029" data-priority="-"><span class="rule-id">AI-029</span><strong>Knowledge Reuse</strong> — <code>bloom-reference/knowledge/</code>에서 관련 항목만 참고하고 재사용할 새 경험은 근거와 함께 통합한다.</li>
 </ul>
+<p><a href="../knowledge/README.md">게임 개발 지식</a> · 드리밍은 명시 호출 전용이다.</p>
 <p><strong>적용:</strong> 스킬 설명에는 언제 쓰는지 적고, 선택된 SKILL.md는 핵심 절차와 각 참고 문서를 읽을 조건을 담는다. 참고 파일은 SKILL.md에서 직접 연결하며 본문 50줄 이상인 파일은 앞에 절별 목차를 둔다. 50줄은 목차를 붙이는 기준이지 에이전트가 자동으로 처음 50줄만 읽는다는 보장이 아니다. 작업에 필요한 지시와 명시적으로 전체를 읽어야 하는 파일은 끝까지 읽는다.</p>
 <p><strong>진입 문서:</strong> AGENTS.md는 공통 필수 코어와 작업 유형 라우터만 담는다. 나머지 공통 규칙은 생성된 규칙 팩(<code>rules/packs/*.md</code>)에 코어/팩 중 정확히 한 곳에 배치되며(상세 원본과 전체 목록은 별도), 전체 목록(<code>rules/all.md</code>)은 검색과 분류 불가 시 폴백이다. 모든 코드 작성·수정 전에 개발 코어(development-core)를 읽는다. 문서·배포 중 코드 변경이 생겨도 먼저 추가한다. 작업 시작 전에 프리셋 팩 합집합을 읽고, 작업 중 새 표면(전투·렌더·저장·멀티 등)이 드러나면 해당 팩을 추가하며, 완료 보고 전에 실제 diff 표면이 읽은 범위 안에 있는지 확인한다. 팩을 읽지 않은 것은 규칙을 읽지 않은 것과 같다.</p>
 <p><strong>전체 읽기가 남는 경우:</strong> 사용자가 명시 호출한 건틀렛·스텝백 루프 문서, 작업에 필요한 상세 절, 그리고 분류할 수 없는 작업의 전체 규칙 목록은 끝까지 읽는다. 점진 로딩은 필수 지시를 줄이는 장치가 아니라, 해당하지 않는 규칙을 매번 싣지 않는 장치다.</p>
