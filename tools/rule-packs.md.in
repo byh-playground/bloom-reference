@@ -15,6 +15,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## pack: core | 공통 필수 코어 | 모든 작업에서 항상 읽는다. 의도·완료·증거·권한·재사용·문서 동기화처럼 작업 종류와 무관하게 적용되는 규칙만 둔다.
 
 {{RULE AI-000}}
+{{RULE AI-030}}
 {{RULE AI-001}}
 {{RULE AI-003}}
 {{RULE AI-004}}
