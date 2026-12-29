@@ -38,13 +38,22 @@ class RuleLoadingTests(unittest.TestCase):
         for trigger, rid, pack in (("장면 전후 비교", "AI-017", "sim-combat"),
                                    ("모바일 UI", "QLT-008", "quality-visual")):
             path = Path(f"rules/packs/{pack}.md")
-            self.assertIn(f"{trigger}는 [{rid}]({path})", entry)
+            self.assertIn(f"{trigger}는 [{rid}]({path.as_posix()})", entry)
             self.assertIn(f"- [{rid}]", generated[path])
         grade, = (line for line in generated[Path("rules/all.md")].splitlines()
                   if line.startswith("- [QLT-001]"))
         self.assertIn("루프 요청만으로 등급을 올리지 않는다", grade)
         self.assertIn("게임 출시", grade)
         self.assertIn("테스트 정합", grade)
+
+    def test_motion_training_route(self):
+        entry, _, _, _ = build.entry_document()
+        row, = (line for line in entry.splitlines() if line.startswith("| 게임플레이·시뮬레이션 |"))
+        self.assertIn("모션 학습", row)
+        self.assertIn("(knowledge/motion-training.md)", row)
+        guide = (build.ROOT / "knowledge/motion-training.md").read_text(encoding="utf-8")
+        for target in ("modules/motion-training/colab.ipynb", "scripts/study.py --demo", "scripts/study.py --config"):
+            self.assertIn(target, guide)
 
     def test_current_routing(self):
         _, expected, generated, sizes = build.entry_document()
