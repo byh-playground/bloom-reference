@@ -21,7 +21,7 @@
 
 ## 자산의 출처를 확인할 때
 
-현재 나래차기 노트북의 [rest_joints](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/fit.py)는 공식 중립 모델의 정점과 관절 회귀 행렬로 기준 관절을 구한다. 최종 JSON에 메시가 없어도 이 단계에서 모델을 사용했다. 공식 모델에서 뽑은 관절을 다른 파일로 옮겼다고 자체 제작으로 기록하지 않는다.
+태권도 #30의 SMPL-X 노트북에서 쓰는 [rest_joints](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/fit.py)는 공식 중립 모델의 정점과 관절 회귀 행렬로 기준 관절을 구한다. 최종 JSON에 메시가 없어도 이 단계에서 모델을 사용했다. 공식 모델에서 뽑은 관절을 다른 파일로 옮겼다고 자체 제작으로 기록하지 않는다.
 
 [공식 모델 약관](https://smpl-x.is.tue.mpg.de/modellicense.html)과 [공식 코드 라이선스](https://github.com/vchoutas/smplx/blob/main/LICENSE)는 상업적 이용과 상업 목적 학습을 제한한다. 독립적으로 작성한 호환 데이터의 모든 이용 범위를 이 약관만으로 단정하지 않는다. 영상·추적 모델·골격·기존 클립의 출처와 허용 용도도 각각 확인한다. 새 작업의 기본 설계는 [자체 골격 경로](motion-training.md)를 따른다.
 
@@ -43,4 +43,4 @@
 
 [모델 설명과 사용 조건](https://smpl-x.is.tue.mpg.de/) · [공식 구현](https://github.com/vchoutas/smplx/blob/main/smplx/body_models.py) · [정점 변형 계산](https://github.com/vchoutas/smplx/blob/main/smplx/lbs.py)
 
-[나래차기 추출 사례](video-motion.md)에서는 중립 모델의 관절만 사용한다. MediaPipe로 관측한 점에 골격을 맞추므로 매 프레임 피부 메시 전체를 만들 필요가 없다.
+[나래차기 추출 사례](video-motion.md)의 여러 경로 중 `smplx` 피팅에서만 공식 중립 모델의 관절을 사용한다. MediaPipe로 관측한 점에 골격을 맞추므로 매 프레임 피부 메시 전체를 만들 필요가 없다.
