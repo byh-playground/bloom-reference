@@ -1,8 +1,18 @@
 # 영상에서 자체 캐릭터의 동작을 학습하기
 
+<!-- bloom-toc:begin -->
+## 목차
+
+- [한 번 정할 것과 매번 바뀌는 것](#한-번-정할-것과-매번-바뀌는-것)
+- [기본 동작 4종과 연계 10개가 공존하는 이유](#기본-동작-4종과-연계-10개가-공존하는-이유)
+- [어디서 동작이 달라졌나](#어디서-동작이-달라졌나)
+- [여섯 구간을 한 모델에 넣은 실험](#여섯-구간을-한-모델에-넣은-실험)
+- [합성 관절로 확인한 범위](#합성-관절로-확인한-범위)
+<!-- bloom-toc:end -->
+
 키가 다른 두 캐릭터가 같은 발차기를 한다고 하자. 두 캐릭터의 무릎 굽힘은 비슷해도 발끝이 닿는 위치는 다르다. 그래서 영상에서 읽은 동작을 한 번 보관하고, 각 캐릭터의 골격에 맞춘 학습 클립은 따로 만든다.
 
-**설계 제안**이다. 현재 [태권도 추출실](video-motion.md)은 공식 모델 파일을 요구하며, 아래 자체 골격 경로는 아직 제품에 연결되지 않았다.
+태권도는 [영상 관측과 자체 역기구학(IK)](video-motion.md)으로 만든 동작을 **제어 곡선**으로 전투에 쓴다. 화면에서 누른 곳을 발이 따라가야 한다. 원본 선수가 뛴 거리까지 복사하면 코앞의 상대를 지나칠 수 있다.
 
 ## 한 번 정할 것과 매번 바뀌는 것
 
@@ -15,13 +25,48 @@
 | 리타기팅 | 대상 골격에서 강체 중심과 회전을 계산해 클립을 만든다. | 발·손 등 목표 부위와 접촉 시점을 정한다. 다중 타격은 각 접촉을 따로 기록한다. |
 | 학습과 재생 | 기존 GameKit의 `trainMotionController` → `tuneMotionDrive` → `createMotionActor`로 후보를 학습하고 물리 재생한다. | 별도 검증 동작에서 접촉 오차, 발 미끄러짐과 기존 기술 퇴행을 검사해 채택한다. |
 
-먼저 골격 정의를 하나로 맞춘다. 현재 [fit.py](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/fit.py)와 비교 화면은 부모 관계를, [retarget.py](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/retarget.py)는 선수의 팔다리 길이와 오른발 목표를 따로 가정한다. 공식 파일 로더를 없애도 이 가정이 남으면 다른 골격에서 발이 빗나간다. 자체 골격 사용 시 결과 기록에도 실제 골격 출처와 버전을 남긴다.
-
 다른 인체 모델을 시험할 때도 영상 관측과 게임 강체 사이에서 교체한다. [GNM Body 연결 실험](gnm-body.md)은 이 경계를 기준으로 했다.
 
-## 어디까지 학습됐나
+## 기본 동작 4종과 연계 10개가 공존하는 이유
 
-[태권도 전신 학습](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/train.mjs)은 기본 발차기 네 종류의 기준 자세를 코드로 생성한다. 추출 JSON을 여기에 추가해도 [조준 학습](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/samples.mjs)은 여전히 기존 기술과 접촉 시점으로 표본을 만든다. [현재 나래차기](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/src/dojang/combat.js)는 돌려차기를 바탕으로 게임에서 변형한다. 새 클립을 선택·조준·충돌 판정까지 연결하는 작업이 남는다.
+[태권도 #31](https://github.com/byh-playground/bloom-taekwondo/pull/31)에서 추가한 것은 학습 재생 9종에서 뽑은 곡선이다. 게임용 모델을 만들 때 [기존 전신 학습](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/train.mjs)과 [조준 학습](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/samples.mjs)은 [기본 클립](https://github.com/byh-playground/bloom-taekwondo/blob/main/src/clips.js) 네 개를 쓴다. 따라서 기존 컨트롤러를 다시 학습해도 영상에서 얻은 아홉 동작이 새로 만들어지지는 않는다.
+
+| 바꾸려는 것 | 수정하는 곳 | 확인할 차이 |
+| --- | --- | --- |
+| 기본 발차기와 목표 대응 | 기준 자세, 목표별 학습 표본, 컨트롤러 | 몸통과 머리, 근거리와 원거리에서 실제 접촉점이 달라지는가 |
+| 영상에서 읽은 양발·몸통의 움직임 | 기술별 학습 결과의 `frames.json` 중 `network` → [곡선 변환기](https://github.com/byh-playground/bloom-taekwondo/blob/main/tools/bake-kicks.mjs) → `kick-curves.js` | 같은 발의 준비와 회수, 지지발과 골반의 높이, 회전 방향이 남는가 |
+| 같은 동작을 꺼내는 방법 | [게임의 연계 표](https://github.com/byh-playground/bloom-taekwondo/blob/main/src/dojang/combat.js) | 두 발 연계 3개와 세 발 연계 7개가 의도한 동작으로 이어지는가 |
+
+연속 돌려차기(`pair`)는 돌려차기(`round`)의 곡선을 공유한다. 그래서 연계 열 개를 다시 만들 때 필요한 학습 재생은 아홉 개다. [당시 변환기](https://github.com/byh-playground/bloom-taekwondo/blob/431a0e7616ac2badf8dd538618e82e93fde65bf9/tools/bake-kicks.mjs)는 기술 ID별 하위 폴더에서 101×105 배열을 읽어 공격 발 최고점 앞뒤를 나누고, 회전과 발 경로 등을 25개 표본으로 줄였다. 기술 하나의 학습 결과만으로 이 묶음을 덮어쓰지 않는다.
+
+[GameKit의 MotionTrack](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/motion-matching)은 전신 자세에서 골반 기준 곡선을 뽑고 타격 위상에 맞춰 보간한다. 회전은 한 바퀴 경계에서 끊기지 않게 누적한다. [태권도 동작 제어](https://github.com/byh-playground/bloom-taekwondo/blob/main/src/dojang/advanced-motion.js)는 어느 기술에 도약이 필요한지 정하고, 준비와 회수에서는 곡선을 더 따르되 타격에 가까워지면 입력한 목표와 IK를 우선한다.
+
+## 어디서 동작이 달라졌나
+
+1. **원본과 관측**을 같은 시각에 멈춘다. 발이 교차할 때 색이 바뀌거나 골반 이동이 사라졌다면 인물 선택·가림·좌표계를 확인한다.
+2. **학습 입력과 출력**을 비교한다. `source`는 게임 체형으로 옮긴 자세, `network`는 학습 출력, `physics`는 독립 물리 재생이다. 하나의 클립을 학습하고 같은 클립을 평가한 오차는 재현 정도만 보여 준다.
+3. **경기 속 실제 동작**을 따로 본다. 나래차기는 두 발 교대와 착지, 돌개차기는 도약과 회전, 뒤후리기는 뒤꿈치가 그리는 호를 확인한다. 접지 중 한 번만 도약하고 이미 점프한 선수에게는 추가 상승이 없어야 한다. [거리·높이·빗나감 검사](https://github.com/byh-playground/bloom-taekwondo/blob/main/tests/kick-aim.mjs)와 [동작 루브릭](../quality/rubric/motion.md)을 함께 쓴다.
+
+**같은 9개 기술을 다시 비교한 결과(2026-12-29)** · [GameKit 0.85.0](https://github.com/byh-playground/bloom-gamekit/pull/429)과 [태권도 공통 모듈 적용](https://github.com/byh-playground/bloom-taekwondo/pull/34)을 사용했다. 비교에는 비공개 실험에서 저장한 IK 클립 9개를 그대로 썼다. 새로 추적한 영상이나 별도 시험 영상의 정확도를 뜻하지 않는다.
+
+| 비교 조건 | 기준 방식 | 진행률 고정 방식 |
+| --- | ---: | ---: |
+| 기술별 단독 학습 후 물리 재생, 15개 강체 중심의 평균 오차 | 1.99cm | 0.57cm |
+| 위 단독 학습에서 마무리 발 중심의 평균 오차 | 3.39cm | 0.99cm |
+| 9개 통합 학습에서 목표 좌표로 올바른 동작을 고른 수 | 4/9 | 9/9 |
+| 통합 학습 후 마무리 발 중심 평균 오차, 오선택 포함 | 52.47cm | 2.06cm |
+
+단독 비교는 이전 저장 결과와 새 [실험 실행기](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/narae/trial.mjs)를 대조한 값이다. 양쪽 모두 폭 128, 잠재 차원 후보 12·20·28, 시드 42이고, 기술별 101개 시점에서 비교했다. 통합 비교에서는 폭 450, 잠재 차원 32, 시드 42와 구동 후보를 고정하고 `phaseLocked`만 바꿨다. 120Hz에서 기술별로 마무리 발 오차를 구한 뒤 9개 평균을 냈다. 진단에서는 오선택한 경우에도 다음 기술을 계속 기록했다. 채택 후보는 [정식 검증](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/train.mjs)도 별도로 통과했다.
+
+진행률을 고정한 통합 모델도 순간 오차는 최대 30.98cm였다. 입력 목표가 구별되는 시범에서는 이 방식을 우선 시험한다. 같은 위치를 다른 기술로 찰 수 있는 겨루기에서는 **연계로 기술을 고르고 입력 위치로 조준**한다. 이 실험으로 게임 모델을 자동 교체하지 않는다. [캐릭터 비교실 실행법](https://github.com/byh-playground/bloom-taekwondo/blob/main/docs/motion.md#review)
+
+## 여섯 구간을 한 모델에 넣은 실험
+
+[태권도 #33의 측정표와 재현 명령](https://github.com/byh-playground/bloom-taekwondo/blob/697510f4b94c0e031cab260127efa707354a925a/docs/motion.md)은 앞의 9종과 별개다. [공개 품새 영상](https://doi.org/10.17632/bjy7vr4xkt.1)의 여섯 구간을 자체 골격(A), GNM(B), GNM을 자체 골격에 옮겨 양다리 IK를 적용한 경우(S)로 나눴다. 각 경로에서 여섯 구간을 함께 학습하고 **발 목표 좌표만** 줘서 선택과 재생을 검사했다. 같은 좌표를 다른 궤적으로 차야 한다면 기술 ID만 달리 붙여서는 선택할 수 없다. 접근 방향처럼 실제로 관측 가능한 구분값을 더 찾아야 한다.
+
+- **선택과 평균** · GameKit 0.83.0에서 0.84.0으로 바꾸면서 학습 폭·잠재 차원·진행률 학습·물리 구동 후보도 함께 바뀌었다. 올바른 선택과 정상 종료, 120Hz에서 동작별 마무리 발 평균 오차 9cm 미만을 모두 만족한 구간은 세 경로 각각 0/6에서 6/6으로 늘었다. 한 가지 변경만의 효과로 단정할 수 없다.
+- **순간과 일반화** · 같은 구간을 다시 재생한 측정이다. B의 세 번째 구간은 평균 7.36cm여도 한순간에 105.64cm까지 벌어졌다. 여섯 번째 구간은 최고점 부근의 발 관측도 빠진다. 시작 자세·빠른 전환·가려진 발을 따로 보고, 학습에 넣지 않은 영상과 경기 중 타격으로 재검증한다.
+- **제품에 남긴 것** · 여섯 구간은 검토용이다. 게임에서는 기존 네 기술에 진행률 모델을 쓰며, 이동과 조준을 보정할 표본은 연속 제어기로 수집한다. 진행률 모델로 수집까지 바꾸자 조준 55건 중 한 건이 빗나갔다. [학습 순서](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/all.mjs)를 고정한 뒤 조준 55건과 네 도장 겨루기를 통과했다.
 
 ## 합성 관절로 확인한 범위
 

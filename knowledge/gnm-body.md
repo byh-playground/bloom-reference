@@ -26,7 +26,7 @@
 | [Unity Humanoid](https://docs.unity3d.com/6000.0/Documentation/Manual/Retargeting.html) | Humanoid Avatar를 설정한 캐릭터 간 동작을 재사용한다. | 올바른 본 대응과 기준 자세가 필요하다. |
 | [GameKit](https://github.com/byh-playground/bloom-gamekit/blob/736672c6c6bdcee1947cee7df1e4c397be9aea8d/modules/motion-training/README.md) | 골격, 목표, 시간별 강체 중심과 회전 사원수를 학습한다. | 관절 중심에서 게임 강체 중심과 회전을 계산한다. 물리 학습에 GLB는 필요 없다. |
 
-## 태권도에서 바꿔야 할 지점
+## 태권도에서 골격을 연결할 때
 
 [기존 로더](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/fit.py)는 정점 10,475개, 관절 회귀 행렬 55×10,475, 특정 부모 순서를 검사한다. 같은 NPZ 확장자라도 GNM 파일을 읽을 수 없다. [SMPL-X의 몸 회전값](smpl-x.md)을 GNM 배열 앞쪽에 복사하는 방법도 기준 축과 관절 순서가 맞지 않는다.
 
@@ -35,10 +35,14 @@
 3. 기존 [리타기팅](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/retarget.py)에는 골반부터 손목까지 필요한 22개 위치만 전달한다. 지지발·도약·타격 시각을 보존해 15개 강체로 바꾼다. 표면 비틀림 보조 관절까지 물리 몸체로 만들 필요는 없다.
 4. 같은 영상으로 지지발 미끄러짐, 접촉 시점 오차, 가림 후 좌우 반전, 처리 시간과 메모리를 비교한다. 학습에 쓰지 않은 영상과 캐릭터에서도 개선이 확인될 때 기본 경로 변경을 검토한다.
 
-## 어디까지 확인했나
+## 실제 GNM과 합성 골격에서 확인한 범위
+
+[태권도 #33](https://github.com/byh-playground/bloom-taekwondo/pull/33)은 실제 GNM v4.0의 골격 기저 61개로 관절을 맞췄다. 같은 여섯 품새 구간에서 GNM 자체 재생과 자체 골격으로 옮겨 두 다리 IK를 적용한 재생을 각각 측정했다. [결과와 오차 해석](motion-training.md)을 참조한다. 이 경로에서 교환하는 것은 회전과 시간 정보다. 체형과 표면 메시를 상호 변환한 결과로 해석하지 않는다.
+
+아래는 그 전에 수행한 합성 데이터 시험이다.
 
 - GameKit 736672c의 [골격 제한](https://github.com/byh-playground/bloom-gamekit/blob/736672c6c6bdcee1947cee7df1e4c397be9aea8d/modules/motion-matching/motion-format.js)을 확인했다. 한 줄로 이은 합성 캡슐에 같은 이동을 주고 학습했을 때 15·64·72개는 성공했고 73·88개는 크기 검사에서 거부됐다. GNM 관절 자체를 학습한 결과는 아니다.
 - 태권도 #30의 합성 동작에서 22개 관절 위치를 GNM 명칭에 대응시킨 뒤 64개 슬롯을 섞었다. 직접 입력은 거부됐고, 이름으로 22개를 다시 골라 넣으면 원래 101×105 클립과 모든 값이 같았다. 태권도의 고정 SDK v0.83.0으로 이 클립 하나를 학습해 120틱 재생한 오른발 중심 평균 오차는 4.3cm였다. 같은 클립에 대한 재생 오차이며 GNM의 추정 정확도가 아니다.
-- 실제 GNM 가중치를 내려받거나 전신 영상 피팅을 실행하지 않았다. 이 실험은 이름·배열 순서와 학습기 연결만 검증한다. 실제 GNM의 기준 축, 관절 중심 차이, 체형 적합도와 처리 비용은 미검증이다.
+- 이 합성 시험은 가중치 없이 이름·배열 순서와 학습기 연결만 확인했다. 체형 적합도와 처리 비용은 여기서 판단할 수 없다.
 
 [GNM 구성·라이선스·설치 의존성](gnm.md) · [자체 골격과 학습 경계](motion-training.md)

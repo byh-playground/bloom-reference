@@ -9,11 +9,12 @@
 | 유튜브 학습 영상을 파일로 모으려면? | [yt-dlp로 MP4 저장 및 검증](yt-dlp.md) |
 | Google GNM으로 얼굴 영상과 전신 모델을 어디까지 다룰 수 있나? | [GNM 구성·라이선스·설치](gnm.md) |
 | GNM Body를 SMPL 계열 도구나 게임에 연결하려면? | [GNM Body 호환성·GameKit 실험](gnm-body.md) |
-| 자체 캐릭터로 영상부터 학습까지 연결하려면? | [GameKit 연동 설계와 실험](motion-training.md) |
-| 태권도에서 영상 속 발차기를 어떻게 추출했나? | [MediaPipe → SMPL-X 피팅 → 리타기팅](video-motion.md) |
+| 자체 캐릭터로 영상부터 학습까지 연결하려면? | [전신 학습과 9종 제어 곡선의 차이](motion-training.md) |
+| 태권도에서 영상 속 발차기를 어떻게 추출했나? | [MediaPipe와 자체 IK · SMPL-X 비교](video-motion.md) |
 | 자세 데이터만 쓸 때도 인체 모델이 필요할까? | [자세 형식과 SMPL-X 모델 구분](smpl-x.md) |
+| 다음 공격이 예약됐는데 왜 빗나갔나? | [직접 조준·연계·기력·화면 전환 검수](taekwondo.md) |
 | 발차기의 준비와 타격이 구별되지 않는다면? | [디즈니 애니메이션 12원칙](animation.md) |
 | 한 캐릭터의 여러 포즈를 스프라이트로 만들려면? | [에셋 생성 파이프라인과 모델](assets.md) |
-| GPU 없이 짧은 학습 실험을 하려면? | [Google Colab 무료 GPU](colab.md) |
+| 영상 추출과 기존 모델 재학습 중 어떤 Colab 노트북을 열까? | [Colab 실행 경로와 결과 보관](colab.md) |
 
 여러 경험을 함께 정리하려면 이 저장소에서 `$dreaming`을 직접 호출한다. 다른 환경에서는 [드리밍 절차](../.agents/skills/dreaming/SKILL.md)를 지정해 실행을 요청할 수 있다.
