@@ -37,12 +37,11 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE PM-016}}
 {{RULE PM-017}}
 
-## pack: work-design | 작업 설계 | 요구 해석·사례 확정·수치 초안·위임·인터뷰. 새 기능·정책·구조를 정하거나 범위가 큰 작업에서 읽는다.
+## pack: work-design | 작업 설계 | 요구 해석·사례 확정·수치 초안·인터뷰. 새 기능·정책·구조를 정하거나 범위가 큰 작업에서 읽는다.
 
 {{RULE AI-002}}
 {{RULE AI-005}}
 {{RULE AI-008}}
-{{RULE AI-023}}
 {{RULE AI-028}}
 
 ## pack: loops | 명시 호출 루프 | 사용자가 건틀렛/스텝백/검수 루프를 명시한 경우에만 읽고, 해당 상세 문서 전체 읽기 의무를 함께 따른다.
@@ -194,7 +193,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## trigger: 커밋·버전·태그·핸드오프·GameKit 고정 | docs-release
 ## trigger: 렌더·셰이더·자산·드로우콜·오디오 | render
 ## trigger: 저장·성능·부하·알고리즘 선택 | perf-storage
-## trigger: 공통 모듈·수치·정책·위임·병렬 | work-design
+## trigger: 공통 모듈·수치·정책·인텐트 인터뷰 | work-design
 ## trigger: 구 구조 이관·삭제·Mixin | refactor-mixin
 ## trigger: 테스트·CI·전달·파일 수정 | verify, tooling
 ## trigger: 콘텐츠 확장·새 지역·해금 | quality-expansion

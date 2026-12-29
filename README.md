@@ -62,10 +62,10 @@ AI(Claude Code, Codex 등)에게 이 저장소의 규칙을 따르게 하려면 
 | [공통 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html) | 설계·코드·최적화 | [원본](rules/development.md) |
 | [성능 최적화 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/development.html#performance-optimization-loop) | 설계 의도 대조·병목 계측·전후 비교·Git 반영 | [원본](rules/development.md#성능-최적화-루프-performance-optimization-loop) |
 | [AI 개발 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html) | 요구 해석·구현·검증 | [원본](rules/ai-development.md) |
-| [검수 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#review-loop) | 시안 승인·독립 검수 | [원본](rules/ai-development.md#review-loop) |
+| [검수 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#review-loop) | 명시 호출 시 시안 승인·독립 검수 | [원본](rules/ai-development.md#review-loop) |
 | [스텝백 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/step-back-loop.html) | 의도 복원·외부 조사·목표 재검토·실증·개선 제안 | [원본](rules/step-back-loop.md) |
 | [인텐트 인터뷰](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/ai-development.html#intent-interview) | 맥락·판단 기준의 대화형 정합 | [원본](rules/ai-development.md#intent-interview) |
-| [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |
+| [건틀렛 루프](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/gauntlet-loop.html) | 명시 호출 시 독립 평가·A/B·반복 개선 | [원본](rules/gauntlet-loop.md) |
 | [퀄리티 검증 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/quality.html) | 적용 등급·게이트·골든셋·봇 밴드·시각적 확장 | [원본](rules/quality.md) · [자산 인덱스](quality/README.md) |
 | [프로젝트 관리 규칙](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/project-management.html) | 버전·Git·배포·문서·검증 | [원본](rules/project-management.md) |
 | [README 작성 가이드](https://htmlpreview.github.io/?https://github.com/byh-playground/bloom-reference/blob/main/rules/readme-writing.html) | 공통 작성법·도구/게임/레퍼런스·플레이 GIF | [원본](rules/readme-writing.md) |
@@ -112,7 +112,7 @@ HTML 자료는 위 링크로 열거나 파일을 내려받아 브라우저에서
 
 - 규칙 문장·우선순위는 각 상세 Markdown이 유일한 원본입니다. [진입 템플릿](tools/agents-template.md.in)은 진입 안내를, [팩 정의](tools/rule-packs.md.in)는 코어/팩 배치와 작업 유형 프리셋을 관리합니다.
 - `AGENTS.md`, `rules/packs/*.md`, `rules/all.md`, 위키 HTML은 자동 생성물입니다. 규칙을 바꿀 때는 상세 원본만 수정하고, 공통 규칙을 추가·삭제할 때는 팩 정의의 ID 배치도 갱신합니다. 도트 등 전용 규칙은 상세 문서에서만 관리합니다.
-- 모든 작업 유형에서 사용자 목표, 웹 조사 적용 조건, 구현 전 근거 공유, 전후 검증 규칙을 공통 코어로 읽습니다. [웹 조사 기준과 예외](rules/ai-development.md#prior-art)를 확인하세요.
+- 모든 작업 유형에서 사용자 목표, 웹 조사 적용 조건, 해결 방법 선택 시 구현 전 근거 공유, 전후 검증 규칙을 공통 코어로 읽습니다. [웹 조사 기준과 예외](rules/ai-development.md#prior-art)를 확인하세요.
 - `python3 tools/build-rules.py --check`는 원본과 생성물을 대조합니다. `python3 tools/test-rule-loading.py`는 공통 규칙을 선택 팩으로 옮기거나 대표 작업에서 누락했을 때 검사가 실패하는지 확인합니다. 개별 작업에서 원문을 읽고 판단에 반영했는지는 [구현 전 공유 기록](rules/ai-development.md#decision-record)과 [검증 결과](rules/ai-development.md#checklist)로 확인합니다.
 - 그 밖의 레퍼런스와 실험은 해당 HTML이 원본입니다.
 - 자료를 추가하거나 고치면 이 문서의 "바로 보기" 표(htmlpreview 링크와 HTML 원본 링크)를 갱신하고, 출처·등록 이력 변경은 [docs/source-history.md](docs/source-history.md)의 "수록 원본" 표에 기록합니다.
