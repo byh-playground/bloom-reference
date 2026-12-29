@@ -6,8 +6,8 @@
 
 ## 태권도에서 어떤 노트북을 열까?
 
-- **영상에서 동작을 뽑을 때**는 [나래차기 추출실](https://colab.research.google.com/github/byh-playground/bloom-taekwondo/blob/main/training/narae/narae.ipynb)을 연다. [MediaPipe 관측과 SMPL-X 피팅](video-motion.md)을 거쳐 원본과 비교할 클립이 나온다.
-- **기존 모델을 다시 학습할 때**는 [학습 노트북](https://colab.research.google.com/github/byh-playground/bloom-taekwondo/blob/main/training/colab.ipynb)을 연다. 기본 NumPy 경로는 CPU에서 돈다. CUDA를 고르면 CuPy가 발차기 목표 모델의 신경망 세 개를 학습한다. PCA와 물리 검증은 여전히 CPU에서 실행하므로 전체 소요 시간으로 비교한다.
+- **공식 SMPL-X 모델 사용 권한이 있는 태권도 추출 실험**에서는 [나래차기 추출실](https://colab.research.google.com/github/byh-playground/bloom-taekwondo/blob/main/training/narae/narae.ipynb)을 연다. [MediaPipe 관측과 SMPL-X 피팅](video-motion.md)을 거쳐 원본과 비교할 클립이 나온다.
+- **태권도 기존 모델을 다시 학습할 때**는 [학습 노트북](https://colab.research.google.com/github/byh-playground/bloom-taekwondo/blob/main/training/colab.ipynb)을 연다. 기본 NumPy 경로는 CPU에서 돈다. CUDA를 고르면 CuPy가 발차기 목표 모델의 신경망 세 개를 학습한다. PCA와 물리 검증은 여전히 CPU에서 실행하므로 전체 소요 시간으로 비교한다.
 
 [현재 학습 노트북](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/README.md)은 성공한 결과를 ZIP으로 저장한다. Drive 저장을 켜도 중간부터 재개할 수는 없다. 세션이 끊기면 처음부터 다시 실행한다.
 
