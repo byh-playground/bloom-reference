@@ -17,6 +17,8 @@
 
 먼저 골격 정의를 하나로 맞춘다. 현재 [fit.py](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/fit.py)와 비교 화면은 부모 관계를, [retarget.py](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/narae/retarget.py)는 선수의 팔다리 길이와 오른발 목표를 따로 가정한다. 공식 파일 로더를 없애도 이 가정이 남으면 다른 골격에서 발이 빗나간다. 자체 골격 사용 시 결과 기록에도 실제 골격 출처와 버전을 남긴다.
 
+다른 인체 모델을 시험할 때도 영상 관측과 게임 강체 사이에서 교체한다. [GNM Body 연결 실험](gnm-body.md)은 이 경계를 기준으로 했다.
+
 ## 어디까지 학습됐나
 
 [태권도 전신 학습](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/train.mjs)은 기본 발차기 네 종류의 기준 자세를 코드로 생성한다. 추출 JSON을 여기에 추가해도 [조준 학습](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/training/samples.mjs)은 여전히 기존 기술과 접촉 시점으로 표본을 만든다. [현재 나래차기](https://github.com/byh-playground/bloom-taekwondo/blob/fd95d9fa09ae3e8a6c9af7858435c5151ed85c1d/src/dojang/combat.js)는 돌려차기를 바탕으로 게임에서 변형한다. 새 클립을 선택·조준·충돌 판정까지 연결하는 작업이 남는다.

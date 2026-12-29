@@ -7,6 +7,8 @@
 | 작업 중 생긴 질문 | 참고 자료 |
 | --- | --- |
 | 유튜브 학습 영상을 파일로 모으려면? | [yt-dlp로 MP4 저장 및 검증](yt-dlp.md) |
+| Google GNM으로 얼굴 영상과 전신 모델을 어디까지 다룰 수 있나? | [GNM 구성·라이선스·설치](gnm.md) |
+| GNM Body를 SMPL 계열 도구나 게임에 연결하려면? | [GNM Body 호환성·GameKit 실험](gnm-body.md) |
 | 자체 캐릭터로 영상부터 학습까지 연결하려면? | [GameKit 연동 설계와 실험](motion-training.md) |
 | 태권도에서 영상 속 발차기를 어떻게 추출했나? | [MediaPipe → SMPL-X 피팅 → 리타기팅](video-motion.md) |
 | 자세 데이터만 쓸 때도 인체 모델이 필요할까? | [자세 형식과 SMPL-X 모델 구분](smpl-x.md) |
