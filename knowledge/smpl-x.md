@@ -13,3 +13,5 @@
 발차기를 게임 골격으로 옮길 때는 원본과 대상의 기준 자세·축·단위를 먼저 맞춘다. 골반과 지지발의 궤적을 전후로 겹쳐 보면 발 미끄러짐이 원본에도 있었는지 구분할 수 있다. 비인체 마스코트는 관절 대응이 가능한지부터 확인한다.
 
 [모델 설명과 사용 조건](https://smpl-x.is.tue.mpg.de/) · [공식 구현](https://github.com/vchoutas/smplx/blob/main/smplx/body_models.py) · [정점 변형 계산](https://github.com/vchoutas/smplx/blob/main/smplx/lbs.py)
+
+[나래차기 추출 사례](video-motion.md)에서는 중립 모델의 관절만 사용한다. MediaPipe로 관측한 점에 골격을 맞추므로 매 프레임 피부 메시 전체를 만들 필요가 없다.
