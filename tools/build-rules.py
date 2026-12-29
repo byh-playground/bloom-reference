@@ -295,7 +295,7 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
 
     router_rows = ["| 작업 유형 | 추가로 읽을 팩 | 적용 조건 |", "| --- | --- | --- |"]
     for preset in presets.values():
-        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in preset["packs"] if pid != "development-core")
+        links = " · ".join(f"[{pid}](rules/packs/{pid}.md)" for pid in preset["packs"])
         router_rows.append(f"| {preset['name']} | {links} | {preset['when']} |")
 
     trigger_rows = ["| 표면 | 추가 팩 |", "| --- | --- |"]
@@ -314,6 +314,21 @@ def entry_document() -> tuple[str, dict[str, set[str]], dict[Path, str], dict[st
     if len(entry.encode("utf-8")) > AGENTS_MAX_BYTES:
         raise BuildError(
             f"AGENTS.md 크기 예산 초과: {len(entry.encode('utf-8'))} > {AGENTS_MAX_BYTES}바이트")
+
+    # Validate the emitted routing table independently of the preset metadata.
+    rows = {}
+    for line in entry.splitlines():
+        if line.startswith("| "):
+            cells = line.split("|")
+            rows[cells[1].strip()] = set(re.findall(r"\(rules/packs/([a-z-]+)\.md\)", cells[2]))
+    for preset in presets.values():
+        if rows.get(preset["name"]) != set(preset["packs"]):
+            raise BuildError(f"배포 라우터 불일치: {preset['name']}")
+    for surface, expected_pack in (("전투", "sim-combat"), ("캡처", "sim-combat"),
+                                   ("코드 작성·수정 (모든 유형)", "development-core")):
+        if not any((surface == label or surface in label.split("·")) and expected_pack in linked
+                   for label, linked in rows.items()):
+            raise BuildError(f"배포 표면 연결 누락: {surface}")
 
     generated: dict[Path, str] = {Path("AGENTS.md"): entry}
     for pid, pack in packs.items():

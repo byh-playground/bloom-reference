@@ -25,6 +25,27 @@ class RuleLoadingTests(unittest.TestCase):
                 with self.assertRaisesRegex(build.BuildError, message):
                     build.entry_document()
 
+    def test_misdirected_capture(self):
+        self.reject(self.original.replace("리플레이 | sim-combat", "리플레이 | render"), "배포 표면 연결 누락")
+
+    def test_published_request_paths(self):
+        entry, _, generated, _ = build.entry_document()
+        design, = (line for line in entry.splitlines() if line.startswith("| 기획·설계 |"))
+        self.assertIn("구조 리뷰", design)
+        self.assertIn("(rules/packs/development-core.md)", design)
+        self.assertIn("단순 조회", entry)
+        self.assertIn("즉시 재분류", entry)
+        for trigger, rid, pack in (("장면 전후 비교", "AI-017", "sim-combat"),
+                                   ("모바일 UI", "QLT-008", "quality-visual")):
+            path = Path(f"rules/packs/{pack}.md")
+            self.assertIn(f"{trigger}는 [{rid}]({path})", entry)
+            self.assertIn(f"- [{rid}]", generated[path])
+        grade, = (line for line in generated[Path("rules/all.md")].splitlines()
+                  if line.startswith("- [QLT-001]"))
+        self.assertIn("루프 요청만으로 등급을 올리지 않는다", grade)
+        self.assertIn("게임 출시", grade)
+        self.assertIn("테스트 정합", grade)
+
     def test_current_routing(self):
         _, expected, generated, sizes = build.entry_document()
         self.assertEqual(set(build.DEVELOPMENT_CORE), {

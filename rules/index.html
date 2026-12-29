@@ -147,7 +147,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <li class="rule-line" id="AI-018" data-priority="-"><span class="rule-id">AI-018</span><strong>Cognitive Fit · Media Richness</strong> — 설명은 <a href="ai-development.html#writing">AI-030</a>을 따른다. 독자가 직접 보거나 비교해야 할 때 이해를 돕는 이미지·표·도식 등을 고른다. 필수 검증 증거는 유지한다. <a class="rule-detail" href="ai-development.html#media">상세</a></li>
 <li class="rule-line" id="AI-009" data-priority="-"><span class="rule-id">AI-009</span><strong>Upstream First · Rule of Three</strong> — 공통 모듈의 한계·버그를 만나면 원인과 최소 재현을 확보하고, 재사용성·API 책임 범위·하위 호환·비용을 기준으로 공통 개선 여부를 스스로 판단해 끝까지 반영한다. 공통이면 모듈 수정 → 회귀 검증 → 버전 판정·배포 → 요청 범위의 소비 게임 반영·검증, 게임 고유면 제품 계층에 두고 근거를 기록한다. 위반 판별: 제약만 보고하고 멈췄거나 게임 쪽 임시 우회로 끝냈다. <a class="rule-detail" href="ai-development.html#shared-modules">상세</a></li>
 <li class="rule-line" id="AI-021" data-priority="-"><span class="rule-id">AI-021</span><strong>Reuse Before Build</strong> — 기능·검증·측정 수단은 GameKit 색인에서 먼저 찾아 재사용한다. 부족하면 AI-009에 따라 개선하고, 없을 때만 새로 만든다. 선택이 결과나 제약에 영향을 줄 때만 이유를 보고한다. <a class="rule-detail" href="ai-development.html#module-first">상세</a></li>
-<li class="rule-line" id="AI-024" data-priority="-"><span class="rule-id">AI-024</span><strong>Progressive Disclosure · Table of Contents</strong> — 스킬 설명에 사용 조건, SKILL.md에 핵심 절차와 자료 선택 기준을 둔다. 본문 50줄 이상이면 목차가 필수다(메타데이터·목차 제외). 필수 지시는 유지한다. 항상 시작 전 공통 코어와 프리셋·표면 팩을 모두 읽고 코드 변경 전 개발 코어를 읽는다. 복합·확장·모호한 작업은 관련 팩을 추가한다. 분류 불가 시 전체 규칙을, 완독 지정 문서는 끝까지 읽는다. <a class="rule-detail" href="ai-development.html#skill-documents">상세</a></li>
+<li class="rule-line" id="AI-024" data-priority="-"><span class="rule-id">AI-024</span><strong>Progressive Disclosure · Table of Contents</strong> — 스킬 설명에 사용 조건, SKILL.md에 핵심 절차와 자료 선택 기준을 둔다. 본문 50줄 이상이면 목차가 필수다(메타데이터·목차 제외). 필수 지시는 유지한다. 시작 전 공통 코어와 해당 프리셋·표면 팩을 읽고 코드 변경 전 개발 코어를 읽는다. 복합·확장·모호한 작업은 관련 팩을 추가한다. 분류 불가 시 전체 규칙을, 완독 지정 문서는 끝까지 읽는다. <a class="rule-detail" href="ai-development.html#skill-documents">상세</a></li>
 <li class="rule-line" id="AI-029" data-priority="-"><span class="rule-id">AI-029</span><strong>Knowledge Reuse</strong> — <code>bloom-reference/knowledge/</code>에서 관련 항목만 참고하고 재사용할 새 경험은 근거와 함께 통합한다. <a class="rule-detail" href="ai-development.html#skill-documents">상세</a></li>
 <li class="rule-line" id="PM-003" data-priority="-"><span class="rule-id">PM-003</span><strong>SSOT · Baseline</strong> — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. <a class="rule-detail" href="project-management.html#ssot">상세</a></li>
 <li class="rule-line" id="PM-006" data-priority="-"><span class="rule-id">PM-006</span><strong>Branch-PR Flow · Merge on Verified</strong> — 작업 브랜치에서 <code>main</code> 대상 PR을 만들고, 일반 개발은 검증을 마치면 별도 승인을 묻지 않고 머지한다. 사용자가 검토 후 머지를 요구했거나 <a href="ai-development.html#execution-authority">작업 권한·승인 경계</a>의 별도 승인/검수 조건이 있으면 그 조건을 먼저 충족한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 권한과 검증 조건을 충족한 일반 PR 머지를 불필요하게 미뤘거나, 필수 승인·검증 없이 머지했거나, Git 상태 확인 없이 브랜치를 만들었다. <a class="rule-detail" href="project-management.html#git">상세</a></li>
@@ -160,7 +160,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </section>
 <section class="section" id="router" data-search>
 <h2><span class="anchor-no">3.</span>작업 유형 라우터</h2>
-<p>개발 코어 별도 로딩. 완료 전 diff 대조. 명시된 루프는 <a href="all.html#pack-loops">loops</a>와 상세 전체를 먼저 읽는다.</p>
+<p>단순 조회(기존 위치·존재·값 확인)는 코어와 해당 색인·원본만 읽는다. 설계·리뷰·수정으로 확장하면 즉시 재분류한다. 완료 전 diff 대조. 명시된 루프는 <a href="all.html#pack-loops">loops</a>와 상세 전체를 먼저 읽는다.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -172,37 +172,37 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <tbody>
 <tr>
 <td>기획·설계</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a></td>
-<td>새 기능·시스템 방향·구조 결정</td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a></td>
+<td>새 기능·시스템 설계·구조 리뷰</td>
 </tr>
 <tr>
 <td>게임플레이·시뮬레이션</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-sim-combat">sim-combat</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-sim-combat">sim-combat</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>게임 로직·전투·틱 구현/수정</td>
 </tr>
 <tr>
 <td>렌더·그래픽·UI</td>
-<td><a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-render">render</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-render">render</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>화면·연출·자산·HUD</td>
 </tr>
 <tr>
 <td>멀티·롤백</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-sim-combat">sim-combat</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-docs-release">docs-release</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-sim-combat">sim-combat</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-docs-release">docs-release</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>온라인·동기화·롤백·재연결</td>
 </tr>
 <tr>
 <td>성능·저장</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-render">render</a> · <a href="all.html#pack-perf-storage">perf-storage</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-render">render</a> · <a href="all.html#pack-perf-storage">perf-storage</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>느림·부하·저장·드로우콜 조사/최적화</td>
 </tr>
 <tr>
 <td>버그 수정</td>
-<td><a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>결함 수정. 표면별 도메인 팩 추가</td>
 </tr>
 <tr>
 <td>리팩토링·마이그레이션</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-refactor-mixin">refactor-mixin</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-refactor-mixin">refactor-mixin</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>구조 교체·이관·정리</td>
 </tr>
 <tr>
@@ -217,7 +217,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 <tr>
 <td>도구·린트·CI</td>
-<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-refactor-mixin">refactor-mixin</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
+<td><a href="all.html#pack-work-design">work-design</a> · <a href="all.html#pack-development-core">development-core</a> · <a href="all.html#pack-structure">structure</a> · <a href="all.html#pack-refactor-mixin">refactor-mixin</a> · <a href="all.html#pack-verify">verify</a> · <a href="all.html#pack-tooling">tooling</a></td>
 <td>생성기·린트·CI 도구</td>
 </tr>
 <tr>
@@ -301,6 +301,7 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 </tr>
 </tbody>
 </table></div>
+<p>장면 전후 비교는 <a href="all.html#pack-sim-combat">AI-017</a>, 모바일 UI는 <a href="all.html#pack-quality-visual">QLT-008</a> 해당 줄을 추가한다. 게임 출시·전체 품질 검수 요청은 퀄리티 3팩을 적용한다. 루프만으로 등급을 올리지 않는다.</p>
 </section>
 <section class="section" id="refs" data-search>
 <h2><span class="anchor-no">5.</span>상황별 레퍼런스</h2>
