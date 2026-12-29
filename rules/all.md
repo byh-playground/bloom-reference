@@ -1,9 +1,9 @@
 ---
 title: BLOOM 전체 규칙 목록
 kicker: All Rules
-subtitle: 공통 규칙 105개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
+subtitle: 공통 규칙 106개 전체. 분류가 애매할 때의 폴백이자 검색용 목록.
 brand_small: 전체 목록
-badges: 전체 105개*, 코어 21개, 팩 14개
+badges: 전체 106개*, 코어 22개, 팩 14개
 search_placeholder: 규칙 검색 (예: SSOT, DEV-001)
 footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서, 배치는 tools/rule-packs.md.in.
 ---
@@ -37,7 +37,8 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 
 모든 작업에서 항상 읽는다. 의도·완료·증거·권한·재사용·문서 동기화처럼 작업 종류와 무관하게 적용되는 규칙만 둔다.
 
-- [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서를 쓸 때 사용자가 설명한 내용과 같은 뜻을 가진 통용 용어나 해시태그(SSOT, KISS, MECE, YAGNI 등)가 있으면 그 용어를 규칙 줄 앞에 함께 적는다. 용어가 뜻을 전부 덮지 못하면 용어 뒤에 차이를 한 절로 적는다. 위반 판별: 같은 뜻의 통용 용어가 있는데 규칙에 용어가 없거나, 뜻이 다른 용어를 붙였다. [상세](ai-development.md#terminology)
+- [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서에는 사용자 뜻과 맞는 통용 용어나 해시태그가 있으면 규칙 첫머리에 붙인다. 일부만 맞으면 차이를 한 절로 덧붙인다. 위반 판별: 용어 누락·오용. [상세](ai-development.md#terminology)
+- [AI-030][-] **Plain Language** — 문서와 대화에서 문장 호흡을 바꾼다. 인과는 글로 잇고 병렬 조건과 요약만 표·목록에 담는다. 판단 근거와 한계를 밝히고 추상어는 수치나 행동으로 풀어 쓴다. [상세](ai-development.md#writing)
 - [AI-001][-] **XY Problem** — 예시에서 사용자 목표를 파악하고 명시한 범위 안에서 같은 불편을 찾는다. 현행을 확인하고 조사 후 개선 기준을 정해 구현한다. 위반 판별: 목표·기준 없이 착수. [상세](ai-development.md#principle)
 - [AI-003][-] **Prior Art** — 기능·UX·버그 수정 등 구현 방법을 고를 때는 먼저 웹 검색으로 공식 문서·실제 사례 원문을 읽고 현행과 대조한다. 사용자가 검색을 금지했거나 오탈자 교정처럼 판단이 필요 없으면 생략한다. 위반 판별: 조사 대상인데 내부 검색·제목만 확인. [상세](ai-development.md#prior-art)
 - [AI-004][-] **ADR** — 구현 전에 사용자 목표·제약에 비춰 대안을 비교하고 선택 이유와 출처 링크를 사용자에게 짧게 공유한다. 조회 기준과 가정도 남긴다. 위반 판별: 판단 근거 누락. [상세](ai-development.md#decision-record)
@@ -49,7 +50,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 - [AI-018][-] **Cognitive Fit · Media Richness · Executable Specification** — 소통 포맷은 내용 유형에 맞춘다: 느낌·방향처럼 해석이 갈리는 것일수록 풍부한 매체(무드보드·참고 작품·이미지)로, 규칙·계약·설정·API처럼 확정된 것일수록 간결한 매체(코드·스키마·실행 가능한 목업 그대로 + 의도·제약 1~2줄)로 한다. 시각 결과는 이미지, 시간에 따른 변화는 스토리보드·키프레임·영상과 상태 다이어그램, 구조·관계는 코드로 그린 다이어그램, 개별 값 조회는 표, 패턴·추세는 차트, 절차는 번호 목록이다. 한 메시지에 여러 유형이 있으면 유형마다 나눠 쓴다. 위반 판별: 코드로 적을 수 있는 규칙·계약을 산문으로 적었거나, 시각 결과·구조·느낌을 문단으로만 설명했다. [상세](ai-development.md#media)
 - [AI-009][-] **Upstream First · Rule of Three** — 공통 모듈의 한계·버그를 만나면 원인과 최소 재현을 확보하고, 재사용성·API 책임 범위·하위 호환·비용을 기준으로 공통 개선 여부를 스스로 판단해 끝까지 반영한다. 공통이면 모듈 수정 → 회귀 검증 → 버전 판정·배포 → 요청 범위의 소비 게임 반영·검증, 게임 고유면 제품 계층에 두고 근거를 기록한다. 위반 판별: 제약만 보고하고 멈췄거나 게임 쪽 임시 우회로 끝냈다. [상세](ai-development.md#shared-modules)
 - [AI-021][-] **Reuse Before Build · Don't Reinvent the Wheel** — 기능이나 검증·측정 수단(장면 재현·캡처·리플레이·계측)을 새로 만들기 전에 공통 모듈(bloom-gamekit)의 "하려는 일 → 모듈" 색인에서 같은 일을 하는 모듈을 먼저 찾아 쓰고, 작업 보고에 확인한 모듈을 적는다. 모듈이 모자라면 게임에서 우회하거나 새로 짜지 않고 AI-009로 모듈을 고친다. 같은 일을 하는 모듈이 없을 때만 새로 만들고, 다른 게임에도 쓰일 일이면 AI-009의 Rule of Three로 모듈화를 판단한다. 위반 판별: 공통 모듈에 같은 기능이 있는데 게임 코드나 임시 스크립트에 같은 일을 하는 구현이 새로 생겼거나, 작업 보고에 확인한 모듈이 없다. [상세](ai-development.md#module-first)
-- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬 메타데이터에는 사용 조건, SKILL.md에는 핵심 절차와 참고 자료 선택 기준을 둔다. 메타데이터·목차 제외 본문 50줄 이상은 목차 필수, 미만은 선택. 목차로 필수 지시를 생략하지 않는다. BLOOM은 공통 코어를 항상 읽고 모든 코드 변경 전 개발 코어를 읽는다. 시작 전 프리셋·표면 팩의 합집합을 읽고 복합·확장·애매한 작업에 관련 팩을 추가한다. 특정 불가 시 전체 규칙, 전체 읽기 명시 문서는 끝까지 읽는다. 위반 판별: 필수 목차·지시·코어·해당 팩·폴백 누락. [상세](ai-development.md#skill-documents)
+- [AI-024][-] **Progressive Disclosure · Table of Contents** — 스킬 설명에 사용 조건, SKILL.md에 핵심 절차와 자료 선택 기준을 둔다. 본문 50줄 이상이면 목차가 필수다(메타데이터·목차 제외). 필수 지시는 유지한다. 항상 시작 전 공통 코어와 프리셋·표면 팩을 모두 읽고 코드 변경 전 개발 코어를 읽는다. 복합·확장·모호한 작업은 관련 팩을 추가한다. 분류 불가 시 전체 규칙을, 완독 지정 문서는 끝까지 읽는다. [상세](ai-development.md#skill-documents)
 - [AI-029][-] **Knowledge Reuse** — `bloom-reference/knowledge/`에서 관련 항목만 참고하고 재사용할 새 경험은 근거와 함께 통합한다. [상세](ai-development.md#skill-documents)
 - [PM-003][-] **SSOT · Baseline** — 작업 시작 시 기준본은 사용자 지정본 → 현재 Stable → 최근 Validated → Candidate 순서로 하나만 확정하고, 기억보다 실제 저장소·커밋 상태를 우선한다. 위반 판별: 기준 커밋·태그를 적지 않고 작업을 시작했다. [상세](project-management.md#ssot)
 - [PM-006][-] **Branch-PR Flow · Merge on Verified** — 작업 브랜치에서 `main` 대상 PR을 만들고, 일반 개발은 검증을 마치면 별도 승인을 묻지 않고 머지한다. 사용자가 검토 후 머지를 요구했거나 [작업 권한·승인 경계](ai-development.md#execution-authority)의 별도 승인/검수 조건이 있으면 그 조건을 먼저 충족한다. 작업 전 실제 Git 상태를 확인하고, 병합된 PR·Draft·CI 실패 상태를 Stable로 착각하지 않는다. 위반 판별: 권한과 검증 조건을 충족한 일반 PR 머지를 불필요하게 미뤘거나, 필수 승인·검증 없이 머지했거나, Git 상태 확인 없이 브랜치를 만들었다. [상세](project-management.md#git)
