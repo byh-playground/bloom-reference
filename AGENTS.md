@@ -55,7 +55,7 @@ footer: BLOOM Reference · 진입 문서
 | 작업 유형 | 추가로 읽을 팩 | 적용 조건 |
 | --- | --- | --- |
 | 기획·설계 | [work-design](rules/packs/work-design.md) · [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) | 새 기능·시스템 설계·구조 리뷰 |
-| 게임플레이·시뮬레이션 | [work-design](rules/packs/work-design.md) · [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) · [sim-combat](rules/packs/sim-combat.md) · [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) | 게임 로직·전투·틱 구현/수정 |
+| 게임플레이·시뮬레이션 | [work-design](rules/packs/work-design.md) · [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) · [sim-combat](rules/packs/sim-combat.md) · [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) | 게임 로직·전투·틱 구현/수정. “잽 학습해” 등 캐릭터 동작·모션 학습은 [영상부터 검증까지](knowledge/motion-training.md) 먼저 읽기 |
 | 렌더·그래픽·UI | [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) · [render](rules/packs/render.md) · [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) | 화면·연출·자산·HUD |
 | 멀티·롤백 | [work-design](rules/packs/work-design.md) · [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) · [sim-combat](rules/packs/sim-combat.md) · [verify](rules/packs/verify.md) · [docs-release](rules/packs/docs-release.md) · [tooling](rules/packs/tooling.md) | 온라인·동기화·롤백·재연결 |
 | 성능·저장 | [work-design](rules/packs/work-design.md) · [development-core](rules/packs/development-core.md) · [structure](rules/packs/structure.md) · [render](rules/packs/render.md) · [perf-storage](rules/packs/perf-storage.md) · [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) | 느림·부하·저장·드로우콜 조사/최적화 |

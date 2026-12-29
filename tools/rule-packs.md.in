@@ -163,7 +163,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 
 ## preset: design | 기획·설계 | work-design, development-core, structure | 새 기능·시스템 설계·구조 리뷰
 
-## preset: gameplay | 게임플레이·시뮬레이션 | work-design, development-core, structure, sim-combat, verify, tooling | 게임 로직·전투·틱 구현/수정
+## preset: gameplay | 게임플레이·시뮬레이션 | work-design, development-core, structure, sim-combat, verify, tooling | 게임 로직·전투·틱 구현/수정. “잽 학습해” 등 캐릭터 동작·모션 학습은 [영상부터 검증까지](knowledge/motion-training.md) 먼저 읽기
 
 ## preset: render-ui | 렌더·그래픽·UI | development-core, structure, render, verify, tooling | 화면·연출·자산·HUD
 

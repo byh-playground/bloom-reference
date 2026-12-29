@@ -3,6 +3,7 @@
 <!-- bloom-toc:begin -->
 ## 목차
 
+- [새 게임에서 처음 학습하기](#새-게임에서-처음-학습하기)
 - [한 번 정할 것과 매번 바뀌는 것](#한-번-정할-것과-매번-바뀌는-것)
 - [기본 동작 4종과 연계 10개가 공존하는 이유](#기본-동작-4종과-연계-10개가-공존하는-이유)
 - [어디서 동작이 달라졌나](#어디서-동작이-달라졌나)
@@ -12,7 +13,32 @@
 
 키가 다른 두 캐릭터가 같은 발차기를 한다고 하자. 두 캐릭터의 무릎 굽힘은 비슷해도 발끝이 닿는 위치는 다르다. 그래서 영상에서 읽은 동작을 한 번 보관하고, 각 캐릭터의 골격에 맞춘 학습 클립은 따로 만든다.
 
-태권도는 [영상 관측과 자체 역기구학(IK)](video-motion.md)으로 만든 동작을 **제어 곡선**으로 전투에 쓴다. 화면에서 누른 곳을 발이 따라가야 한다. 원본 선수가 뛴 거리까지 복사하면 코앞의 상대를 지나칠 수 있다.
+## 새 게임에서 처음 학습하기
+
+“복싱 게임에 잽과 훅을 학습해 줘”라는 요청을 받으면 먼저 게임에 있는 골격과 입력, 사용 가능한 영상을 찾는다. 잽과 훅은 같은 위치에 닿더라도 손이 그리는 궤적이 다르다. **어떤 입력으로 두 동작을 구별할지, 어느 순간에 어느 손이 어디에 닿아야 할지**를 먼저 정한다. 게임이 아직 없다면 공통 예제로 후보를 만들고, 실제 캐릭터에서 확인할 조건을 남긴다.
+
+[GameKit 모션 학습 모듈](https://github.com/byh-playground/bloom-gamekit/tree/main/modules/motion-training)에서 설정 예시와 실행 환경을 확인한다. [Colab 공통 노트북](https://colab.research.google.com/github/byh-playground/bloom-gamekit/blob/main/modules/motion-training/colab.ipynb)을 열거나 아래 명령을 GameKit 저장소 루트에서 실행한다. 로컬에 실행기가 없다면 별도 빈 경로에 `git clone https://github.com/byh-playground/bloom-gamekit.git`으로 최신 기본 브랜치를 받는다. 실험에는 `git rev-parse HEAD`를 기록하고 게임에 고정된 버전은 유지한다.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+node project/build.mjs
+python -m pip install -r modules/motion-training/requirements.txt
+python -B modules/motion-training/scripts/study.py --demo --out ../boxing-demo
+```
+
+합성 잽·훅·어퍼컷으로 학습부터 물리 재생까지 확인한다. 이 단계는 촬영 영상이나 자세 검출 모델 없이 실행할 수 있다. 실제 동작을 의뢰받았다면 데모 성공과 영상 학습 결과를 구분해 보고한다.
+
+1. **영상과 구간**을 고른다. 준비·접촉·회수가 보이는 시범을 찾고, 사용 가능한 원본이 없으면 출처와 필요한 구간을 남긴다. [영상 파일 확인](yt-dlp.md) 후 같은 동작을 따로 촬영한 검증용 시범도 확보한다. 한 구간을 잘라 학습과 검증에 나눠 쓰면 연속 프레임이 서로 닮아 오차가 작게 보인다.
+2. **캐릭터와 동작 설정**을 저장한다. GameKit 예시에서 `CapsuleRig` 치수를 게임 체형에 맞춘다. `actions`에 동작 ID, 영상·인물·구간, 좌우와 손 또는 발, 접촉 시각을 적는다. 같은 동작의 별도 시범에는 ID를 유지하고 `split`을 `train`과 `heldOut`으로 구분한다. 지원하지 않는 골격은 아래 관절 대응과 변환부터 확인한다.
+3. **실제 영상**은 설정을 `../boxing.json`에 저장한 경우 다음처럼 실행한다. 출력은 매번 새 경로를 지정한다. [MediaPipe Pose Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker?tab=Python) 모델을 미리 받았다면 `--task 파일경로`를 붙인다. 생략하면 실행기가 모델을 받아 검증한다.
+
+```sh
+python -B modules/motion-training/scripts/study.py --config ../boxing.json --out ../boxing-trial
+```
+
+**채택 전에는** `report.json`에서 기술 선택 결과와 재생 오차를 보고, 동작별 `<id>.mp4`에서 원본·학습·물리를 같은 시점에 멈춰 본다. 잽이 훅으로 나가거나, 손이 맞는 한 프레임에 크게 빗나가거나, 지지발이 밀리면 평균 오차가 작아도 해당 구간부터 고친다. 별도 시범이 없으면 재현 결과까지만 보고한다. 원본이 담긴 비교 영상은 공유 범위를 확인한다.
+
+`model.json`은 후보로 보관한다. 게임 적용까지 요청받았다면 기존 입력과 물리·판정을 유지한 채 같은 거리·높이·빗나감 조건에서 적용 전후를 비교한다. 기존 기술까지 통과한 후보만 반영하고, 사용한 커밋·설정·결과 경로와 실패하거나 확인하지 못한 조건을 남긴다.
 
 ## 한 번 정할 것과 매번 바뀌는 것
 
@@ -28,6 +54,8 @@
 다른 인체 모델을 시험할 때도 영상 관측과 게임 강체 사이에서 교체한다. [GNM Body 연결 실험](gnm-body.md)은 이 경계를 기준으로 했다.
 
 ## 기본 동작 4종과 연계 10개가 공존하는 이유
+
+태권도는 [영상 관측과 자체 역기구학(IK)](video-motion.md)으로 만든 동작을 **제어 곡선**으로 전투에 쓴다. 화면에서 누른 곳을 발이 따라가야 한다. 원본 선수가 뛴 거리까지 복사하면 코앞의 상대를 지나칠 수 있다.
 
 [태권도 #31](https://github.com/byh-playground/bloom-taekwondo/pull/31)에서 추가한 것은 학습 재생 9종에서 뽑은 곡선이다. 게임용 모델을 만들 때 [기존 전신 학습](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/train.mjs)과 [조준 학습](https://github.com/byh-playground/bloom-taekwondo/blob/main/training/samples.mjs)은 [기본 클립](https://github.com/byh-playground/bloom-taekwondo/blob/main/src/clips.js) 네 개를 쓴다. 따라서 기존 컨트롤러를 다시 학습해도 영상에서 얻은 아홉 동작이 새로 만들어지지는 않는다.
 

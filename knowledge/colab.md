@@ -2,7 +2,11 @@
 
 개인 PC에서 모션 모델 학습이 너무 오래 걸린다면 브라우저에서 노트북을 열고 학습 코드를 Google의 원격 컴퓨터에서 실행할 수 있다. **Colab은 학습 코드를 실행할 환경을 빌려준다.** 학습한 모델을 내려받아 게임에서 실행할 때의 속도는 플레이어 기기에서 따로 측정한다.
 
-무료 GPU 할당, 기종과 세션 길이는 고정되지 않는다.
+[무료 GPU 할당, 기종과 세션 길이](https://research.google.com/colaboratory/faq.html)는 고정되지 않는다.
+
+## 새 작품의 첫 동작
+
+[GameKit 공통 노트북](https://colab.research.google.com/github/byh-playground/bloom-gamekit/blob/main/modules/motion-training/colab.ipynb)에서 시작한다. [동작 학습 절차](motion-training.md)에 따라 합성 예제로 연결을 확인한 뒤 직접 준비한 영상을 쓴다. 실행한 GameKit 커밋과 설정, 비교 결과를 세션이 끝나기 전에 내려받는다.
 
 ## 태권도에서 어떤 노트북을 열까?
 
