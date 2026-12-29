@@ -99,6 +99,7 @@ footer: BLOOM Reference · 진입 문서
 | 1대1 온라인 대전 | [1대1 대전 계약](rules/visual-ux.html#duel-ux) |
 | 공개 IO 방 재연결 | [공개 IO 방 계약](rules/visual-ux.html#io-room-recovery) · [릴레이](rules/project-management.md#online-relay-pages) |
 | 파츠·도트 그래픽 | [그래픽 가이드](rules/graphics-production.html) · [도트 개발규칙](rules/pixel-art.md) |
+| 유튜브 수집 | [yt-dlp](knowledge/yt-dlp.md) |
 | 기획·스탯·조작 | [기획](rules/game-design.html) · [조작감](rules/game-feel.md) · [STAT 사전](rules/stats.html) |
 | 전투·공격·피격·타격감 | [타격감 가이드](rules/impact-feel.html#impact-control) |
 | 예약 버그 | [예약 버그 QA](rules/scheduled-bug-qa.html) |
