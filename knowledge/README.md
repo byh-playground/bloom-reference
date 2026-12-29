@@ -7,8 +7,9 @@
 | 작업 중 생긴 질문 | 참고 자료 |
 | --- | --- |
 | 유튜브 학습 영상을 파일로 모으려면? | [yt-dlp로 MP4 저장 및 검증](yt-dlp.md) |
-| 영상 속 발차기를 게임 동작으로 옮기려면? | [MediaPipe → SMPL-X 피팅 → 리타기팅](video-motion.md) |
-| 자세와 체형으로 3D 인체를 어떻게 계산할까? | [SMPL-X v1.1](smpl-x.md) |
+| 자체 캐릭터로 영상부터 학습까지 연결하려면? | [GameKit 연동 설계와 실험](motion-training.md) |
+| 태권도에서 영상 속 발차기를 어떻게 추출했나? | [MediaPipe → SMPL-X 피팅 → 리타기팅](video-motion.md) |
+| 자세 데이터만 쓸 때도 인체 모델이 필요할까? | [자세 형식과 SMPL-X 모델 구분](smpl-x.md) |
 | 발차기의 준비와 타격이 구별되지 않는다면? | [디즈니 애니메이션 12원칙](animation.md) |
 | 한 캐릭터의 여러 포즈를 스프라이트로 만들려면? | [에셋 생성 파이프라인과 모델](assets.md) |
 | GPU 없이 짧은 학습 실험을 하려면? | [Google Colab 무료 GPU](colab.md) |
