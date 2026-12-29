@@ -23,7 +23,7 @@ footer: BLOOM Reference · 진입 문서
 
 [관찰 절차](rules/ai-development.md#observation-procedure)
 
-- [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서에는 사용자 뜻과 맞는 통용 용어나 해시태그가 있으면 규칙 첫머리에 붙인다. 일부만 맞으면 차이를 한 절로 덧붙인다. 위반 판별: 용어 누락·오용. [상세](rules/ai-development.md#terminology)
+- [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서에는 사용자 뜻과 맞는 통용 용어나 해시태그가 있으면 규칙 첫머리에 붙인다. 일부만 맞으면 차이를 한 절로 덧붙인다. AI 지침 작성·수정은 [개념 주도 프롬프팅](rules/ai-development.md#concept-prompting) 우선순위를 따른다. 위반 판별: 용어 누락·오용. [상세](rules/ai-development.md#terminology)
 - [AI-030][-] **범용 AI 문체 제거 핵심 개념 4가지** — 문서를 쓰거나 대화할 때 상세 원문 네 항목을 모두 읽고 그대로 적용한다. [상세](rules/ai-development.md#writing)
 - [AI-001][-] **XY Problem** — 예시에서 사용자 목표를 파악하고 명시한 범위 안에서 같은 불편을 찾는다. 현행을 확인하고 조사 후 개선 기준을 정해 구현한다. 위반 판별: 목표·기준 없이 착수. [상세](rules/ai-development.md#principle)
 - [AI-003][-] **Prior Art** — 기능·UX·버그 수정 등 구현 방법을 고를 때는 먼저 웹 검색으로 공식 문서·실제 사례 원문을 읽고 현행과 대조한다. 사용자가 검색을 금지했거나 오탈자 교정처럼 판단이 필요 없으면 생략한다. 위반 판별: 조사 대상인데 내부 검색·제목만 확인. [상세](rules/ai-development.md#prior-art)
