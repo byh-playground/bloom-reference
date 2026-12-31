@@ -28,6 +28,12 @@ class RuleLoadingTests(unittest.TestCase):
     def test_misdirected_capture(self):
         self.reject(self.original.replace("리플레이 | sim-combat", "리플레이 | render"), "배포 표면 연결 누락")
 
+    def test_multiplayer_default_in_development_pack(self):
+        _, _, generated, _ = build.entry_document()
+        core = generated[Path("rules/packs/development-core.md")]
+        self.assertIn("친구 초대 링크", core)
+        self.assertIn("mountMultiplayerLobby", core)
+
     def test_published_request_paths(self):
         entry, _, generated, _ = build.entry_document()
         design, = (line for line in entry.splitlines() if line.startswith("| 기획·설계 |"))

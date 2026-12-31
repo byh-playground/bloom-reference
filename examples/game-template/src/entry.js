@@ -19,6 +19,7 @@ if (location.hostname.endsWith('.github.io') || location.hostname === 'github.io
 // request. The showcase demo loads from the SDK default address
 // (./?showcaseDemo=1) on room entry; readiness is the demo document's
 // data-showcase-ready="1" flag, so neither src nor ready is declared here.
+const launchURL = location.href;
 await bootCommunityGame({
     actions,
     showcase: {
@@ -36,6 +37,6 @@ await bootCommunityGame({
     },
     async load(connection, importGame) {
         const { startGame } = await importGame();
-        await startGame(connection);
+        await startGame(connection, launchURL);
     },
 });

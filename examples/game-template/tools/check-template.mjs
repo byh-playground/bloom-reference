@@ -79,6 +79,23 @@ if (!/^\d+\.\d+\.\d+$/.test(gamekitVersion ?? '')) {
     fail('GameKit 0.69.12는 배포 금지 버전이다');
 }
 
+// Use the existing party declaration, never a second 'enable invites' switch.
+// Check both the authored entry and the emitted modules that actually ship.
+const hd = readJson('community/hd.json');
+const party = hd?.actions?.find((action) => action.party === true);
+const multiplayer = !!party || hd?.rooms?.some((room) => room.maxPlayers > 1);
+if (multiplayer) {
+    const room = party && hd.rooms?.find((entry) => entry.startAction === party.id);
+    if (!room || !Number.isInteger(room.maxPlayers) || room.maxPlayers < 2 || room.maxPlayers > 8)
+        fail('친구 초대에 사용할 파티 동작과 2~8인 방 정원이 필요합니다.');
+    if (
+        gamekitVersion &&
+        !html?.includes(
+            `"@gamekit/transport": "https://cdn.jsdelivr.net/gh/byh-playground/bloom-gamekit@${gamekitVersion}/transport.js"`,
+        )
+    )
+        fail('멀티 게임의 친구 초대용 GameKit transport 배포 주소 누락 또는 버전 불일치');
+}
 if (!staged) {
     // 모듈 진입점이 선언돼 있고 실제 파일이 있어야 공통 로더가 준비할 대상이 생긴다.
     const entry = html?.match(/<script type="module" src="\.\/(src\/[^"]+\.js)"><\/script>/)?.[1];
@@ -106,6 +123,18 @@ if (!staged) {
     if (main === null) fail('src/main.js 누락 (커뮤니티 진입 모듈)');
     else if (!main.includes('dataset.showcaseReady')) {
         fail('시연 문서의 data-showcase-ready 플래그 설정 누락');
+    }
+    if (multiplayer) {
+        const online = read('src/online-play.js');
+        if (!/await\s+startGame\(connection,\s*launchURL\)/.test(entryText ?? ''))
+            fail('친구 초대 링크의 원래 주소를 게임 시작 시 전달해야 합니다.');
+        if (!/await\s+online\.mount\(app,\s*launchURL,/.test(main ?? '')) fail('멀티 게임의 기본 대기실 진입 누락');
+        if (
+            !online?.includes("from '@gamekit/transport'") ||
+            !/\bmountMultiplayerLobby\s*\(/.test(online) ||
+            !/\bonMatch\s*:/.test(online)
+        )
+            fail('멀티 게임의 친구 초대·공개 매칭 또는 경기 연결 누락');
     }
     // 시각 저점: 새 게임은 후처리 med 프리셋·juice·particles·camera-feel·
     // blob shadow가 켜진 상태로 시작한다. 연동 원본은 src/visual-floor.js이며
@@ -226,7 +255,6 @@ if (!staged) {
     }
 
     // actions 단일 소스(코드 선언)와 hd.json 정합 검사.
-    const hd = readJson('community/hd.json');
     checkPlaceholders('community/hd.json', read('community/hd.json'));
     if (hd && manifest?.id && hd.id !== manifest.id) fail(`community/hd.json id가 bloom-game.json id와 다름: ${hd.id}`);
     if (hd) {
@@ -321,8 +349,13 @@ if (!staged) {
         fail('게시 폴더에 gamekit-release.json 누락 (공통 빌드 산출물 아님)');
     const appDir = join(root, 'gamekit-app');
     if (!existsSync(appDir) || readdirSync(appDir).length === 0) fail('게시 폴더에 gamekit-app 청크 누락');
-    if (!existsSync(join(root, 'community/hd.json')))
-        fail('게시 폴더에 community/hd.json 누락 (커뮤니티 등록 파일 게시 누락)');
+    if (multiplayer && existsSync(appDir)) {
+        const linked = readdirSync(appDir).some(
+            (file) =>
+                file.endsWith('.js') && readFileSync(join(appDir, file), 'utf8').includes('mountMultiplayerLobby'),
+        );
+        if (!linked) fail('게시 파일에 멀티 게임의 친구 초대 대기실 누락');
+    }
     if (html !== null && !html.includes('bloom-gamekit-release')) fail('게시 index.html에 공통 로더 릴리스 표시 누락');
     if (html !== null && !html.includes('gamekit-app')) fail('게시 index.html이 공통 로더/청크를 참조하지 않음');
 }

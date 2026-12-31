@@ -11,6 +11,7 @@ const site = 'https://byh-playground.github.io/';
 const excluded = new Set([
     'bloom-reference',
     'bloom-gamekit',
+    'bloom-compiler', // Build tooling, not a game or a Pages distribution.
     'bloom-publisher',
     'bloom-world',
     'decision-qa',
@@ -21,6 +22,7 @@ const loaders = new Set([
     'sha256-VAr/xEUbrz9XIoUpAtwxOQ3RcgBfV+yrYr9sfdMZV5Q=', // v0.69.13
     'sha256-Mg+t4E2v/yvLkjBHVjvcA05//BFb/DkNAq0QIo7pnZ4=', // v0.70.2
     'sha256-KprQY546DrGhPZpG8xRnKBu7M/+zvgJRUSefNoUgRe0=', // v0.71.0 – v0.73.1
+    'sha256-+hIaJ2qIBNVMaZXfD9FWBRQDt3WX2UuJlj0ZaMqvHkQ=', // v0.87.1
 ]);
 function repo(name) {
     assert.match(name, /^[a-z0-9][a-z0-9_-]*$/i);

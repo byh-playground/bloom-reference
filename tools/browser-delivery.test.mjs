@@ -40,7 +40,10 @@ const check = (changes = {}) =>
         if (!bytes) throw Error('missing ' + key);
         return Buffer.from(bytes);
     });
-assert.deepEqual(projects([{ name: 'bloom-world' }, { name: 'new-game', has_pages: false }]), ['new-game']);
+assert.deepEqual(
+    projects([{ name: 'bloom-world' }, { name: 'bloom-compiler' }, { name: 'new-game', has_pages: false }]),
+    ['new-game'],
+);
 const map = (value) => ({
     layers: [{ name: 'Games', objects: [{ type: 'Game', properties: [{ name: 'root', value }] }] }],
 });

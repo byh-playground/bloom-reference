@@ -1,6 +1,7 @@
 import { bindShowcasePause } from '@gamekit/community';
 import { JuiceActor } from '@gamekit/juice';
 import { VectorContext, WebGLDevice } from '@gamekit/rendering';
+import { OnlinePlay } from './online-play.js';
 import { VERSION } from './version.js';
 import { createVisualFloor } from './visual-floor.js';
 
@@ -16,7 +17,7 @@ import { createVisualFloor } from './visual-floor.js';
 // flash, sparks, shake and zoom punch are on before any game code exists.
 // Scene colors are linear values, not sRGB picks — the resolve encodes to
 // sRGB, so a saturated look needs darker linear numbers than intuition says.
-export async function startGame(connection) {
+export async function startGame(connection, launchURL) {
     const demo = new URLSearchParams(location.search).get('showcaseDemo') === '1' || location.hash === '#/showcase';
     const app = document.getElementById('app');
     app.textContent = '';
@@ -55,7 +56,7 @@ export async function startGame(connection) {
     // Tapping or clicking is the template hit: object-local hitstop and
     // flash, sparks inside the linear target (so they bloom), display-only
     // shake and zoom punch, and a brief chromatic aberration raise.
-    canvas.addEventListener('pointerdown', () => {
+    function showHit() {
         hit = 1;
         boxJuice.triggerHit({ hitstopMs: 90, flashMs: 120, squash: 0.3 });
         floor.particles.spawn('hitSpark', boxCenterX, boxCenterY, {
@@ -63,6 +64,11 @@ export async function startGame(connection) {
         });
         floor.feel.addTrauma(0.45);
         floor.feel.punch(0.05);
+    }
+    const online = new OnlinePlay();
+    canvas.addEventListener('pointerdown', () => {
+        showHit();
+        online.tap();
     });
 
     let elapsedMs = 0;
@@ -164,6 +170,10 @@ export async function startGame(connection) {
     });
     if (!demo) {
         // TODO(신규 게임): 본편 시작은 이 지점부터 한다. 준비 단계에서 저장·매칭을 시작하지 않는다.
+        if (!connection?.party) {
+            await online.mount(app, launchURL, showHit);
+            connection?.signal.addEventListener('abort', () => online.dispose(), { once: true });
+        }
         connection?.ready();
     }
 }
