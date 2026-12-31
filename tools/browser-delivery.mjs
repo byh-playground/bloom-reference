@@ -11,6 +11,7 @@ const site = 'https://byh-playground.github.io/';
 const excluded = new Set([
     'bloom-reference',
     'bloom-gamekit',
+    'bloom-compiler', // Build tooling, not a game or a Pages distribution.
     'bloom-publisher',
     'bloom-world',
     'decision-qa',
