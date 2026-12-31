@@ -1,6 +1,6 @@
 # 규칙 팩 · 개발 필수 코어 (`development-core`)
 
-모든 코드 작성·수정 전 필수. 작업 유형과 무관하게 읽는다.
+모든 코드 작성·수정 전 필수. 작업 유형과 무관하게 읽는다. 새 온라인 멀티 게임을 만들거나 싱글 게임에 멀티플레이를 추가할 때는 별도 요청이 없어도 친구 초대 링크를 기본으로 제공한다. [신규 게임 템플릿](https://github.com/byh-playground/bloom-reference/tree/main/examples/game-template)의 `mountMultiplayerLobby`를 사용하고, 친구가 링크만 열어 같은 경기에 들어오는지 두 브라우저에서 확인한다.
 
 > 생성물 · 코어: [AGENTS.md](../../AGENTS.md)
 

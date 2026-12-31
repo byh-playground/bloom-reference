@@ -79,11 +79,17 @@ function case_(name, mutate, expectPass, staged = false, fill = true) {
         if (staged) {
             mkdirSync(join(dir, 'gamekit-app'));
             mkdirSync(join(dir, 'community'));
-            writeFileSync(join(dir, 'gamekit-app/chunk.js'), 'export {};\n');
+            writeFileSync(
+                join(dir, 'gamekit-app/chunk.js'),
+                "import { mountMultiplayerLobby } from '@gamekit/transport'; mountMultiplayerLobby(options);\n",
+            );
             writeFileSync(join(dir, 'gamekit-release.json'), '{}\n');
             writeFileSync(
                 join(dir, 'index.html'),
-                '<meta name="bloom-gamekit-release" content="1">' +
+                readFileSync(join(templateRoot, 'index.html'), 'utf8').match(
+                    /<script type="importmap">[\s\S]*?<\/script>/,
+                )[0] +
+                    '<meta name="bloom-gamekit-release" content="1">' +
                     '<output data-bloom-version="0.1.0">v0.1.0</output>' +
                     '<script src="./gamekit-app/loader.js"></script>\n',
             );
@@ -122,6 +128,45 @@ const editJson = (dir, path, mutate) => {
 };
 
 case_('정체성을 채운 템플릿', () => {}, true);
+case_('멀티 게임에서 친구 초대 제거', (d) => rmSync(join(d, 'src/online-play.js')), false);
+case_(
+    '대기실 함수만 남기고 호출 제거',
+    (d) => edit(d, 'src/main.js', 'await online.mount(', 'await other.mount('),
+    false,
+);
+case_(
+    '공개 매칭만 남긴 경우',
+    (d) => edit(d, 'src/online-play.js', 'mountMultiplayerLobby({', 'connectOneToOneMatch({'),
+    false,
+);
+case_(
+    '초대 주소 전달 누락',
+    (d) => edit(d, 'src/entry.js', 'startGame(connection, launchURL)', 'startGame(connection)'),
+    false,
+);
+case_('친구 초대 전송 모듈 누락', (d) => edit(d, 'index.html', '/transport.js', '/missing.js'), false);
+case_('파티 동작에 대응하는 방 누락', (d) => editJson(d, 'community/hd.json', (hd) => hd.rooms.pop()), false);
+case_(
+    '싱글 전용은 온라인 대기실 불필요',
+    (d) => {
+        editJson(d, 'community/hd.json', (hd) => {
+            hd.rooms.pop();
+            delete hd.actions[1].party;
+        });
+        edit(d, 'src/community/actions.js', ', party: true', '');
+        edit(d, 'src/main.js', 'await online.mount(app, launchURL, showHit);', '');
+    },
+    true,
+);
+case_(
+    '3인 방도 친구 초대가 기본',
+    (d) =>
+        editJson(d, 'community/hd.json', (hd) => {
+            hd.rooms[1].minPlayers = hd.rooms[1].maxPlayers = 3;
+        }),
+    true,
+);
+case_('게시 청크에서 대기실 누락', (d) => writeFileSync(join(d, 'gamekit-app/chunk.js'), 'export {};'), false, true);
 case_('placeholder identity 그대로', () => {}, false, false, false);
 case_('placeholder 일부 잔존', (d) => edit(d, 'bloom-game.json', '샘플 게임', '새 게임'), false);
 case_(

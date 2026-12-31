@@ -85,7 +85,7 @@ footer: BLOOM Reference · 전체 규칙 목록. 규칙 원본은 상세 문서,
 
 ## 개발 필수 코어 (`development-core`) {#pack-development-core}
 
-모든 코드 작성·수정 전 필수. 작업 유형과 무관하게 읽는다.
+모든 코드 작성·수정 전 필수. 작업 유형과 무관하게 읽는다. 새 온라인 멀티 게임을 만들거나 싱글 게임에 멀티플레이를 추가할 때는 별도 요청이 없어도 친구 초대 링크를 기본으로 제공한다. [신규 게임 템플릿](https://github.com/byh-playground/bloom-reference/tree/main/examples/game-template)의 `mountMultiplayerLobby`를 사용하고, 친구가 링크만 열어 같은 경기에 들어오는지 두 브라우저에서 확인한다.
 
 - [DEV-001][P0] **SSOT · Single Ownership** — 같은 의미의 권위 상태·공식·판정 로직은 한 곳에서만 정의하고, 해당 상태를 생성·수정·삭제하는 책임 주체는 1개만 둔다. 같은 소유자의 여러 유효 전이와 읽기 전용 파생값·스냅샷은 별도 권위 정의가 아니다. 위반 판별: 서로 다른 책임 주체가 같은 권위 상태를 독립 수정하거나 같은 공식이 2개 이상 모듈에 정의된다. [상세](development.md#ownership)
 - [DEV-002][P0] **Make Illegal States Unrepresentable · State Machine** — 동시에 성립할 수 있는 독립 상태는 boolean으로, 상호배타 상태는 하나의 상태명과 상태별 유효 데이터로 표현한다. 요구사항을 탐색하는 동안에는 확정한 동작에 필요한 최소 상태와 전이를 둔다. 상태를 다루는 리팩토링은 가능한 상태·허용 전이·불변식부터 점검하고, 상태 소유자가 허용 조건을 만족한 전이만 적용하도록 한다. 위반 판별: 배타 상태를 여러 boolean으로 표현하거나, 상태에 맞지 않는 데이터나 허용되지 않은 전이가 실행·복원·재시도 중 생길 수 있다. [상세](development.md#state-machine)
