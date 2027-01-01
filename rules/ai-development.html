@@ -114,6 +114,8 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
       <li><a href="#verification">4. 완료 조건 · 무엇이 끝났다는 뜻인가</a></li>
       <li><a href="#media">5. 소통 포맷 · 내용 유형에 맞는 매체를 고른다</a></li>
       <li><a href="#principle">6. 핵심 원칙</a></li>
+      <li class="sub"><a href="#작업-범위-관리-scope-management">6.1 작업 범위 관리 · Scope Management</a></li>
+      <li class="sub"><a href="#작업-범위-판별-기준">6.2 작업 범위 판별 기준</a></li>
       <li><a href="#skill-documents">7. 스킬과 진입 문서 · 필요한 내용을 단계적으로 찾는다</a></li>
       <li><a href="#intent-interview">8. 인텐트 인터뷰 · 의도와 판단 기준을 함께 확인한다</a></li>
       <li><a href="#workflow">9. 구현 전 · 요구와 동작을 확정</a></li>
@@ -539,8 +541,55 @@ li.rule-line a.rule-detail{font-size:12px;margin-left:6px}
 <section class="section" id="principle" data-search>
 <h2><span class="anchor-no">6.</span>핵심 원칙</h2>
 <ul>
-<li class="rule-line" id="AI-001" data-priority="-"><span class="rule-id">AI-001</span><strong>XY Problem</strong> — 예시에서 사용자 목표를 파악하고 명시한 범위 안에서 같은 불편을 찾는다. 현행을 확인하고 조사 후 개선 기준을 정해 구현한다. 위반 판별: 목표·기준 없이 착수.</li>
+<li class="rule-line" id="AI-001" data-priority="-"><span class="rule-id">AI-001</span><strong>XY Problem · Scope Management</strong> — 예시에서 사용자 의도를 읽는다. 문제는 사용자가, 해법은 에이전트가 정한다. 현행과 조사로 기준을 세워 요청한 한 관점을 끝까지 검증한다. 위반 판별: 대상 누락·무단 확장.</li>
 </ul>
+<h3 id="작업-범위-관리-scope-management"><span class="anchor-no">6.1.</span>작업 범위 관리 · Scope Management</h3>
+<blockquote>
+<p><strong>문제 해결 방법에는 높은 자율성을 부여하되, 해결할 문제를 결정하는 권한은 사용자에게 둔다.</strong></p>
+</blockquote>
+<p>에이전트는 사용자가 해결하려는 문제를 이해하고, 그 문제를 가장 효과적으로 해결할 방법을 스스로 찾는다. 구현 방법을 선택할 자율성이 새로운 요구사항을 결정할 권한까지 포함하지는 않는다.</p>
+<p><strong>Scope Definition · 작업 범위 정의</strong></p>
+<p>한 번에 하나의 개선 관점에 집중한다. 하나의 관점은 사용자가 해결하려는 문제와 기대하는 결과로 정의한다. 작업량, 수정할 파일 수, 대상의 개수로 작업 범위를 나누지 않는다.</p>
+<p><strong>Scope Management · 범위 내 완결성</strong></p>
+<p>같은 문제가 발생하는 모든 대상을 살피고 해결에 필요한 변경을 구현하고 검증한다. 한 번에 하나씩 개발한다는 이유로 필요한 작업을 일부 대상에만 적용하거나 불필요하게 분할하지 않는다.</p>
+<p><strong>Scope Creep · 범위 확장 방지</strong></p>
+<p>서로 관련이 있거나 같은 주제에 속한다는 이유로 별개의 개선 사항을 포함하지 않는다. 사용자의 요청을 더 큰 상위 개념으로 재해석하여 작업 범위를 넓히지 않는다.</p>
+<p><strong>Gold Plating · 임의 기능 추가 방지</strong></p>
+<p>더 좋은 결과를 제공하려는 의도라도 사용자가 요청하지 않은 기능, 동작 규칙, 세부 기획을 임의로 추가하지 않는다. 기존 요구사항을 충족하는 데 필요한 구현 세부 사항은 자율적으로 결정한다.</p>
+<p><strong>Iterative Development · 반복 개발</strong></p>
+<p>한 관점의 구현과 검증을 마치면 사용자가 결과를 확인하고 방향을 조정할 수 있도록 한다. 별개의 개선 관점은 사용자 피드백을 바탕으로 진행한다. 사용자가 여러 관점을 명시적으로 요청한 경우에는 요청한 범위를 모두 수행한다.</p>
+<h3 id="작업-범위-판별-기준"><span class="anchor-no">6.2.</span>작업 범위 판별 기준</h3>
+<p>변경을 추가하기 전에 스스로 다음 질문에 답한다.</p>
+<blockquote>
+<p>이 변경은 사용자가 요청한 문제를 해결하는 데 필요한가? 아니면 문제를 해결하는 과정에서 에이전트가 추가로 발견한 개선 기회인가?</p>
+</blockquote>
+<p>전자는 현재 작업에 포함한다. 후자는 별도의 개선 후보로 구분하고 임의로 구현하지 않는다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>사용자 요청</th>
+<th>범위 내</th>
+<th>범위 밖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>몬스터 전투 밸런스 조정</td>
+<td>전체 몬스터의 체력, 공격력, 공격 주기 조정</td>
+<td>신규 공격 패턴, 특수 능력 추가</td>
+</tr>
+<tr>
+<td>버튼 가독성 개선</td>
+<td>관련 버튼의 글자 크기, 대비, 여백 조정</td>
+<td>화면 구성 개편, 신규 애니메이션 추가</td>
+</tr>
+<tr>
+<td>실행 성능 개선</td>
+<td>병목 분석과 관련 연산 최적화</td>
+<td>게임 규칙 변경, 신규 그래픽 옵션 추가</td>
+</tr>
+</tbody>
+</table></div>
 <p>용어: <strong>XY Problem</strong> — 사용자가 진짜 목표(X) 대신 자기가 떠올린 해법(Y)을 말하고, 답하는 쪽이 Y만 처리해 X를 놓치는 문제. <strong>Specification by Example</strong> — 요구를 추상 문장이 아니라 구체 예시로 확정하는 방법.</p>
 <div class="flow"><span>사용자 목표</span><b>→</b><span>현행 확인과 웹 조사</span><b>→</b><span>대안과 개선 기준 공유</span><b>→</b><span>구현</span><b>→</b><span>같은 조건에서 전후 비교</span></div>
 
