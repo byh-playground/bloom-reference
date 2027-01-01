@@ -25,7 +25,7 @@ footer: BLOOM Reference · 진입 문서
 
 - [AI-000][-] **Ubiquitous Language · Shared Vocabulary** — 규칙·문서에는 사용자 뜻과 맞는 통용 용어나 해시태그가 있으면 규칙 첫머리에 붙인다. 일부만 맞으면 차이를 한 절로 덧붙인다. AI 지침 작성·수정은 [개념 주도 프롬프팅](rules/ai-development.md#concept-prompting) 우선순위를 따른다. 위반 판별: 용어 누락·오용. [상세](rules/ai-development.md#terminology)
 - [AI-030][-] **범용 AI 문체 제거 핵심 개념 4가지** — 문서를 쓰거나 대화할 때 상세 원문 네 항목을 모두 읽고 그대로 적용한다. [상세](rules/ai-development.md#writing)
-- [AI-001][-] **XY Problem** — 예시에서 사용자 목표를 파악하고 명시한 범위 안에서 같은 불편을 찾는다. 현행을 확인하고 조사 후 개선 기준을 정해 구현한다. 위반 판별: 목표·기준 없이 착수. [상세](rules/ai-development.md#principle)
+- [AI-001][-] **XY Problem · Scope Management** — 예시에서 사용자 의도를 읽는다. 문제는 사용자가, 해법은 에이전트가 정한다. 현행과 조사로 기준을 세워 요청한 한 관점을 끝까지 검증한다. 위반 판별: 대상 누락·무단 확장. [상세](rules/ai-development.md#principle)
 - [AI-003][-] **Prior Art** — 기능·UX·버그 수정 등 구현 방법을 고를 때는 먼저 웹 검색으로 공식 문서·실제 사례 원문을 읽고 현행과 대조한다. 사용자가 검색을 금지했거나 오탈자 교정처럼 판단이 필요 없으면 생략한다. 위반 판별: 조사 대상인데 내부 검색·제목만 확인. [상세](rules/ai-development.md#prior-art)
 - [AI-004][-] **ADR** — 해결 방법을 선택할 때는 구현 전에 사용자에게 선택 이유와 출처 링크를 짧게 공유하고 조회 기준과 가정을 남긴다. 판단이 없는 단순 교정·확정 문구 교체는 별도 보고를 생략한다. [상세](rules/ai-development.md#decision-record)
 - [AI-006][-] **One-way / Two-way Door** — 일반 개발의 되돌릴 수 없는 결정(One-way Door)은 선택지와 차이를 붙여 묻는다. [작업 권한·승인 경계](rules/ai-development.md#execution-authority)의 의도 확인·검수·사용자 지정 승인 조건은 별도로 지킨다. 되돌릴 수 있는 결정(Two-way Door)은 해석이 갈리더라도 묻지 않고, 무엇을 어떻게 하기로 했는지 사용자가 바로 알아볼 수 있게 먼저 알린 뒤 진행한다. 이미 정한 내용을 반복 승인받지 않는다. 위반 판별: 별도 승인 조건 없는 일반 개발의 되돌릴 수 있는 결정을 질문으로 멈췄거나, 해석이 갈리는 선택을 알리지 않고 진행했거나, 되돌릴 수 없는 결정을 묻지 않고 정했다. [상세](rules/ai-development.md#two-way-door)

@@ -78,7 +78,10 @@ class RuleLoadingTests(unittest.TestCase):
         # Check the actual instructions available without opening a detail link.
         core = entry.split('<a name="router">')[0]
         for rid, phrases in {
-            "AI-001": ("사용자 목표", "같은 불편"),
+            "AI-001": (
+                "사용자 의도", "문제는 사용자가, 해법은 에이전트가 정한다",
+                "요청한 한 관점", "대상 누락·무단 확장",
+            ),
             "AI-003": ("웹 검색", "원문", "내부 검색", "금지", "오탈자"),
             "AI-004": ("구현 전에", "선택 이유", "출처 링크", "사용자에게"),
             "AI-013": ("같은 조건", "전후 비교"),
