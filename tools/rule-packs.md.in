@@ -145,11 +145,12 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 {{RULE QLT-009}}
 {{RULE QLT-013}}
 
-## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·봇 밴드·피드백 환류. 새 메커닉·밸런스 수치·재미 판정 작업에서 읽는다. 근간은 QLT-010(세계관의 확장)이며, 재미 판정 용어 원본은 `quality/fun-terms.md`다.
+## pack: quality-fun | 퀄리티·재미 | 적용 등급·게이트 스택·재미 게이트·도입 연출·봇 밴드·피드백 환류. 새 게임·캠페인·튜토리얼 도입·새 메커닉·밸런스 수치·재미 판정 작업에서 읽는다. 근간은 QLT-010(세계관의 확장)이며, 재미 판정 용어 원본은 `quality/fun-terms.md`다.
 
 {{RULE QLT-001}}
 {{RULE QLT-002}}
 {{RULE QLT-003}}
+{{RULE QLT-016}}
 {{RULE QLT-004}}
 {{RULE QLT-005}}
 {{RULE QLT-014}}
@@ -197,7 +198,7 @@ AGENTS.md 코어, rules/packs/*.md, rules/all.md, 라우터 표를 생성한다.
 ## trigger: 구 구조 이관·삭제·Mixin | refactor-mixin
 ## trigger: 테스트·CI·전달·파일 수정 | verify, tooling
 ## trigger: 콘텐츠 확장·새 지역·해금 | quality-expansion
-## trigger: 새 메커닉·재미 판정 | quality-fun
+## trigger: 도입·새 메커닉·재미 판정 | quality-fun
 ## trigger: 아트 방향·캐릭터·연출 | quality-visual
 
 ## gold: design | 새 전투 시스템 기획 | AI-001, AI-003, AI-004, AI-013, AI-015, AI-002, AI-005, AI-021, DEV-001, DEV-002, DEV-004, DEV-018, DEV-003
