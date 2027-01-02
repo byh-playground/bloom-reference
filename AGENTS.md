@@ -1,7 +1,7 @@
 ---
 title: BLOOM 에이전트 작업 규칙
 kicker: Agent Entry Document
-subtitle: 코어 22개와 팩 라우터 (전체 104개).
+subtitle: 코어 22개와 팩 라우터 (전체 105개).
 brand_small: 진입 문서
 badges: AGENTS.md*, 코어 22개, 팩 14개
 search_placeholder: 코어 검색 (전체는 전체 목록)
@@ -85,7 +85,7 @@ footer: BLOOM Reference · 진입 문서
 | 구 구조 이관·삭제·Mixin | [refactor-mixin](rules/packs/refactor-mixin.md) |
 | 테스트·CI·전달·파일 수정 | [verify](rules/packs/verify.md) · [tooling](rules/packs/tooling.md) |
 | 콘텐츠 확장·새 지역·해금 | [quality-expansion](rules/packs/quality-expansion.md) |
-| 새 메커닉·재미 판정 | [quality-fun](rules/packs/quality-fun.md) |
+| 도입·새 메커닉·재미 판정 | [quality-fun](rules/packs/quality-fun.md) |
 | 아트 방향·캐릭터·연출 | [quality-visual](rules/packs/quality-visual.md) |
 
 장면 전후 비교는 [AI-017](rules/packs/sim-combat.md), 모바일 UI는 [QLT-008](rules/packs/quality-visual.md) 해당 줄을 추가한다. 게임 출시·전체 품질 검수 요청은 퀄리티 3팩을 적용한다. 루프만으로 등급을 올리지 않는다.
